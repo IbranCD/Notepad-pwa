@@ -1,6 +1,5 @@
-const CACHE_NAME = 'notepad-pwa-v1';
+const CACHE_NAME = 'notepad-pwa-v3';
 
-const CACHE_NAME = 'notepad-pwa-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
