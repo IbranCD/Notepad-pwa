@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Notepad</title>
+  <meta name="theme-color" content="#1e1e1e" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-app: #f7f7f5;
+      --surface-bar: #ffffff;
+      --surface-row: #ffffff;
+      --surface-row-hover: #f0f0ec;
+      --surface-row-selected: #e4eef7;
+      --surface-menu: #ffffff;
+      --surface-modal: #ffffff;
+      --border-subtle: #e5e5e0;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --icon-color: #3f3f46;
+      --fab-bg: #27272a;
+      --fab-fg: #fafafa;
+      --toggle-track: #d4d4d8;
+      --toggle-thumb: #ffffff;
+      --toggle-thumb-active: #9ecbf0;
+      --toggle-track-active: #3b6ea5;
+      --danger: #dc2626;
+      --pin-active: #2563eb;
+      --shadow-menu: 0 10px 30px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
+      --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.22);
+      --toast-bg: #27272a;
+      --toast-fg: #fafafa;
+    }
+
+    html[data-theme="dark"] {
+      --bg-app: #121212;
+      --surface-bar: #1e1e1e;
+      --surface-row: #121212;
+      --surface-row-hover: #1c1c1c;
+      --surface-row-selected: #1c2833;
+      --surface-menu: #252621;
+      --surface-modal: #222320;
+      --border-subtle: #262626;
+      --text-primary: #e8e8e6;
+      --text-secondary: #b4b4b0;
+      --text-muted: #868682;
+      --icon-color: #c8c8c4;
+      --fab-bg: #2c2d2a;
+      --fab-fg: #f4f4f2;
+      --toggle-track: #4a4b46;
+      --toggle-thumb: #c8c8c4;
+      --toggle-thumb-active: #9ecbf0;
+      --toggle-track-active: #47647d;
+      --danger: #f87171;
+      --pin-active: #9ecbf0;
+      --shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-fab: 0 8px 24px rgba(0, 0, 0, 0.5);
+      --toast-bg: #2c2d2a;
+      --toast-fg: #f4f4f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overscroll-behavior-y: contain;
+    }
+
+    .app-bar {
+      background-color: var(--surface-bar);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .note-row {
+      background-color: var(--surface-row);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 120ms ease;
+      user-select: none;
+    }
+
+    .note-row:hover {
+      background-color: var(--surface-row-hover);
+    }
+
+    .note-row:focus-visible {
+      outline: 2px solid var(--toggle-thumb-active);
+      outline-offset: -2px;
+    }
+
+    .note-row.selected {
+      background-color: var(--surface-row-selected);
+    }
+
+    .note-row.dragging-placeholder {
+      opacity: 0.25;
+      background-color: var(--surface-row-hover);
+    }
+
+    .note-row.swiping-delete {
+      transition: opacity 4s linear, transform 200ms ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      pointer-events: none;
+      background-color: var(--surface-bar);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      opacity: 0.96;
+      transform: scale(1.01);
+    }
+
+    .drag-handle {
+      touch-action: none;
+      cursor: grab;
+      color: var(--icon-color);
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .drag-handle.disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .overflow-menu {
+      background-color: var(--surface-menu);
+      box-shadow: var(--shadow-menu);
+      border: 1px solid var(--border-subtle);
+      transform-origin: top right;
+      transition: opacity 120ms ease, transform 120ms ease;
+    }
+
+    .overflow-menu.menu-hidden {
+      opacity: 0;
+      transform: scale(0.95) translateY(-4px);
+      pointer-events: none;
+    }
+
+    .menu-item {
+      color: var(--text-primary);
+      transition: background-color 100ms ease;
+    }
+
+    .menu-item:hover, .menu-item:focus-visible {
+      background-color: var(--surface-row-hover);
+      outline: none;
+    }
+
+    .icon-btn {
+      color: var(--icon-color);
+      transition: background-color 120ms ease, opacity 120ms ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background-color: var(--surface-row-hover);
+    }
+
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--toggle-thumb-active);
+      outline-offset: 2px;
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .fab {
+      background-color: var(--fab-bg);
+      color: var(--fab-fg);
+      box-shadow: var(--shadow-fab);
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+
+    .fab:active {
+      transform: scale(0.94);
+    }
+
+    .toggle-switch {
+      width: 40px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: var(--toggle-track);
+      position: relative;
+      transition: background-color 160ms ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch[aria-checked="true"] {
+      background-color: var(--toggle-track-active);
+    }
+
+    .toggle-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background-color: var(--toggle-thumb);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 160ms ease, background-color 160ms ease;
+    }
+
+    .toggle-switch[aria-checked="true"] .toggle-thumb {
+      transform: translateX(18px);
+      background-color: var(--toggle-thumb-active);
+    }
+
+    mark {
+      background: var(--toggle-thumb-active);
+      color: inherit;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    .editor-title-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.35;
+      width: 100%;
+    }
+
+    .editor-title-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .editor-textarea {
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text-primary);
+      font-size: 1rem;
+      line-height: 1.65;
+      width: 100%;
+      flex: 1;
+    }
+
+    .editor-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .toast-bar {
+      background-color: var(--toast-bg);
+      color: var(--toast-fg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast-bar.toast-hidden {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+    }
+
+    .modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.55);
+      transition: opacity 150ms ease;
+    }
+
+    .modal-card {
+      background-color: var(--surface-modal);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .row-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .note-row.selected .row-checkbox {
+      background-color: var(--toggle-thumb-active);
+      border-color: var(--toggle-thumb-active);
+      color: #121212;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    #selectTextPopup {
+      position: fixed;
+      z-index: 60;
+      background-color: var(--surface-menu);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-menu);
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="h-full overflow-hidden">
+
+  <!-- Visually-hidden ARIA live announcer for keyboard reorder & state updates -->
+  <div id="srAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ================= LIST SCREEN ================= -->
+  <div id="listScreen" class="flex flex-col h-full w-full max-w-3xl mx-auto relative">
+
+    <!-- Top App Bar: Default -->
+    <header id="defaultBar" class="app-bar h-14 px-4 flex items-center justify-between shrink-0 z-20">
+      <h1 class="text-xl font-semibold tracking-tight select-none">Notepad</h1>
+      <div class="flex items-center gap-1 relative">
+        <button id="quickSearchBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Search notes" title="Search (Ctrl+F)">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button id="mainMenuBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="More options" aria-haspopup="true" aria-expanded="false">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+        </button>
+
+        <!-- Main Overflow Menu -->
+        <div id="mainMenu" class="overflow-menu menu-hidden hidden absolute right-0 top-12 w-64 rounded-xl py-1.5 z-40" role="menu">
+          <button id="darkModeMenuBtn" type="button" class="menu-item w-full px-4 py-3 flex items-center justify-between text-left text-[15px]" role="menuitemcheckbox" aria-checked="true">
+            <span>Dark Mode</span>
+            <span id="darkModeSwitch" class="toggle-switch" aria-checked="true"><span class="toggle-thumb"></span></span>
+          </button>
+
+          <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
+
+          <div class="px-4 py-2">
+            <label for="sortSelect" class="block text-xs font-medium mb-1.5" style="color: var(--text-muted);">Sort by</label>
+            <select id="sortSelect" class="w-full rounded-lg px-2.5 py-2 text-sm outline-none" style="background: var(--bg-app); color: var(--text-primary); border: 1px solid var(--border-subtle);">
+              <option value="manual">Manual (drag)</option>
+              <option value="edited_desc">Edited (newest first)</option>
+              <option value="edited_asc">Edited (oldest first)</option>
+              <option value="title_asc">Title A→Z</option>
+            </select>
+          </div>
+
+          <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
+
+          <button id="menuSearchBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Search</button>
+          <button id="backupMenuBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Backup / Restore</button>
+          <button id="importTxtMenuBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Import .txt file</button>
+          <input id="importTxtInput" type="file" accept=".txt,text/plain" class="hidden" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Top App Bar: Search -->
+    <header id="searchBar" class="app-bar hidden shrink-0 z-20 flex-col">
+      <div class="h-14 px-2 flex items-center gap-2">
+        <button id="searchBackBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center shrink-0" aria-label="Close search">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <input id="searchInput" type="search" placeholder="Search notes..." autocomplete="off" spellcheck="false"
+          class="flex-1 bg-transparent border-none outline-none text-[16px]" style="color: var(--text-primary);" aria-label="Search notes" />
+        <button id="searchClearBtn" type="button" class="icon-btn hidden w-9 h-9 rounded-full flex items-center justify-center shrink-0" aria-label="Clear search">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="searchResultCount" class="hidden px-4 pb-2 text-xs" style="color: var(--text-muted);"></div>
+    </header>
+
+    <!-- Top App Bar: Selection Mode -->
+    <header id="selectionBar" class="app-bar hidden h-14 px-2 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-2">
+        <button id="selectionCancelBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Exit selection mode">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <span id="selectionCountLabel" class="text-[17px] font-semibold select-none">0 selected</span>
+      </div>
+      <div class="flex items-center gap-1 relative">
+        <button id="selectionDeleteBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Delete selected notes" title="Delete selected" style="color: var(--danger);">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+        <button id="selectionMenuBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Selection actions" aria-haspopup="true" aria-expanded="false">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+        <div id="selectionMenu" class="overflow-menu menu-hidden hidden absolute right-0 top-12 w-56 rounded-xl py-1.5 z-40" role="menu">
+          <button id="batchSelectAllBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Select All</button>
+          <button id="batchPinBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Pin Selected</button>
+          <button id="batchShareBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Share Selected</button>
+          <button id="batchExportTxtBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Export Selected as .txt</button>
+          <button id="batchExportJsonBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Export Selected as JSON</button>
+          <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
+          <button id="batchDeleteBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" style="color: var(--danger);" role="menuitem">Delete Selected</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Notes List Container -->
+    <main id="notesListContainer" class="flex-1 overflow-y-auto pb-24" role="list" aria-label="Notes list">
+      <!-- Rows injected here -->
+    </main>
+
+    <!-- Floating Action Button -->
+    <button id="newNoteFab" type="button" class="fab fixed bottom-6 right-6 sm:right-[max(1.5rem,calc(50%-22rem))] w-14 h-14 rounded-full flex items-center justify-center z-20" aria-label="New note" title="New note (Ctrl+N)">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+    </button>
+  </div>
+
+  <!-- ================= EDITOR SCREEN ================= -->
+  <div id="editorScreen" class="hidden fixed inset-0 z-30 flex flex-col w-full max-w-3xl mx-auto" style="background-color: var(--bg-app);">
+    <header class="app-bar h-14 px-2 flex items-center justify-between shrink-0">
+      <button id="editorBackBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Back to notes">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+
+      <div class="flex items-center gap-1 relative">
+        <button id="undoBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="redoBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        </button>
+        <button id="editorDeleteBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Delete note" title="Delete note">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+        <button id="editorMenuBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Note options" aria-haspopup="true" aria-expanded="false">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+        </button>
+
+        <!-- Editor Overflow Menu -->
+        <div id="editorMenu" class="overflow-menu menu-hidden hidden absolute right-0 top-12 w-52 rounded-xl py-1.5 z-40" role="menu">
+          <button id="editorSearchBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Search</button>
+          <button id="editorShareBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Share</button>
+          <button id="editorCopyTextBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Copy as text</button>
+          <button id="editorDownloadTxtBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Download as .txt</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- In-Note Search Bar -->
+    <div id="editorSearchBar" class="app-bar hidden h-12 px-2 items-center gap-1.5 shrink-0">
+      <input id="editorSearchInput" type="search" placeholder="Find in note..." autocomplete="off" spellcheck="false"
+        class="flex-1 bg-transparent border-none outline-none text-[15px] px-2" style="color: var(--text-primary);" aria-label="Find in note" />
+      <button id="editorSearchGoBtn" type="button" class="icon-btn w-8 h-8 rounded-full flex items-center justify-center" aria-label="Search in note" title="Search">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <span id="editorSearchCount" class="text-xs px-1.5 whitespace-nowrap" style="color: var(--text-muted);">0 / 0</span>
+      <button id="editorSearchPrevBtn" type="button" class="icon-btn w-8 h-8 rounded-full flex items-center justify-center" aria-label="Previous match" title="Previous">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+      </button>
+      <button id="editorSearchNextBtn" type="button" class="icon-btn w-8 h-8 rounded-full flex items-center justify-center" aria-label="Next match" title="Next">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button id="editorSearchCloseBtn" type="button" class="icon-btn w-8 h-8 rounded-full flex items-center justify-center" aria-label="Close find">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 flex flex-col px-4 pt-4 pb-2 overflow-hidden">
+      <input id="noteTitleInput" type="text" class="editor-title-input mb-3" placeholder="Title" autocomplete="off" aria-label="Note title" />
+      <textarea id="noteContentTextarea" class="editor-textarea" placeholder="Start typing..." aria-label="Note content"></textarea>
+    </div>
+
+    <footer class="px-4 py-2 text-right text-xs shrink-0 select-none border-t" style="color: var(--text-muted); border-color: var(--border-subtle);">
+      <span id="wordCharCount">0 words · 0 chars</span>
+    </footer>
+  </div>
+
+  <!-- ================= BACKUP / RESTORE MODAL ================= -->
+  <div id="backupModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-card w-full max-w-md rounded-2xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 id="backupModalTitle" class="text-lg font-semibold">Backup / Restore</h2>
+        <button id="backupModalCloseBtn" type="button" class="icon-btn w-9 h-9 rounded-full flex items-center justify-center" aria-label="Close modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+        Export all notes to a JSON backup file (preserving titles, pins, timestamps, and exact manual order) or restore from a previous backup.
+      </p>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="exportJsonBtn" type="button" class="w-full py-2.5 px-4 rounded-xl font-medium text-sm text-center transition" style="background: var(--toggle-thumb-active); color: #121212;">
+          Download JSON Backup
+        </button>
+        <button id="exportAllTxtBtn" type="button" class="w-full py-2.5 px-4 rounded-xl font-medium text-sm text-center border transition" style="border-color: var(--border-subtle); color: var(--text-primary);">
+          Export All as .txt
+        </button>
+      </div>
+
+      <div class="border-t pt-3.5 flex flex-col gap-2.5" style="border-color: var(--border-subtle);">
+        <label class="text-xs font-medium" style="color: var(--text-muted);">Restore from JSON file</label>
+        <input id="importJsonInput" type="file" accept="application/json,.json" class="text-sm w-full" style="color: var(--text-secondary);" />
+        <div class="flex items-center gap-4 text-xs mt-1" style="color: var(--text-secondary);">
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="importMode" value="replace" checked /> Replace all notes
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="importMode" value="merge" /> Merge with existing
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Long-press "Select text" floating pill -->
+  <button id="selectTextPopup" type="button" class="hidden">Select text</button>
+
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="toast-bar toast-hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-3 rounded-xl flex items-center gap-3 text-sm max-w-[92vw]" role="status" aria-live="polite">
+    <span id="toastMessage" class="truncate"></span>
+    <button id="toastActionBtn" type="button" class="hidden font-semibold uppercase tracking-wide text-xs px-2 py-1 rounded shrink-0" style="color: var(--toggle-thumb-active);"></button>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================= CONSTANTS & STORAGE KEYS ================= */
+      const STORAGE_KEY_NOTES = 'minimal_notepad_notes_v2';
+      const LEGACY_STORAGE_KEYS = ['minimal_notepad_notes_v1', 'notepad_notes'];
+      const STORAGE_KEY_THEME = 'minimal_notepad_theme';
+      const STORAGE_KEY_SORT = 'minimal_notepad_sort';
+      const MAX_HISTORY = 200;
+      const LONG_PRESS_MS = 250;
+
+      /* ================= STATE ================= */
+      let notes = [];
+      let sortMode = localStorage.getItem(STORAGE_KEY_SORT) || 'manual';
+      let searchOpen = false;
+      let searchQuery = '';
+      let searchDebounceTimer = null;
+
+      let selectionMode = false;
+      let selectedIds = new Set();
+
+      let activeNoteId = null;
+      let isNewNoteSession = false;
+
+      let toastTimer = null;
+      let toastPersistent = false;
+      let toastActionHandler = null;
+      let pendingUndoBatch = null;
+
+      const menuTimers = new WeakMap();
+      let lastFocusedBeforeModal = null;
+      let ignoreNextPopstate = false;
+      let dragState = null;
+
+      /* ================= DOM REFS ================= */
+      const $ = (id) => document.getElementById(id);
+
+      const srAnnouncer = $('srAnnouncer');
+      const defaultBar = $('defaultBar');
+      const searchBar = $('searchBar');
+      const selectionBar = $('selectionBar');
+      const notesListContainer = $('notesListContainer');
+      const newNoteFab = $('newNoteFab');
+
+      const quickSearchBtn = $('quickSearchBtn');
+      const mainMenuBtn = $('mainMenuBtn');
+      const mainMenu = $('mainMenu');
+      const darkModeMenuBtn = $('darkModeMenuBtn');
+      const darkModeSwitch = $('darkModeSwitch');
+      const sortSelect = $('sortSelect');
+      const menuSearchBtn = $('menuSearchBtn');
+      const backupMenuBtn = $('backupMenuBtn');
+      const importTxtMenuBtn = $('importTxtMenuBtn');
+      const importTxtInput = $('importTxtInput');
+
+      const searchBackBtn = $('searchBackBtn');
+      const searchInput = $('searchInput');
+      const searchClearBtn = $('searchClearBtn');
+      const searchResultCount = $('searchResultCount');
+
+      const selectionCancelBtn = $('selectionCancelBtn');
+      const selectionCountLabel = $('selectionCountLabel');
+      const selectionDeleteBtn = $('selectionDeleteBtn');
+      const selectionMenuBtn = $('selectionMenuBtn');
+      const selectionMenu = $('selectionMenu');
+      const batchSelectAllBtn = $('batchSelectAllBtn');
+      const batchPinBtn = $('batchPinBtn');
+      const batchShareBtn = $('batchShareBtn');
+      const batchExportTxtBtn = $('batchExportTxtBtn');
+      const batchExportJsonBtn = $('batchExportJsonBtn');
+      const batchDeleteBtn = $('batchDeleteBtn');
+
+      const editorScreen = $('editorScreen');
+      const editorBackBtn = $('editorBackBtn');
+      const undoBtn = $('undoBtn');
+      const redoBtn = $('redoBtn');
+      const editorDeleteBtn = $('editorDeleteBtn');
+      const editorMenuBtn = $('editorMenuBtn');
+      const editorMenu = $('editorMenu');
+      const editorSearchBtn = $('editorSearchBtn');
+      const editorSearchBar = $('editorSearchBar');
+      const editorSearchInput = $('editorSearchInput');
+      const editorSearchGoBtn = $('editorSearchGoBtn');
+      const editorSearchCount = $('editorSearchCount');
+      const editorSearchPrevBtn = $('editorSearchPrevBtn');
+      const editorSearchNextBtn = $('editorSearchNextBtn');
+      const editorSearchCloseBtn = $('editorSearchCloseBtn');
+      const editorShareBtn = $('editorShareBtn');
+      const editorCopyTextBtn = $('editorCopyTextBtn');
+      const editorDownloadTxtBtn = $('editorDownloadTxtBtn');
+      const noteTitleInput = $('noteTitleInput');
+      const noteContentTextarea = $('noteContentTextarea');
+      const wordCharCount = $('wordCharCount');
+
+      const backupModal = $('backupModal');
+      const backupModalCloseBtn = $('backupModalCloseBtn');
+      const exportJsonBtn = $('exportJsonBtn');
+      const exportAllTxtBtn = $('exportAllTxtBtn');
+      const importJsonInput = $('importJsonInput');
+
+      const selectTextPopup = $('selectTextPopup');
+      const toastEl = $('toast');
+      const toastMessage = $('toastMessage');
+      const toastActionBtn = $('toastActionBtn');
+
+      /* ================= UTILITIES ================= */
+      function generateId() {
+        return 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function computeDerivedTitle(title, content) {
+        const cleanTitle = (title || '').trim();
+        if (cleanTitle) return cleanTitle;
+        const lines = (content || '').split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+          const t = lines[i].trim();
+          if (t.length > 0) {
+            return t.length > 80 ? t.slice(0, 80) : t;
+          }
+        }
+        return '';
+      }
+
+      function normalizeNote(raw) {
+        const now = Date.now();
+        const title = typeof raw.title === 'string' ? raw.title : '';
+        const content = typeof raw.content === 'string' ? raw.content : (typeof raw.text === 'string' ? raw.text : '');
+        const derivedTitle = computeDerivedTitle(title, content);
+        return {
+          id: typeof raw.id === 'string' && raw.id ? raw.id : generateId(),
+          title,
+          derivedTitle,
+          content,
+          pinned: Boolean(raw.pinned),
+          createdAt: typeof raw.createdAt === 'number' ? raw.createdAt : now,
+          updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : now
+        };
+      }
+
+      function getEffectiveTitle(note) {
+        return (note.title && note.title.trim()) || note.derivedTitle || 'Untitled note';
+      }
+
+      function formatDateYMD(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function sanitizeFilename(name) {
+        const base = (name || 'note')
+          .replace(/[<>:"/\\|?*\x00-\x1F]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 60);
+        return base || 'note';
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        try {
+          const helper = document.createElement('textarea');
+          helper.value = text;
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.appendChild(helper);
+          helper.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(helper);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function announceSR(text) {
+        srAnnouncer.textContent = '';
+        requestAnimationFrame(() => {
+          srAnnouncer.textContent = text;
+        });
+      }
+
+      const rtf = typeof Intl !== 'undefined' && Intl.RelativeTimeFormat
+        ? new Intl.RelativeTimeFormat(undefined, { numeric: 'auto', style: 'narrow' })
+        : null;
+
+      function formatRelativeEdited(ts) {
+        const diffSec = Math.round((ts - Date.now()) / 1000);
+        const abs = Math.abs(diffSec);
+        if (abs < 45) return 'Edited just now';
+        if (!rtf) return 'Edited';
+        if (abs < 3600) return 'Edited ' + rtf.format(Math.round(diffSec / 60), 'minute');
+        if (abs < 86400) return 'Edited ' + rtf.format(Math.round(diffSec / 3600), 'hour');
+        if (abs < 86400 * 30) return 'Edited ' + rtf.format(Math.round(diffSec / 86400), 'day');
+        if (abs < 86400 * 365) return 'Edited ' + rtf.format(Math.round(diffSec / (86400 * 30)), 'month');
+        return 'Edited ' + rtf.format(Math.round(diffSec / (86400 * 365)), 'year');
+      }
+
+      /* ================= THEME ================= */
+      const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        darkModeSwitch.setAttribute('aria-checked', String(isDark));
+        darkModeMenuBtn.setAttribute('aria-checked', String(isDark));
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_KEY_THEME);
+        if (saved === 'dark' || saved === 'light') {
+          applyTheme(saved);
+        } else {
+          applyTheme(mediaDark.matches ? 'dark' : 'light');
+        }
+        mediaDark.addEventListener('change', (e) => {
+          if (!localStorage.getItem(STORAGE_KEY_THEME)) {
+            applyTheme(e.matches ? 'dark' : 'light');
+          }
+        });
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try {
+          localStorage.setItem(STORAGE_KEY_THEME, next);
+        } catch (_) {}
+      }
+
+      /* ================= STORAGE ================= */
+      function loadNotes() {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(STORAGE_KEY_NOTES);
+          if (!raw) {
+            for (const key of LEGACY_STORAGE_KEYS) {
+              const legacy = localStorage.getItem(key);
+              if (legacy) {
+                raw = legacy;
+                break;
+              }
+            }
+          }
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              notes = parsed.map(normalizeNote);
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load notes:', err);
+        }
+        notes = [];
+      }
+
+      function saveNotes() {
+        try {
+          localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(notes));
+          if (toastPersistent) {
+            hideToast(true);
+          }
+          return true;
+        } catch (err) {
+          console.error('Storage quota error:', err);
+          showToast('Storage full — export a backup now', {
+            actionLabel: 'Export',
+            persistent: true,
+            onAction: () => openBackupModal(document.activeElement)
+          });
+          return false;
+        }
+      }
+
+      /* ================= TOAST ================= */
+      function showToast(message, opts = {}) {
+        const { actionLabel = '', onAction = null, duration = 4500, persistent = false } = opts;
+        clearTimeout(toastTimer);
+        toastPersistent = persistent;
+        toastMessage.textContent = message;
+        if (actionLabel && typeof onAction === 'function') {
+          toastActionBtn.textContent = actionLabel;
+          toastActionBtn.classList.remove('hidden');
+          toastActionHandler = onAction;
+        } else {
+          toastActionBtn.classList.add('hidden');
+          toastActionHandler = null;
+        }
+        toastEl.classList.remove('toast-hidden');
+        if (!persistent) {
+          toastTimer = setTimeout(() => hideToast(), duration);
+        }
+      }
+
+      function hideToast(force = false) {
+        if (toastPersistent && !force) return;
+        clearTimeout(toastTimer);
+        toastPersistent = false;
+        toastEl.classList.add('toast-hidden');
+        toastActionHandler = null;
+      }
+
+      toastActionBtn.addEventListener('click', () => {
+        const fn = toastActionHandler;
+        hideToast(true);
+        if (fn) fn();
+      });
+
+      /* ================= HISTORY API (ANDROID HARDWARE BACK) ================= */
+      function pushHistoryLayer(layerName) {
+        try {
+          history.pushState({ notepadLayer: layerName, ts: Date.now() }, '');
+        } catch (_) {}
+      }
+
+      function popHistoryLayerSilently() {
+        try {
+          if (history.state && history.state.notepadLayer) {
+            ignoreNextPopstate = true;
+            history.back();
+            setTimeout(() => { ignoreNextPopstate = false; }, 100);
+          }
+        } catch (_) {}
+      }
+
+      window.addEventListener('popstate', () => {
+        if (ignoreNextPopstate) {
+          ignoreNextPopstate = false;
+          return;
+        }
+        closeTopLayer(false);
+      });
+
+      /* ================= MENUS ================= */
+      const allMenus = [
+        { el: mainMenu, btn: mainMenuBtn },
+        { el: selectionMenu, btn: selectionMenuBtn },
+        { el: editorMenu, btn: editorMenuBtn }
+      ];
+
+      function isMenuOpen(menuEl) {
+        return !menuEl.classList.contains('hidden') && !menuEl.classList.contains('menu-hidden');
+      }
+
+      function openMenu(menuEl, btnEl) {
+        closeAllMenus(menuEl);
+        const pendingTimer = menuTimers.get(menuEl);
+        if (pendingTimer) {
+          clearTimeout(pendingTimer);
+          menuTimers.delete(menuEl);
+        }
+        menuEl.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          menuEl.classList.remove('menu-hidden');
+        });
+        btnEl.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeMenu(menuEl, btnEl) {
+        if (menuEl.classList.contains('hidden')) return;
+        const pendingTimer = menuTimers.get(menuEl);
+        if (pendingTimer) clearTimeout(pendingTimer);
+        menuEl.classList.add('menu-hidden');
+        btnEl.setAttribute('aria-expanded', 'false');
+        const timer = setTimeout(() => {
+          menuEl.classList.add('hidden');
+          menuTimers.delete(menuEl);
+        }, 140);
+        menuTimers.set(menuEl, timer);
+      }
+
+      function toggleMenu(menuEl, btnEl) {
+        if (isMenuOpen(menuEl)) {
+          closeMenu(menuEl, btnEl);
+        } else {
+          openMenu(menuEl, btnEl);
+        }
+      }
+
+      function closeAllMenus(exceptEl = null) {
+        for (const m of allMenus) {
+          if (m.el !== exceptEl) closeMenu(m.el, m.btn);
+        }
+      }
+
+      function anyMenuOpen() {
+        return allMenus.some((m) => isMenuOpen(m.el));
+      }
+
+      document.addEventListener('click', (e) => {
+        for (const m of allMenus) {
+          if (isMenuOpen(m.el) && !m.el.contains(e.target) && !m.btn.contains(e.target)) {
+            closeMenu(m.el, m.btn);
+          }
+        }
+      });
+
+      /* ================= UNDO / REDO MANAGER (CHAR-FIRST THEN WORD-BY-WORD) ================= */
+      const ATOMIC_INPUT_TYPES = new Set([
+        'insertFromPaste',
+        'insertFromDrop',
+        'insertReplacementText',
+        'deleteByCut',
+        'deleteWordBackward',
+        'deleteWordForward',
+        'insertLineBreak',
+        'insertParagraph',
+        'deleteByDrag',
+        'deleteSoftLineBackward',
+        'deleteSoftLineForward',
+        'deleteHardLineBackward',
+        'deleteHardLineForward'
+      ]);
+
+      class UndoManager {
+        constructor(textarea, onStateChange) {
+          this.ta = textarea;
+          this.onStateChange = onStateChange;
+          this.history = [];
+          this.index = -1;
+          this.consecutiveUndos = 0;
+          this.lastGroupType = null;
+          this.lastInputTime = 0;
+          this.isComposing = false;
+          this.isApplying = false;
+          this.preInputState = null;
+          this.pendingInputType = null;
+          this.pendingInputData = null;
+          this.pendingSpecialEvent = null;
+          this.bindEvents();
+        }
+
+        snapshot() {
+          return {
+            value: this.ta.value,
+            selectionStart: this.ta.selectionStart,
+            selectionEnd: this.ta.selectionEnd
+          };
+        }
+
+        reset(initialValue) {
+          this.history = [{
+            value: initialValue,
+            selectionStart: initialValue.length,
+            selectionEnd: initialValue.length
+          }];
+          this.index = 0;
+          this.consecutiveUndos = 0;
+          this.lastGroupType = null;
+          this.lastInputTime = 0;
+          this.isComposing = false;
+          this.isApplying = false;
+          this.preInputState = null;
+          this.pendingInputType = null;
+          this.pendingInputData = null;
+          this.pendingSpecialEvent = null;
+          this.syncButtons();
+        }
+
+        canUndo() {
+          return this.index > 0;
+        }
+
+        canRedo() {
+          return this.index < this.history.length - 1;
+        }
+
+        syncButtons() {
+          undoBtn.disabled = !this.canUndo();
+          redoBtn.disabled = !this.canRedo();
+        }
+
+        pushSnapshot(snap, groupType) {
+          if (this.index < this.history.length - 1) {
+            this.history = this.history.slice(0, this.index + 1);
+          }
+          this.history.push(snap);
+          this.index = this.history.length - 1;
+
+          if (this.history.length > MAX_HISTORY) {
+            const overflow = this.history.length - MAX_HISTORY;
+            this.history.splice(0, overflow);
+            this.index = Math.max(0, this.index - overflow);
+          }
+
+          this.lastGroupType = groupType;
+          this.lastInputTime = Date.now();
+          this.syncButtons();
+        }
+
+        isAutocorrectOrSuggestion(prev, curr, inputData) {
+          if (!prev) return false;
+          const lenDiff = Math.abs(curr.value.length - prev.value.length);
+          if (typeof inputData === 'string' && inputData.length > 1) return true;
+          if (lenDiff > 1) return true;
+          if (prev.selectionStart === prev.selectionEnd && lenDiff === 0 && prev.value !== curr.value) {
+            return true;
+          }
+          return false;
+        }
+
+        recordInput(inputType, inputData) {
+          const curr = this.snapshot();
+          const currentSaved = this.history[this.index];
+          if (currentSaved && currentSaved.value === curr.value) {
+            return;
+          }
+
+          let groupType = 'atomic';
+          if (ATOMIC_INPUT_TYPES.has(inputType)) {
+            groupType = 'atomic';
+          } else if (inputType === 'insertText') {
+            groupType = this.isAutocorrectOrSuggestion(this.preInputState, curr, inputData) ? 'atomic' : 'insert';
+          } else if (inputType === 'deleteContentBackward') {
+            groupType = 'deleteBackward';
+          } else if (inputType === 'deleteContentForward') {
+            groupType = 'deleteForward';
+          }
+
+          // Store every character/special character as its own step so undo is granular
+          this.consecutiveUndos = 0;
+          this.pushSnapshot(curr, groupType);
+        }
+
+        undo() {
+          if (!this.canUndo()) return false;
+          this.consecutiveUndos += 1;
+
+          // First 5 consecutive undos: 1 character or special character at a time
+          if (this.consecutiveUndos <= 5) {
+            this.index -= 1;
+            this.applySnapshot(this.history[this.index]);
+            return true;
+          }
+
+          // After that: undo 1 word at a time (never deleting many words at once)
+          let targetIdx = this.index - 1;
+          let sawNonSpace = false;
+          while (targetIdx > 0) {
+            const prevSnap = this.history[targetIdx];
+            const nextSnap = this.history[targetIdx + 1];
+            const lenDiff = Math.abs(nextSnap.value.length - prevSnap.value.length);
+
+            if (lenDiff > 1) {
+              if (targetIdx < this.index - 1) targetIdx += 1;
+              break;
+            }
+
+            const changedChar = nextSnap.value.length > prevSnap.value.length
+              ? nextSnap.value.charAt(Math.min(prevSnap.selectionStart, nextSnap.value.length - 1))
+              : prevSnap.value.charAt(Math.min(nextSnap.selectionStart, prevSnap.value.length - 1));
+
+            const isSpace = /\s/.test(changedChar);
+            if (!isSpace) {
+              sawNonSpace = true;
+            } else if (sawNonSpace) {
+              targetIdx += 1;
+              break;
+            }
+            targetIdx -= 1;
+          }
+
+          this.index = Math.max(0, targetIdx);
+          this.applySnapshot(this.history[this.index]);
+          return true;
+        }
+
+        redo() {
+          if (!this.canRedo()) return false;
+          this.consecutiveUndos = 0;
+          this.index += 1;
+          this.applySnapshot(this.history[this.index]);
+          return true;
+        }
+
+        applySnapshot(snap) {
+          this.isApplying = true;
+          this.ta.value = snap.value;
+          this.ta.focus();
+          const maxLen = snap.value.length;
+          const start = Math.min(snap.selectionStart, maxLen);
+          const end = Math.min(snap.selectionEnd, maxLen);
+          this.ta.setSelectionRange(start, end);
+          this.isApplying = false;
+          this.lastGroupType = null;
+          this.lastInputTime = 0;
+          this.syncButtons();
+          if (this.onStateChange) this.onStateChange();
+        }
+
+        bindEvents() {
+          this.ta.addEventListener('compositionstart', () => {
+            this.isComposing = true;
+          });
+
+          this.ta.addEventListener('compositionupdate', () => {});
+
+          this.ta.addEventListener('compositionend', () => {
+            this.isComposing = false;
+            const curr = this.snapshot();
+            const currentSaved = this.history[this.index];
+            if (!currentSaved || currentSaved.value !== curr.value) {
+              this.consecutiveUndos = 0;
+              this.pushSnapshot(curr, 'atomic');
+            }
+            if (this.onStateChange) this.onStateChange();
+          });
+
+          this.ta.addEventListener('paste', () => {
+            this.pendingSpecialEvent = 'insertFromPaste';
+          });
+
+          this.ta.addEventListener('cut', () => {
+            this.pendingSpecialEvent = 'deleteByCut';
+          });
+
+          this.ta.addEventListener('drop', () => {
+            this.pendingSpecialEvent = 'insertFromDrop';
+          });
+
+          this.ta.addEventListener('beforeinput', (e) => {
+            if (this.isComposing || this.isApplying) return;
+            if (e.inputType === 'historyUndo') {
+              e.preventDefault();
+              this.undo();
+              return;
+            }
+            if (e.inputType === 'historyRedo') {
+              e.preventDefault();
+              this.redo();
+              return;
+            }
+            this.preInputState = this.snapshot();
+            this.pendingInputType = e.inputType || '';
+            this.pendingInputData = typeof e.data === 'string' ? e.data : null;
+          });
+
+          this.ta.addEventListener('input', (e) => {
+            if (this.isApplying) return;
+            if (this.isComposing || e.isComposing || e.inputType === 'insertCompositionText') {
+              if (this.onStateChange) this.onStateChange();
+              return;
+            }
+
+            const inputType = e.inputType || this.pendingInputType || this.pendingSpecialEvent || '';
+            const inputData = typeof e.data === 'string' ? e.data : this.pendingInputData;
+
+            this.pendingInputType = null;
+            this.pendingInputData = null;
+            this.pendingSpecialEvent = null;
+
+            this.recordInput(inputType, inputData);
+            this.preInputState = null;
+
+            if (this.onStateChange) this.onStateChange();
+          });
+        }
+      }
+
+      const undoManager = new UndoManager(noteContentTextarea, () => {
+        updateWordCharCount();
+        syncActiveNoteFromEditor();
+      });
+
+      /* ================= SMART SEARCH & RANKING ================= */
+      function scoreTokenInText(textLower, token, baseStart, baseWord, baseContains) {
+        if (!textLower) return null;
+        if (textLower.startsWith(token)) {
+          return { score: baseStart, idx: 0 };
+        }
+        const wordRegex = new RegExp(`(?:^|[\\s\\p{P}])${escapeRegex(token)}`, 'u');
+        const wordMatch = wordRegex.exec(textLower);
+        if (wordMatch) {
+          const exactIdx = textLower.indexOf(token, wordMatch.index);
+          return { score: baseWord, idx: exactIdx };
+        }
+        const containsIdx = textLower.indexOf(token);
+        if (containsIdx !== -1) {
+          return { score: baseContains, idx: containsIdx };
+        }
+        return null;
+      }
+
+      function evaluateNoteSearch(note, tokens) {
+        const titleStr = (note.title && note.title.trim()) || note.derivedTitle || '';
+        const titleLower = titleStr.toLowerCase();
+        const bodyLower = (note.content || '').toLowerCase();
+
+        let totalScore = 0;
+        let earliestMatchIdx = Infinity;
+        let firstBodyMatchIdx = -1;
+
+        for (const token of tokens) {
+          const titleHit = scoreTokenInText(titleLower, token, 1000, 800, 600);
+          const bodyHit = scoreTokenInText(bodyLower, token, 400, 300, 100);
+
+          if (!titleHit && !bodyHit) return null;
+
+          const best = titleHit ? titleHit : bodyHit;
+          totalScore += best.score;
+          if (best.idx < earliestMatchIdx) earliestMatchIdx = best.idx;
+
+          if (bodyHit && (firstBodyMatchIdx === -1 || bodyHit.idx < firstBodyMatchIdx)) {
+            firstBodyMatchIdx = bodyHit.idx;
+          }
+        }
+
+        return { note, score: totalScore, earliestMatchIdx, firstBodyMatchIdx };
+      }
+
+      function highlightMatches(text, tokens) {
+        if (!text) return '';
+        if (!tokens || tokens.length === 0) return escapeHtml(text);
+        const uniqueTokens = Array.from(new Set(tokens)).sort((a, b) => b.length - a.length);
+        const pattern = new RegExp(`(${uniqueTokens.map(escapeRegex).join('|')})`, 'gi');
+        const parts = text.split(pattern);
+        return parts.map((part, i) => (i % 2 === 1 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part))).join('');
+      }
+
+      function getPreviewSnippet(note, tokens, firstBodyMatchIdx) {
+        const content = note.content || '';
+        if (!content.trim()) return '';
+
+        if (tokens && tokens.length > 0 && firstBodyMatchIdx >= 0) {
+          const start = Math.max(0, firstBodyMatchIdx - 32);
+          const end = Math.min(content.length, firstBodyMatchIdx + 95);
+          let snippet = content.slice(start, end).replace(/\s+/g, ' ').trim();
+          if (start > 0) snippet = '…' + snippet;
+          if (end < content.length) snippet = snippet + '…';
+          return highlightMatches(snippet, tokens);
+        }
+
+        const lines = content.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length === 0) return '';
+        const hasExplicitTitle = Boolean(note.title && note.title.trim());
+        const snippetLines = hasExplicitTitle ? lines : lines.slice(1);
+        const preview = snippetLines.join(' ').slice(0, 110);
+        return escapeHtml(preview);
+      }
+
+      /* ================= SORTING & FILTERING ================= */
+      function getDisplayEntries() {
+        const q = searchQuery.trim().toLowerCase();
+        if (q) {
+          const tokens = q.split(/\s+/).filter(Boolean);
+          const matches = [];
+          for (const note of notes) {
+            const res = evaluateNoteSearch(note, tokens);
+            if (res) matches.push(res);
+          }
+          matches.sort((a, b) => {
+            if (b.score !== a.score) return b.score - a.score;
+            if (a.earliestMatchIdx !== b.earliestMatchIdx) return a.earliestMatchIdx - b.earliestMatchIdx;
+            return b.note.updatedAt - a.note.updatedAt;
+          });
+          return { entries: matches, tokens };
+        }
+
+        const pinned = notes.filter((n) => n.pinned);
+        const unpinned = notes.filter((n) => !n.pinned);
+
+        const sortGroup = (arr) => {
+          if (sortMode === 'manual') return arr;
+          const copy = arr.slice();
+          if (sortMode === 'edited_desc') {
+            copy.sort((a, b) => b.updatedAt - a.updatedAt);
+          } else if (sortMode === 'edited_asc') {
+            copy.sort((a, b) => a.updatedAt - b.updatedAt);
+          } else if (sortMode === 'title_asc') {
+            copy.sort((a, b) => getEffectiveTitle(a).localeCompare(getEffectiveTitle(b), undefined, { sensitivity: 'base' }));
+          }
+          return copy;
+        };
+
+        const ordered = [...sortGroup(pinned), ...sortGroup(unpinned)];
+        return {
+          entries: ordered.map((note) => ({ note, score: 0, earliestMatchIdx: 0, firstBodyMatchIdx: -1 })),
+          tokens: []
+        };
+      }
+
+      /* ================= RENDER LIST ================= */
+      function renderList() {
+        const { entries, tokens } = getDisplayEntries();
+        const isSearching = Boolean(searchQuery.trim());
+        const canDrag = !isSearching && sortMode === 'manual' && !selectionMode;
+
+        if (searchOpen && isSearching) {
+          searchResultCount.textContent = `${entries.length} ${entries.length === 1 ? 'result' : 'results'}`;
+          searchResultCount.classList.remove('hidden');
+        } else {
+          searchResultCount.classList.add('hidden');
+        }
+
+        const frag = document.createDocumentFragment();
+
+        if (entries.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'flex flex-col items-center justify-center text-center px-6 py-24 select-none';
+          emptyDiv.style.color = 'var(--text-muted)';
+          if (isSearching) {
+            emptyDiv.innerHTML = `<p class="text-[15px]">No notes match '${escapeHtml(searchQuery.trim())}'.</p>`;
+          } else {
+            emptyDiv.innerHTML = `
+              <svg class="w-12 h-12 mb-3 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <p class="text-[15px] font-medium mb-1">No notes yet</p>
+              <p class="text-xs opacity-80">Tap + to create your first note</p>
+            `;
+          }
+          frag.appendChild(emptyDiv);
+        } else {
+          entries.forEach((entry) => {
+            const { note, firstBodyMatchIdx } = entry;
+            const isSelected = selectedIds.has(note.id);
+            const row = document.createElement('div');
+            row.className = `note-row px-4 py-3 flex items-center gap-3 cursor-pointer${isSelected ? ' selected' : ''}`;
+            row.dataset.id = note.id;
+            row.dataset.pinned = note.pinned ? '1' : '0';
+            row.setAttribute('role', 'listitem');
+            row.setAttribute('tabindex', '0');
+            if (selectionMode) {
+              row.setAttribute('aria-selected', String(isSelected));
+            }
+
+            const titleText = getEffectiveTitle(note);
+            const titleHtml = isSearching ? highlightMatches(titleText, tokens) : escapeHtml(titleText);
+            const previewHtml = getPreviewSnippet(note, tokens, firstBodyMatchIdx);
+            const timeText = formatRelativeEdited(note.updatedAt);
+
+            row.innerHTML = `
+              ${selectionMode ? `
+                <div class="row-checkbox" aria-hidden="true">
+                  ${isSelected ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </div>
+              ` : ''}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-[16px] font-semibold truncate leading-snug" style="color: var(--text-primary);">${titleHtml}</div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[11px] whitespace-nowrap" style="color: var(--text-muted);">${escapeHtml(timeText)}</span>
+                    <button type="button" class="pin-btn w-7 h-7 rounded-full flex items-center justify-center transition hover:opacity-100 ${note.pinned ? 'opacity-100' : 'opacity-40'}"
+                      style="color: ${note.pinned ? 'var(--pin-active)' : 'var(--icon-color)'};"
+                      aria-label="${note.pinned ? 'Unpin note' : 'Pin note'}"
+                      aria-pressed="${note.pinned ? 'true' : 'false'}"
+                      title="${note.pinned ? 'Unpin' : 'Pin'}">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${note.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                    </button>
+                  </div>
+                </div>
+                ${previewHtml ? `<div class="text-[13px] truncate mt-0.5 leading-snug" style="color: var(--text-muted);">${previewHtml}</div>` : ''}
+              </div>
+              ${!selectionMode ? `
+                <div class="drag-handle w-9 h-9 flex items-center justify-center shrink-0 rounded-lg${canDrag ? '' : ' disabled'}"
+                  aria-label="Drag to reorder" title="${canDrag ? 'Drag to reorder' : 'Switch sort to Manual to reorder'}">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+                </div>
+              ` : ''}
+            `;
+
+            attachRowInteractions(row, note.id);
+            frag.appendChild(row);
+          });
+        }
+
+        notesListContainer.replaceChildren(frag);
+      }
+
+      /* ================= SWIPE-TO-DELETE (4s FADE + UNDO) ================= */
+      function swipeDeleteNote(row, noteId) {
+        row.style.transform = '';
+        row.classList.add('swiping-delete');
+        let undone = false;
+
+        const deleteTimer = setTimeout(() => {
+          if (undone) return;
+          const idx = notes.findIndex((n) => n.id === noteId);
+          if (idx !== -1) {
+            notes.splice(idx, 1);
+            saveNotes();
+            renderList();
+          }
+        }, 4000);
+
+        showToast('Note deleting…', {
+          actionLabel: 'Undo',
+          duration: 4000,
+          onAction: () => {
+            undone = true;
+            clearTimeout(deleteTimer);
+            row.classList.remove('swiping-delete');
+            row.style.opacity = '1';
+          }
+        });
+      }
+
+      /* ================= ROW INTERACTIONS (TAP, LONG-PRESS, SWIPE, KEYBOARD) ================= */
+      function attachRowInteractions(row, noteId) {
+        const pinBtn = row.querySelector('.pin-btn');
+        if (pinBtn) {
+          pinBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePinNote(noteId);
+          });
+        }
+
+        const handle = row.querySelector('.drag-handle');
+        if (handle) {
+          handle.addEventListener('pointerdown', (e) => startDrag(e, row, noteId));
+          handle.addEventListener('click', (e) => e.stopPropagation());
+        }
+
+        let lpTimer = null;
+        let lpTriggered = false;
+        let isPointerDown = false;
+        let swipeActive = false;
+        let swipeTriggered = false;
+        let swipeDeltaX = 0;
+        let startX = 0;
+        let startY = 0;
+
+        row.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.drag-handle') || e.target.closest('.pin-btn')) return;
+          if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+          isPointerDown = true;
+          lpTriggered = false;
+          swipeActive = false;
+          swipeTriggered = false;
+          swipeDeltaX = 0;
+          startX = e.clientX;
+          startY = e.clientY;
+          clearTimeout(lpTimer);
+          lpTimer = setTimeout(() => {
+            lpTriggered = true;
+            if (navigator.vibrate) navigator.vibrate(20);
+            if (!selectionMode) {
+              enterSelectionMode(noteId);
+            } else {
+              toggleSelectNote(noteId);
+            }
+          }, LONG_PRESS_MS);
+        });
+
+        row.addEventListener('pointermove', (e) => {
+          if (!isPointerDown) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (lpTimer && Math.hypot(dx, dy) > 8) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+          if (!selectionMode && Math.abs(dx) > 20 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            swipeActive = true;
+            swipeDeltaX = dx;
+            row.style.transform = `translateX(${dx}px)`;
+          }
+        });
+
+        const endPointer = () => {
+          isPointerDown = false;
+          if (lpTimer) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+          if (swipeActive) {
+            swipeTriggered = true;
+            if (Math.abs(swipeDeltaX) > 90) {
+              swipeDeleteNote(row, noteId);
+            } else {
+              row.style.transform = '';
+            }
+            swipeActive = false;
+            swipeDeltaX = 0;
+          }
+        };
+
+        row.addEventListener('pointerup', endPointer);
+        row.addEventListener('pointercancel', endPointer);
+
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.drag-handle') || e.target.closest('.pin-btn')) return;
+          if (lpTriggered || swipeTriggered) {
+            lpTriggered = false;
+            swipeTriggered = false;
+            e.preventDefault();
+            return;
+          }
+
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            if (!selectionMode) {
+              enterSelectionMode(noteId);
+            } else {
+              toggleSelectNote(noteId);
+            }
+            return;
+          }
+
+          if (selectionMode) {
+            toggleSelectNote(noteId);
+          } else {
+            openEditor(noteId);
+          }
+        });
+
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            if (e.target !== row) return;
+            e.preventDefault();
+            if (selectionMode) {
+              toggleSelectNote(noteId);
+            } else {
+              openEditor(noteId);
+            }
+          } else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+            e.preventDefault();
+            keyboardReorderNote(noteId, e.key === 'ArrowUp' ? -1 : 1);
+          }
+        });
+      }
+
+      function togglePinNote(noteId) {
+        const note = notes.find((n) => n.id === noteId);
+        if (!note) return;
+        note.pinned = !note.pinned;
+        saveNotes();
+        renderList();
+        announceSR(note.pinned ? 'Note pinned' : 'Note unpinned');
+      }
+
+      function keyboardReorderNote(noteId, delta) {
+        if (searchQuery.trim() || sortMode !== 'manual' || selectionMode) {
+          showToast('Switch sort to Manual to reorder');
+          return;
+        }
+        const pinned = notes.filter((n) => n.pinned);
+        const unpinned = notes.filter((n) => !n.pinned);
+        const ordered = [...pinned, ...unpinned];
+        const idx = ordered.findIndex((n) => n.id === noteId);
+        if (idx === -1) return;
+
+        const targetIdx = idx + delta;
+        if (targetIdx < 0 || targetIdx >= ordered.length) return;
+        if (ordered[idx].pinned !== ordered[targetIdx].pinned) return;
+
+        const [moved] = ordered.splice(idx, 1);
+        ordered.splice(targetIdx, 0, moved);
+        notes = ordered;
+        saveNotes();
+        renderList();
+
+        const focusedRow = notesListContainer.querySelector(`.note-row[data-id="${CSS.escape(noteId)}"]`);
+        if (focusedRow) focusedRow.focus();
+        announceSR(`Moved to position ${targetIdx + 1} of ${ordered.length}`);
+      }
+
+      /* ================= DRAG-AND-DROP REORDER ================= */
+      function startDrag(e, row, noteId) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (selectionMode) return;
+        if (searchQuery.trim() || sortMode !== 'manual') {
+          showToast('Switch sort to Manual to reorder');
+          return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const rect = row.getBoundingClientRect();
+        const ghost = row.cloneNode(true);
+        ghost.className = 'drag-ghost px-4 py-3 flex items-center gap-3';
+        ghost.style.top = `${rect.top}px`;
+        ghost.style.height = `${rect.height}px`;
+        ghost.style.left = `${rect.left}px`;
+        ghost.style.width = `${rect.width}px`;
+        document.body.appendChild(ghost);
+
+        row.classList.add('dragging-placeholder');
+
+        const isPinned = row.dataset.pinned === '1';
+        dragState = {
+          pointerId: e.pointerId,
+          noteId,
+          isPinned,
+          row,
+          ghost,
+          offsetY: e.clientY - rect.top,
+          lastClientY: e.clientY
+        };
+
+        window.addEventListener('pointermove', onDragMove, { passive: false });
+        window.addEventListener('pointerup', onDragEnd);
+        window.addEventListener('pointercancel', onDragCancel);
+      }
+
+      function onDragMove(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        e.preventDefault();
+
+        const clientY = e.clientY;
+        dragState.lastClientY = clientY;
+        dragState.ghost.style.top = `${clientY - dragState.offsetY}px`;
+
+        const listRect = notesListContainer.getBoundingClientRect();
+        const edgeZone = 80;
+        if (clientY < listRect.top + edgeZone) {
+          const dist = Math.max(0, clientY - listRect.top);
+          const speed = Math.max(2, Math.round(((edgeZone - dist) / edgeZone) * 20));
+          notesListContainer.scrollTop -= speed;
+        } else if (clientY > listRect.bottom - edgeZone) {
+          const dist = Math.max(0, listRect.bottom - clientY);
+          const speed = Math.max(2, Math.round(((edgeZone - dist) / edgeZone) * 20));
+          notesListContainer.scrollTop += speed;
+        }
+
+        const rows = Array.from(notesListContainer.querySelectorAll('.note-row'));
+        for (const candidate of rows) {
+          if (candidate === dragState.row) continue;
+          const candidatePinned = candidate.dataset.pinned === '1';
+          if (candidatePinned !== dragState.isPinned) continue;
+          const cRect = candidate.getBoundingClientRect();
+          const midY = cRect.top + cRect.height / 2;
+          if (clientY < midY) {
+            if (dragState.row.nextElementSibling !== candidate) {
+              notesListContainer.insertBefore(dragState.row, candidate);
+            }
+            return;
+          }
+        }
+
+        const sameGroup = rows.filter((r) => (r.dataset.pinned === '1') === dragState.isPinned);
+        const lastInGroup = sameGroup[sameGroup.length - 1];
+        if (lastInGroup && lastInGroup !== dragState.row) {
+          notesListContainer.insertBefore(dragState.row, lastInGroup.nextElementSibling);
+        }
+      }
+
+      function cleanupDrag() {
+        if (!dragState) return;
+        window.removeEventListener('pointermove', onDragMove);
+        window.removeEventListener('pointerup', onDragEnd);
+        window.removeEventListener('pointercancel', onDragCancel);
+        if (dragState.ghost && dragState.ghost.parentNode) {
+          dragState.ghost.parentNode.removeChild(dragState.ghost);
+        }
+        if (dragState.row) {
+          dragState.row.classList.remove('dragging-placeholder');
+        }
+        dragState = null;
+      }
+
+      function onDragCancel() {
+        cleanupDrag();
+        renderList();
+      }
+
+      function onDragEnd(e) {
+        if (!dragState || (e && e.pointerId !== dragState.pointerId)) return;
+        const shouldPersist = !searchQuery.trim() && sortMode === 'manual';
+        const domIds = Array.from(notesListContainer.querySelectorAll('.note-row')).map((r) => r.dataset.id);
+        cleanupDrag();
+
+        if (shouldPersist && domIds.length > 0) {
+          const byId = new Map(notes.map((n) => [n.id, n]));
+          const reordered = [];
+          const seen = new Set();
+          for (const id of domIds) {
+            const n = byId.get(id);
+            if (n) {
+              reordered.push(n);
+              seen.add(id);
+            }
+          }
+          for (const n of notes) {
+            if (!seen.has(n.id)) reordered.push(n);
+          }
+          notes = reordered;
+          saveNotes();
+        }
+        renderList();
+      }
+
+      /* ================= SELECTION MODE & BATCH OPS ================= */
+      function enterSelectionMode(initialId) {
+        cleanupDrag();
+        closeAllMenus();
+        selectionMode = true;
+        selectedIds = new Set(initialId ? [initialId] : []);
+        defaultBar.classList.add('hidden');
+        searchBar.classList.add('hidden');
+        selectionBar.classList.remove('hidden');
+        newNoteFab.classList.add('hidden');
+        pushHistoryLayer('selection');
+        updateSelectionUI();
+        renderList();
+      }
+
+      function exitSelectionMode(popHistory = true) {
+        if (!selectionMode) return;
+        closeAllMenus();
+        selectionMode = false;
+        selectedIds.clear();
+        selectionBar.classList.add('hidden');
+        if (searchOpen) {
+          searchBar.classList.remove('hidden');
+        } else {
+          defaultBar.classList.remove('hidden');
+        }
+        newNoteFab.classList.remove('hidden');
+        if (popHistory) popHistoryLayerSilently();
+        renderList();
+      }
+
+      function toggleSelectNote(noteId) {
+        if (selectedIds.has(noteId)) {
+          selectedIds.delete(noteId);
+        } else {
+          selectedIds.add(noteId);
+        }
+        if (selectedIds.size === 0) {
+          exitSelectionMode(true);
+          return;
+        }
+        updateSelectionUI();
+        renderList();
+      }
+
+      function updateSelectionUI() {
+        const count = selectedIds.size;
+        selectionCountLabel.textContent = `${count} selected`;
+
+        const visibleIds = getDisplayEntries().entries.map((e) => e.note.id);
+        const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.has(id));
+        batchSelectAllBtn.textContent = allSelected ? 'Deselect All' : 'Select All';
+
+        const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
+        const allPinned = selectedNotes.length > 0 && selectedNotes.every((n) => n.pinned);
+        batchPinBtn.textContent = allPinned ? 'Unpin Selected' : 'Pin Selected';
+      }
+
+      function formatNotesAsTxt(noteList) {
+        return noteList
+          .map((n) => `===== ${getEffectiveTitle(n)} =====\n${n.content || ''}`)
+          .join('\n\n');
+      }
+
+      batchSelectAllBtn.addEventListener('click', () => {
+        closeAllMenus();
+        const visibleIds = getDisplayEntries().entries.map((e) => e.note.id);
+        const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.has(id));
+        if (allSelected) {
+          exitSelectionMode(true);
+        } else {
+          visibleIds.forEach((id) => selectedIds.add(id));
+          updateSelectionUI();
+          renderList();
+        }
+      });
+
+      batchPinBtn.addEventListener('click', () => {
+        closeAllMenus();
+        const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
+        const allPinned = selectedNotes.every((n) => n.pinned);
+        selectedNotes.forEach((n) => { n.pinned = !allPinned; });
+        saveNotes();
+        showToast(allPinned ? `Unpinned ${selectedNotes.length} notes` : `Pinned ${selectedNotes.length} notes`);
+        exitSelectionMode(true);
+      });
+
+      batchShareBtn.addEventListener('click', async () => {
+        closeAllMenus();
+        const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
+        if (selectedNotes.length === 0) return;
+        const combined = selectedNotes
+          .map((n) => `${getEffectiveTitle(n)}\n\n${n.content || ''}`.trim())
+          .join('\n\n---\n\n');
+
+        if (navigator.share && combined.length <= 50000) {
+          try {
+            await navigator.share({ title: `${selectedNotes.length} Notes`, text: combined });
+            exitSelectionMode(true);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const ok = await copyTextSafe(combined);
+        showToast(ok ? `Copied ${selectedNotes.length} notes to clipboard` : 'Unable to copy to clipboard');
+        exitSelectionMode(true);
+      });
+
+      batchExportTxtBtn.addEventListener('click', () => {
+        closeAllMenus();
+        const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
+        if (selectedNotes.length === 0) return;
+        downloadFile(`notepad-export-${formatDateYMD()}.txt`, formatNotesAsTxt(selectedNotes), 'text/plain;charset=utf-8');
+        showToast(`Exported ${selectedNotes.length} notes as .txt`);
+        exitSelectionMode(true);
+      });
+
+      batchExportJsonBtn.addEventListener('click', () => {
+        closeAllMenus();
+        const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
+        if (selectedNotes.length === 0) return;
+        downloadFile(`notepad-selected-${formatDateYMD()}.json`, JSON.stringify(selectedNotes, null, 2), 'application/json;charset=utf-8');
+        showToast(`Exported ${selectedNotes.length} notes as JSON`);
+        exitSelectionMode(true);
+      });
+
+      selectionDeleteBtn.addEventListener('click', () => batchDeleteBtn.click());
+
+      batchDeleteBtn.addEventListener('click', () => {
+        closeAllMenus();
+        cleanupDrag();
+        const idsToDelete = new Set(selectedIds);
+        if (idsToDelete.size === 0) return;
+
+        const backupEntries = [];
+        notes.forEach((n, idx) => {
+          if (idsToDelete.has(n.id)) backupEntries.push({ note: n, index: idx });
+        });
+
+        notes = notes.filter((n) => !idsToDelete.has(n.id));
+        saveNotes();
+        exitSelectionMode(true);
+
+        const count = backupEntries.length;
+        pendingUndoBatch = backupEntries;
+        showToast(`Deleted ${count} ${count === 1 ? 'note' : 'notes'}`, {
+          actionLabel: 'Undo',
+          duration: 6000,
+          onAction: () => {
+            if (!pendingUndoBatch) return;
+            const toRestore = pendingUndoBatch.slice().sort((a, b) => a.index - b.index);
+            for (const item of toRestore) {
+              const insertAt = Math.min(item.index, notes.length);
+              notes.splice(insertAt, 0, item.note);
+            }
+            pendingUndoBatch = null;
+            saveNotes();
+            renderList();
+          }
+        });
+      });
+
+      selectionCancelBtn.addEventListener('click', () => exitSelectionMode(true));
+
+      /* ================= SEARCH BAR ================= */
+      function openSearch() {
+        if (selectionMode) exitSelectionMode(true);
+        closeAllMenus();
+        if (searchOpen) {
+          searchInput.focus();
+          return;
+        }
+        searchOpen = true;
+        defaultBar.classList.add('hidden');
+        searchBar.classList.remove('hidden');
+        searchBar.classList.add('flex');
+        pushHistoryLayer('search');
+        searchInput.focus();
+      }
+
+      function closeSearch(popHistory = true) {
+        if (!searchOpen) return;
+        searchOpen = false;
+        searchQuery = '';
+        searchInput.value = '';
+        searchClearBtn.classList.add('hidden');
+        searchResultCount.classList.add('hidden');
+        searchBar.classList.add('hidden');
+        searchBar.classList.remove('flex');
+        defaultBar.classList.remove('hidden');
+        if (popHistory) popHistoryLayerSilently();
+        renderList();
+      }
+
+      function handleSearchInput() {
+        const val = searchInput.value;
+        searchClearBtn.classList.toggle('hidden', val.length === 0);
+        const run = () => {
+          searchQuery = val;
+          renderList();
+        };
+        clearTimeout(searchDebounceTimer);
+        if (notes.length > 500) {
+          searchDebounceTimer = setTimeout(run, 120);
+        } else {
+          run();
+        }
+      }
+
+      searchInput.addEventListener('input', handleSearchInput);
+      searchClearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchClearBtn.classList.add('hidden');
+        searchQuery = '';
+        renderList();
+        searchInput.focus();
+      });
+      searchBackBtn.addEventListener('click', () => closeSearch(true));
+      quickSearchBtn.addEventListener('click', openSearch);
+      menuSearchBtn.addEventListener('click', openSearch);
+
+      /* ================= EDITOR ================= */
+      function updateWordCharCount() {
+        const text = noteContentTextarea.value || '';
+        const chars = text.length;
+        const trimmed = text.trim();
+        const words = trimmed ? trimmed.split(/\s+/).length : 0;
+        wordCharCount.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'}`;
+      }
+
+      function syncActiveNoteFromEditor() {
+        if (!activeNoteId) return;
+        const note = notes.find((n) => n.id === activeNoteId);
+        if (!note) return;
+        note.title = noteTitleInput.value;
+        note.content = noteContentTextarea.value;
+        note.derivedTitle = computeDerivedTitle(note.title, note.content);
+        note.updatedAt = Date.now();
+        saveNotes();
+      }
+
+      function createNewNote() {
+        if (selectionMode) exitSelectionMode(true);
+        if (searchOpen) closeSearch(true);
+        closeAllMenus();
+        cleanupDrag();
+
+        const now = Date.now();
+        const note = {
+          id: generateId(),
+          title: '',
+          derivedTitle: '',
+          content: '',
+          pinned: false,
+          createdAt: now,
+          updatedAt: now
+        };
+        notes.unshift(note);
+        isNewNoteSession = true;
+        openEditor(note.id, true);
+      }
+
+      function openEditor(noteId, isNew = false) {
+        if (selectionMode) exitSelectionMode(true);
+        closeAllMenus();
+        cleanupDrag();
+
+        const note = notes.find((n) => n.id === noteId);
+        if (!note) return;
+
+        activeNoteId = note.id;
+        isNewNoteSession = isNew;
+
+        noteTitleInput.value = note.title || '';
+        noteContentTextarea.value = note.content || '';
+        undoManager.reset(noteContentTextarea.value);
+        updateWordCharCount();
+
+        editorScreen.classList.remove('hidden');
+        pushHistoryLayer('editor');
+
+        if (isNew) {
+          noteTitleInput.focus();
+        } else {
+          noteContentTextarea.focus();
+        }
+      }
+
+      function closeEditor(popHistory = true) {
+        if (!activeNoteId) return;
+        closeAllMenus();
+        closeEditorSearch();
+        selectTextPopup.classList.add('hidden');
+
+        const noteIndex = notes.findIndex((n) => n.id === activeNoteId);
+        if (noteIndex !== -1) {
+          const note = notes[noteIndex];
+          const titleEmpty = !(noteTitleInput.value || '').trim();
+          const contentEmpty = !(noteContentTextarea.value || '').trim();
+
+          if (titleEmpty && contentEmpty) {
+            notes.splice(noteIndex, 1);
+            if (!isNewNoteSession) saveNotes();
+          } else {
+            note.title = noteTitleInput.value;
+            note.content = noteContentTextarea.value;
+            note.derivedTitle = computeDerivedTitle(note.title, note.content);
+            saveNotes();
+          }
+        }
+
+        activeNoteId = null;
+        isNewNoteSession = false;
+        editorScreen.classList.add('hidden');
+        if (popHistory) popHistoryLayerSilently();
+        renderList();
+      }
+
+      function deleteActiveNote() {
+        if (!activeNoteId) return;
+        cleanupDrag();
+        closeAllMenus();
+        closeEditorSearch();
+        selectTextPopup.classList.add('hidden');
+
+        const idx = notes.findIndex((n) => n.id === activeNoteId);
+        if (idx === -1) return;
+        const [deleted] = notes.splice(idx, 1);
+        const wasEmpty = !(deleted.title || '').trim() && !(deleted.content || '').trim();
+
+        activeNoteId = null;
+        isNewNoteSession = false;
+        editorScreen.classList.add('hidden');
+        popHistoryLayerSilently();
+        saveNotes();
+        renderList();
+
+        if (!wasEmpty) {
+          pendingUndoBatch = [{ note: deleted, index: idx }];
+          showToast('Note deleted', {
+            actionLabel: 'Undo',
+            duration: 5000,
+            onAction: () => {
+              if (!pendingUndoBatch) return;
+              const item = pendingUndoBatch[0];
+              notes.splice(Math.min(item.index, notes.length), 0, item.note);
+              pendingUndoBatch = null;
+              saveNotes();
+              renderList();
+            }
+          });
+        }
+      }
+
+      function getActiveNoteFormattedText() {
+        const title = (noteTitleInput.value || '').trim() || computeDerivedTitle('', noteContentTextarea.value) || 'Untitled note';
+        const body = noteContentTextarea.value || '';
+        return `${title}\n\n${body}`;
+      }
+
+      noteTitleInput.addEventListener('input', () => {
+        syncActiveNoteFromEditor();
+      });
+
+      noteTitleInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          noteContentTextarea.focus();
+        }
+      });
+
+      /* ================= LONG-PRESS "SELECT TEXT" IN EDITOR ================= */
+      let editorLpTimer = null;
+
+      function selectNearestWordAtCursor() {
+        const text = noteContentTextarea.value;
+        const pos = noteContentTextarea.selectionStart || 0;
+        if (!text) return;
+
+        const isWordChar = (ch) => /[\p{L}\p{N}_'-]/u.test(ch);
+        let start = pos;
+        let end = pos;
+
+        if (!isWordChar(text[start] || '') && start > 0 && isWordChar(text[start - 1])) {
+          start -= 1;
+          end = start;
+        }
+        while (start > 0 && isWordChar(text[start - 1])) start--;
+        while (end < text.length && isWordChar(text[end])) end++;
+
+        noteContentTextarea.focus();
+        noteContentTextarea.setSelectionRange(start, end);
+      }
+
+      noteContentTextarea.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+        selectTextPopup.classList.add('hidden');
+        clearTimeout(editorLpTimer);
+        editorLpTimer = setTimeout(() => {
+          selectTextPopup.style.left = `${Math.min(e.clientX, window.innerWidth - 120)}px`;
+          selectTextPopup.style.top = `${Math.max(60, e.clientY - 48)}px`;
+          selectTextPopup.classList.remove('hidden');
+        }, LONG_PRESS_MS);
+      });
+
+      noteContentTextarea.addEventListener('pointermove', () => clearTimeout(editorLpTimer));
+      noteContentTextarea.addEventListener('pointerup', () => clearTimeout(editorLpTimer));
+      noteContentTextarea.addEventListener('pointercancel', () => clearTimeout(editorLpTimer));
+
+      selectTextPopup.addEventListener('click', () => {
+        selectTextPopup.classList.add('hidden');
+        selectNearestWordAtCursor();
+      });
+
+      /* ================= IN-NOTE SEARCH ================= */
+      let editorMatches = [];
+      let editorMatchIndex = -1;
+
+      function updateEditorSearchMatches(jumpToFirst = false) {
+        const q = editorSearchInput.value;
+        const text = noteContentTextarea.value || '';
+        editorMatches = [];
+        editorMatchIndex = -1;
+
+        if (q) {
+          const lowerText = text.toLowerCase();
+          const lowerQ = q.toLowerCase();
+          let pos = 0;
+          while ((pos = lowerText.indexOf(lowerQ, pos)) !== -1) {
+            editorMatches.push({ start: pos, end: pos + q.length });
+            pos += q.length || 1;
+          }
+        }
+
+        if (editorMatches.length > 0 && jumpToFirst) {
+          editorMatchIndex = 0;
+          highlightEditorMatch();
+        } else {
+          editorSearchCount.textContent = `0 / ${editorMatches.length}`;
+        }
+      }
+
+      function highlightEditorMatch() {
+        if (editorMatches.length === 0 || editorMatchIndex < 0) {
+          editorSearchCount.textContent = '0 / 0';
+          return;
+        }
+        const match = editorMatches[editorMatchIndex];
+        editorSearchCount.textContent = `${editorMatchIndex + 1} / ${editorMatches.length}`;
+        noteContentTextarea.focus();
+        noteContentTextarea.setSelectionRange(match.start, match.end);
+      }
+
+      function runEditorSearch() {
+        updateEditorSearchMatches(false);
+        if (editorMatches.length === 0) {
+          showToast('No matches found', { duration: 1800 });
+          return;
+        }
+        editorMatchIndex = 0;
+        highlightEditorMatch();
+      }
+
+      function closeEditorSearch() {
+        editorSearchBar.classList.add('hidden');
+        editorSearchBar.classList.remove('flex');
+        editorSearchInput.value = '';
+        editorMatches = [];
+        editorMatchIndex = -1;
+        editorSearchCount.textContent = '0 / 0';
+      }
+
+      editorSearchBtn.addEventListener('click', () => {
+        closeAllMenus();
+        editorSearchBar.classList.remove('hidden');
+        editorSearchBar.classList.add('flex');
+        editorSearchInput.focus();
+        updateEditorSearchMatches(false);
+      });
+
+      // Keep cursor in search bar while typing; only update match count
+      editorSearchInput.addEventListener('input', () => updateEditorSearchMatches(false));
+
+      editorSearchGoBtn.addEventListener('click', runEditorSearch);
+
+      editorSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runEditorSearch();
+        }
+      });
+
+      editorSearchNextBtn.addEventListener('click', () => {
+        if (editorMatches.length === 0) return;
+        editorMatchIndex = (editorMatchIndex + 1) % editorMatches.length;
+        highlightEditorMatch();
+      });
+
+      editorSearchPrevBtn.addEventListener('click', () => {
+        if (editorMatches.length === 0) return;
+        editorMatchIndex = (editorMatchIndex - 1 + editorMatches.length) % editorMatches.length;
+        highlightEditorMatch();
+      });
+
+      editorSearchCloseBtn.addEventListener('click', () => {
+        closeEditorSearch();
+        noteContentTextarea.focus();
+      });
+
+      /* ================= EDITOR ACTIONS ================= */
+      editorBackBtn.addEventListener('click', () => closeEditor(true));
+      undoBtn.addEventListener('click', () => undoManager.undo());
+      redoBtn.addEventListener('click', () => undoManager.redo());
+      editorDeleteBtn.addEventListener('click', deleteActiveNote);
+
+      editorShareBtn.addEventListener('click', async () => {
+        closeAllMenus();
+        const title = (noteTitleInput.value || '').trim() || computeDerivedTitle('', noteContentTextarea.value) || 'Note';
+        const fullText = getActiveNoteFormattedText();
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, text: fullText });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const ok = await copyTextSafe(fullText);
+        showToast(ok ? 'Copied to clipboard' : 'Unable to share or copy');
+      });
+
+      editorCopyTextBtn.addEventListener('click', async () => {
+        closeAllMenus();
+        const ok = await copyTextSafe(getActiveNoteFormattedText());
+        showToast(ok ? 'Copied as text' : 'Unable to copy to clipboard');
+      });
+
+      editorDownloadTxtBtn.addEventListener('click', () => {
+        closeAllMenus();
+        const title = (noteTitleInput.value || '').trim() || computeDerivedTitle('', noteContentTextarea.value) || 'note';
+        const filename = `${sanitizeFilename(title)}.txt`;
+        downloadFile(filename, getActiveNoteFormattedText(), 'text/plain;charset=utf-8');
+        showToast(`Downloaded ${filename}`);
+      });
+
+      /* ================= BACKUP / RESTORE MODAL WITH FOCUS TRAP ================= */
+      function getModalFocusableElements() {
+        return Array.from(
+          backupModal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+      }
+
+      function openBackupModal(triggerEl) {
+        closeAllMenus();
+        lastFocusedBeforeModal = triggerEl || document.activeElement;
+        importJsonInput.value = '';
+        backupModal.classList.remove('hidden');
+        pushHistoryLayer('modal');
+        const focusables = getModalFocusableElements();
+        if (focusables.length > 0) focusables[0].focus();
+      }
+
+      function closeBackupModal(popHistory = true) {
+        if (backupModal.classList.contains('hidden')) return;
+        backupModal.classList.add('hidden');
+        if (popHistory) popHistoryLayerSilently();
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+          lastFocusedBeforeModal.focus();
+        }
+        lastFocusedBeforeModal = null;
+      }
+
+      backupModal.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        const focusables = getModalFocusableElements();
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !backupModal.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last || !backupModal.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      backupModal.addEventListener('click', (e) => {
+        if (e.target === backupModal) closeBackupModal(true);
+      });
+
+      backupModalCloseBtn.addEventListener('click', () => closeBackupModal(true));
+
+      exportJsonBtn.addEventListener('click', () => {
+        downloadFile(`notepad-backup-${formatDateYMD()}.json`, JSON.stringify(notes, null, 2), 'application/json;charset=utf-8');
+        showToast('JSON backup downloaded');
+      });
+
+      exportAllTxtBtn.addEventListener('click', () => {
+        downloadFile(`notepad-export-${formatDateYMD()}.txt`, formatNotesAsTxt(notes), 'text/plain;charset=utf-8');
+        showToast('Text export downloaded');
+      });
+
+      importJsonInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed)) throw new Error('Invalid format');
+            const imported = parsed.map(normalizeNote);
+            const mode = backupModal.querySelector('input[name="importMode"]:checked')?.value || 'replace';
+            if (mode === 'merge') {
+              const existingIds = new Set(notes.map((n) => n.id));
+              const fresh = imported.map((n) => (existingIds.has(n.id) ? { ...n, id: generateId() } : n));
+              notes = [...fresh, ...notes];
+            } else {
+              notes = imported;
+            }
+            saveNotes();
+            renderList();
+            closeBackupModal(true);
+            showToast(`Restored ${imported.length} ${imported.length === 1 ? 'note' : 'notes'}`);
+          } catch (_) {
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      /* ================= LAYER CLOSING (ESCAPE & BACK) ================= */
+      function closeTopLayer(popHistory) {
+        if (!backupModal.classList.contains('hidden')) {
+          closeBackupModal(popHistory);
+          return true;
+        }
+        if (anyMenuOpen()) {
+          closeAllMenus();
+          return true;
+        }
+        if (!editorSearchBar.classList.contains('hidden')) {
+          closeEditorSearch();
+          return true;
+        }
+        if (activeNoteId) {
+          closeEditor(popHistory);
+          return true;
+        }
+        if (selectionMode) {
+          exitSelectionMode(popHistory);
+          return true;
+        }
+        if (searchOpen) {
+          closeSearch(popHistory);
+          return true;
+        }
+        return false;
+      }
+
+      /* ================= GLOBAL KEYBOARD SHORTCUTS ================= */
+      document.addEventListener('keydown', (e) => {
+        const mod = e.ctrlKey || e.metaKey;
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const inTextInput = activeTag === 'TEXTAREA' || activeTag === 'INPUT';
+
+        if (e.key === 'Escape') {
+          if (closeTopLayer(true)) {
+            e.preventDefault();
+          }
+          return;
+        }
+
+        if (!mod) return;
+        const key = e.key.toLowerCase();
+
+        if (key === 's') {
+          e.preventDefault();
+          if (activeNoteId) syncActiveNoteFromEditor();
+          else saveNotes();
+          showToast('Saved', { duration: 1800 });
+          return;
+        }
+
+        if (activeNoteId && document.activeElement !== noteTitleInput && document.activeElement !== editorSearchInput) {
+          if (key === 'z' && !e.shiftKey) {
+            e.preventDefault();
+            undoManager.undo();
+            return;
+          }
+          if ((key === 'z' && e.shiftKey) || key === 'y') {
+            e.preventDefault();
+            undoManager.redo();
+            return;
+          }
+        }
+
+        if (key === 'f') {
+          if (!activeNoteId && backupModal.classList.contains('hidden')) {
+            e.preventDefault();
+            openSearch();
+          } else if (activeNoteId) {
+            e.preventDefault();
+            editorSearchBar.classList.remove('hidden');
+            editorSearchBar.classList.add('flex');
+            editorSearchInput.focus();
+            updateEditorSearchMatches(false);
+          }
+          return;
+        }
+
+        if (key === 'n') {
+          if (backupModal.classList.contains('hidden')) {
+            e.preventDefault();
+            if (activeNoteId) closeEditor(true);
+            createNewNote();
+          }
+          return;
+        }
+
+        if (key === 'a') {
+          if (!inTextInput && selectionMode) {
+            e.preventDefault();
+            const visibleIds = getDisplayEntries().entries.map((item) => item.note.id);
+            visibleIds.forEach((id) => selectedIds.add(id));
+            updateSelectionUI();
+            renderList();
+          }
+        }
+      });
+
+      /* ================= MENU & BUTTON WIRING ================= */
+      mainMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (selectionMode) exitSelectionMode(true);
+        toggleMenu(mainMenu, mainMenuBtn);
+      });
+
+      selectionMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMenu(selectionMenu, selectionMenuBtn);
+      });
+
+      editorMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMenu(editorMenu, editorMenuBtn);
+      });
+
+      darkModeMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTheme();
+      });
+
+      sortSelect.value = sortMode;
+      sortSelect.addEventListener('change', () => {
+        sortMode = sortSelect.value;
+        try {
+          localStorage.setItem(STORAGE_KEY_SORT, sortMode);
+        } catch (_) {}
+        closeAllMenus();
+        renderList();
+      });
+
+      backupMenuBtn.addEventListener('click', () => openBackupModal(mainMenuBtn));
+
+      importTxtMenuBtn.addEventListener('click', () => {
+        closeAllMenus();
+        importTxtInput.value = '';
+        importTxtInput.click();
+      });
+
+      importTxtInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const content = String(reader.result || '');
+          const title = file.name.replace(/\.txt$/i, '').trim();
+          const now = Date.now();
+          const note = normalizeNote({
+            id: generateId(),
+            title,
+            content,
+            pinned: false,
+            createdAt: now,
+            updatedAt: now
+          });
+          notes.unshift(note);
+          saveNotes();
+          renderList();
+          openEditor(note.id, false);
+          showToast(`Opened ${file.name}`);
+        };
+        reader.onerror = () => {
+          showToast('Could not read .txt file');
+        };
+        reader.readAsText(file);
+      });
+
+      newNoteFab.addEventListener('click', createNewNote);
+
+      /* ================= INIT ================= */
+      initTheme();
+      loadNotes();
+      renderList();
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('Service Worker registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
