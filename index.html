@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Notepad</title>
   <meta name="theme-color" content="#1e1e1e" />
   <link rel="manifest" href="./manifest.json" />
@@ -71,10 +71,14 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+        html, body {
       margin: 0;
       padding: 0;
+      position: fixed;
+      inset: 0;
+      width: 100%;
       height: 100%;
+      overflow: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-app);
       color: var(--text-primary);
@@ -237,15 +241,23 @@
       padding: 0 1px;
     }
 
-    .editor-title-input {
+        .editor-title-input {
       background: transparent;
       border: none;
       outline: none;
+      resize: none;
+      overflow: hidden;
+      display: block;
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
       color: var(--text-primary);
       font-size: 1rem;
       font-weight: 600;
       line-height: 1.35;
-      width: 100%;
     }
 
     .editor-title-input::placeholder {
@@ -332,9 +344,326 @@
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-menu);
       border-radius: 9999px;
-      padding: 6px 14px;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #selectTextPopup.hidden {
+      display: none;
+    }
+
+    .popup-action-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      padding: 7px 12px;
       font-size: 13px;
       font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 100ms ease;
+    }
+
+    .popup-action-btn:hover,
+    .popup-action-btn:active {
+      background-color: var(--surface-row-hover);
+    }
+
+    .popup-action-divider {
+      width: 1px;
+      height: 16px;
+      background-color: var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    /* ================= ZONE TABS (NOTES / CODE) ================= */
+    .zone-tabs {
+      background-color: var(--surface-bar);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: stretch;
+    }
+
+    .zone-tab {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .zone-tab:hover {
+      background-color: var(--surface-row-hover);
+      color: var(--text-primary);
+    }
+
+    .zone-tab.active {
+      color: var(--text-primary);
+      font-weight: 600;
+      border-bottom-color: var(--pin-active);
+    }
+
+    .zone-tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background-color: var(--surface-row-hover);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .zone-tab.active .zone-tab-count {
+      color: var(--text-primary);
+    }
+
+    /* ================= MENU TICK CHECKBOX ================= */
+    .menu-tick-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.8px solid var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .menu-tick-box[data-checked="true"] {
+      background-color: var(--toggle-thumb-active);
+      border-color: var(--toggle-thumb-active);
+      color: #121212;
+    }
+
+    /* ================= CODE VIEW IN EDITOR ================= */
+    .code-toolbar {
+      background-color: var(--surface-bar);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .code-chip-btn {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .code-chip-btn:hover {
+      background-color: var(--surface-row-hover);
+      color: var(--text-primary);
+    }
+
+    .code-chip-btn.active {
+      border-color: var(--pin-active);
+      color: var(--pin-active);
+    }
+
+    .code-sections-panel {
+      background-color: var(--surface-menu);
+      border-bottom: 1px solid var(--border-subtle);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .code-section-item {
+      width: 100%;
+      text-align: left;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      background: transparent;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+    }
+
+    .code-section-item:last-child {
+      border-bottom: none;
+    }
+
+    .code-section-item:hover {
+      background-color: var(--surface-row-hover);
+    }
+
+    .editor-body-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .code-line-gutter {
+      display: none;
+      flex-shrink: 0;
+      width: 44px;
+      padding-right: 8px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      border-right: 1px solid var(--border-subtle);
+      margin-right: 10px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      white-space: pre;
+    }
+
+    #editorScreen.code-mode .code-line-gutter {
+      display: block;
+    }
+
+    #editorScreen.code-mode.code-wrap .code-line-gutter {
+      display: none;
+    }
+
+    #editorScreen.code-mode .editor-textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      tab-size: 2;
+      white-space: pre;
+      overflow-x: auto;
+      overflow-wrap: normal;
+      word-wrap: normal;
+    }
+
+    #editorScreen.code-mode.code-wrap .editor-textarea {
+      white-space: pre-wrap;
+      overflow-x: hidden;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .code-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background-color: var(--surface-row-hover);
+      color: var(--pin-active);
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+        /* ================= PINNED TITLE BAR + EYE TOGGLE ================= */
+    .editor-title-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 10px 12px 6px 16px;
+      background-color: var(--bg-app);
+      position: relative;
+    }
+
+    .editor-title-bar.title-collapsed {
+      height: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .editor-title-bar.title-collapsed #toggleTitleVisibilityBtn {
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      z-index: 15;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      opacity: 0.78;
+    }
+
+    .editor-title-bar.title-collapsed #toggleTitleVisibilityBtn:hover {
+      opacity: 1;
+    }
+
+    .export-format-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .export-format-chip:has(input:checked) {
+      border-color: var(--toggle-thumb-active);
+      background-color: var(--bg-surface-hover);
+    }
+
+    .title-eye-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .title-eye-btn:hover {
+      background-color: var(--surface-row-hover);
+      color: var(--text-primary);
+    }
+
+    /* ================= UNDO / REDO CHANGE HIGHLIGHT FLASH ================= */
+    .undo-flash-indicator {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      border-radius: 4px;
+      background-color: var(--toggle-thumb-active);
+      opacity: 0;
+      transition: opacity 420ms ease;
+      z-index: 5;
+    }
+
+    .undo-flash-indicator.active {
+      opacity: 0.24;
+      transition: opacity 60ms ease;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -378,8 +707,7 @@
             <label for="sortSelect" class="block text-xs font-medium mb-1.5" style="color: var(--text-muted);">Sort by</label>
             <select id="sortSelect" class="w-full rounded-lg px-2.5 py-2 text-sm outline-none" style="background: var(--bg-app); color: var(--text-primary); border: 1px solid var(--border-subtle);">
               <option value="manual">Manual (drag)</option>
-              <option value="edited_desc">Edited (newest first)</option>
-              <option value="edited_asc">Edited (oldest first)</option>
+              <option value="last_visited">Last Visited</option>
               <option value="title_asc">Title A→Z</option>
             </select>
           </div>
@@ -388,8 +716,8 @@
 
           <button id="menuSearchBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Search</button>
           <button id="backupMenuBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Backup / Restore</button>
-          <button id="importTxtMenuBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Import .txt file</button>
-          <input id="importTxtInput" type="file" accept=".txt,text/plain" class="hidden" />
+          <button id="importTxtMenuBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Import .txt files</button>
+          <input id="importTxtInput" type="file" accept=".txt,text/plain" multiple class="hidden" />
         </div>
       </div>
     </header>
@@ -427,14 +755,26 @@
         <div id="selectionMenu" class="overflow-menu menu-hidden hidden absolute right-0 top-12 w-56 rounded-xl py-1.5 z-40" role="menu">
           <button id="batchSelectAllBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Select All</button>
           <button id="batchPinBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Pin Selected</button>
-          <button id="batchShareBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Share Selected</button>
-          <button id="batchExportTxtBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Export Selected as .txt</button>
-          <button id="batchExportJsonBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Export Selected as JSON</button>
+          <button id="batchMoveZoneBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Move Selected to Code</button>
+                    <button id="batchExportBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Export Selected</button>
           <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
           <button id="batchDeleteBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" style="color: var(--danger);" role="menuitem">Delete Selected</button>
         </div>
       </div>
     </header>
+
+    <!-- Zone Tabs: Notes | Code -->
+    <nav id="zoneTabs" class="zone-tabs shrink-0 z-10" role="tablist" aria-label="Note zones">
+      <button id="tabNotesBtn" type="button" class="zone-tab active" role="tab" aria-selected="true">
+        <span>Notes</span>
+        <span id="tabNotesCount" class="zone-tab-count">0</span>
+      </button>
+      <button id="tabCodeBtn" type="button" class="zone-tab" role="tab" aria-selected="false">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>Code</span>
+        <span id="tabCodeCount" class="zone-tab-count">0</span>
+      </button>
+    </nav>
 
     <!-- Notes List Container -->
     <main id="notesListContainer" class="flex-1 overflow-y-auto pb-24" role="list" aria-label="Notes list">
@@ -449,7 +789,7 @@
 
   <!-- ================= EDITOR SCREEN ================= -->
   <div id="editorScreen" class="hidden fixed inset-0 z-30 flex flex-col w-full max-w-3xl mx-auto" style="background-color: var(--bg-app);">
-    <header class="app-bar h-14 px-2 flex items-center justify-between shrink-0">
+    <header id="editorHeader" class="app-bar h-14 px-2 flex items-center justify-between shrink-0">
       <button id="editorBackBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Back to notes">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       </button>
@@ -469,11 +809,15 @@
         </button>
 
         <!-- Editor Overflow Menu -->
-        <div id="editorMenu" class="overflow-menu menu-hidden hidden absolute right-0 top-12 w-52 rounded-xl py-1.5 z-40" role="menu">
-          <button id="editorSearchBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Search</button>
-          <button id="editorShareBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Share</button>
-          <button id="editorCopyTextBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Copy as text</button>
-          <button id="editorDownloadTxtBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Download as .txt</button>
+        <div id="editorMenu" class="overflow-menu menu-hidden hidden absolute right-0 top-12 w-56 rounded-xl py-1.5 z-40" role="menu">
+          <button id="editorCodeViewBtn" type="button" class="menu-item w-full px-4 py-2.5 flex items-center justify-between text-left text-[14.5px]" role="menuitemcheckbox" aria-checked="false">
+            <span>Code View</span>
+            <span id="editorCodeViewTick" class="menu-tick-box" data-checked="false" aria-hidden="true"></span>
+          </button>
+          <button id="editorMoveZoneBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Move to Code</button>
+          <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
+                    <button id="editorSearchBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Search</button>
+          <button id="editorExportBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Export</button>
         </div>
       </div>
     </header>
@@ -497,13 +841,47 @@
       </button>
     </div>
 
-    <div class="flex-1 flex flex-col px-4 pt-4 pb-2 overflow-hidden">
-      <input id="noteTitleInput" type="text" class="editor-title-input mb-3" placeholder="Title" autocomplete="off" aria-label="Note title" />
-      <textarea id="noteContentTextarea" class="editor-textarea" placeholder="Start typing..." aria-label="Note content"></textarea>
+    <!-- Code View Utility Bar (visible only when Code View is ticked) -->
+    <div id="codeToolbar" class="code-toolbar hidden px-3 py-1.5 items-center justify-between gap-2 shrink-0 flex-wrap">
+      <div class="flex items-center gap-1.5">
+        <button id="codeSectionsBtn" type="button" class="code-chip-btn" aria-expanded="false">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Sections</span>
+        </button>
+        <button id="codeWrapBtn" type="button" class="code-chip-btn" aria-pressed="false">Wrap: Off</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <input id="codeGotoLineInput" type="number" min="1" inputmode="numeric" placeholder="Line #"
+          class="w-20 rounded-lg px-2 py-1 text-xs outline-none"
+          style="background: var(--bg-app); color: var(--text-primary); border: 1px solid var(--border-subtle);"
+          aria-label="Go to line number" />
+        <button id="codeGotoLineBtn" type="button" class="code-chip-btn">Go</button>
+      </div>
     </div>
 
-    <footer class="px-4 py-2 text-right text-xs shrink-0 select-none border-t" style="color: var(--text-muted); border-color: var(--border-subtle);">
-      <span id="wordCharCount">0 words · 0 chars</span>
+    <!-- Collapsible Code Sections Outline -->
+    <div id="codeSectionsPanel" class="code-sections-panel hidden shrink-0" role="region" aria-label="Code sections">
+      <div id="codeSectionsList"></div>
+    </div>
+
+    <!-- Pinned Title Bar with Eye Hide/Unhide Toggle -->
+    <div id="editorTitleBar" class="editor-title-bar">
+      <textarea id="noteTitleInput" rows="1" class="editor-title-input" placeholder="Title" autocomplete="off" aria-label="Note title"></textarea>
+      <button id="toggleTitleVisibilityBtn" type="button" class="title-eye-btn" aria-label="Hide title" title="Hide title">
+        <svg id="titleEyeIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 flex flex-col px-4 pt-1 pb-2 overflow-hidden min-h-0">
+      <div class="editor-body-wrap">
+        <div id="codeLineGutter" class="code-line-gutter" aria-hidden="true">1</div>
+        <div id="undoFlashOverlay" class="undo-flash-indicator" aria-hidden="true"></div>
+        <textarea id="noteContentTextarea" class="editor-textarea" placeholder="Start typing..." aria-label="Note content"></textarea>
+      </div>
+    </div>
+
+    <footer class="px-4 py-2 text-left text-xs shrink-0 select-none border-t" style="color: var(--text-muted); border-color: var(--border-subtle);">
+      <span id="wordCharCount">0 words · 0 chars · 0 lines</span>
     </footer>
   </div>
 
@@ -530,6 +908,27 @@
         </button>
       </div>
 
+      <div class="border-t pt-3.5 flex flex-col gap-2" style="border-color: var(--border-subtle);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium" style="color: var(--text-muted);">Save Folders (Notepad / Backups &amp; Downloads)</span>
+          <button id="resetFoldersBtn" type="button" class="text-[11px] underline" style="color: var(--text-muted);">Reset</button>
+        </div>
+        <p id="folderStatusText" class="text-[11.5px] leading-snug" style="color: var(--text-secondary);">
+          Default: Browser Downloads (or choose a Notepad folder for auto-sorted Backups/ &amp; Downloads/)
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+          <button id="chooseBaseFolderBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-medium border text-center" style="border-color: var(--border-subtle); color: var(--text-primary);">
+            Set Notepad Folder
+          </button>
+          <button id="chooseBackupFolderBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-medium border text-center" style="border-color: var(--border-subtle); color: var(--text-primary);">
+            Backups Folder
+          </button>
+          <button id="chooseDownloadFolderBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-medium border text-center" style="border-color: var(--border-subtle); color: var(--text-primary);">
+            Downloads Folder
+          </button>
+        </div>
+      </div>
+
       <div class="border-t pt-3.5 flex flex-col gap-2.5" style="border-color: var(--border-subtle);">
         <label class="text-xs font-medium" style="color: var(--text-muted);">Restore from JSON file</label>
         <input id="importJsonInput" type="file" accept="application/json,.json" class="text-sm w-full" style="color: var(--text-secondary);" />
@@ -545,8 +944,42 @@
     </div>
   </div>
 
-  <!-- Long-press "Select text" floating pill -->
-  <button id="selectTextPopup" type="button" class="hidden">Select text</button>
+  <!-- ================= EXPORT NOTE MODAL ================= -->
+  <div id="exportModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-card w-full max-w-md rounded-2xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 id="exportModalTitle" class="text-lg font-semibold">Export Note</h2>
+        <button id="exportModalCloseBtn" type="button" class="icon-btn w-9 h-9 rounded-full flex items-center justify-center" aria-label="Close export modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <p class="text-xs" style="color: var(--text-secondary);">Choose one or more formats to export:</p>
+        <button id="exportToggleAllBtn" type="button" class="text-xs font-medium underline" style="color: var(--toggle-thumb-active);">Select all</button>
+      </div>
+
+      <div id="exportFormatsGrid" class="grid grid-cols-2 gap-2">
+        <label class="export-format-chip"><input type="checkbox" name="exportFormat" value="txt" checked class="accent-sky-400" /><span>.txt <span class="text-[11px] opacity-60">Plain text</span></span></label>
+        <label class="export-format-chip"><input type="checkbox" name="exportFormat" value="pdf" class="accent-sky-400" /><span>.pdf <span class="text-[11px] opacity-60">Document</span></span></label>
+        <label class="export-format-chip"><input type="checkbox" name="exportFormat" value="docx" class="accent-sky-400" /><span>.docx <span class="text-[11px] opacity-60">Word</span></span></label>
+        <label class="export-format-chip"><input type="checkbox" name="exportFormat" value="json" class="accent-sky-400" /><span>.json <span class="text-[11px] opacity-60">Data</span></span></label>
+        <label class="export-format-chip"><input type="checkbox" name="exportFormat" value="csv" class="accent-sky-400" /><span>.csv <span class="text-[11px] opacity-60">Lines</span></span></label>
+        <label class="export-format-chip"><input type="checkbox" name="exportFormat" value="rtf" class="accent-sky-400" /><span>.rtf <span class="text-[11px] opacity-60">Rich text</span></span></label>
+        <label class="export-format-chip"><input type="checkbox" name="exportFormat" value="html" class="accent-sky-400" /><span>.html <span class="text-[11px] opacity-60">Web page</span></span></label>
+        <label class="export-format-chip"><input type="checkbox" name="exportFormat" value="xml" class="accent-sky-400" /><span>.xml <span class="text-[11px] opacity-60">Markup</span></span></label>
+      </div>
+
+      <button id="confirmExportBtn" type="button" class="w-full py-2.5 px-4 rounded-xl font-medium text-sm text-center transition" style="background: var(--toggle-thumb-active); color: #121212;">
+        Export Selected (1)
+      </button>
+    </div>
+  </div>
+
+    <!-- Long-press floating action pill (Select text) -->
+  <div id="selectTextPopup" class="hidden" role="toolbar" aria-label="Text actions">
+    <button id="popupSelectTextBtn" type="button" class="popup-action-btn">Select text</button>
+  </div>
 
   <!-- ================= TOAST ================= -->
   <div id="toast" class="toast-bar toast-hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-3 rounded-xl flex items-center gap-3 text-sm max-w-[92vw]" role="status" aria-live="polite">
@@ -563,12 +996,28 @@
       const LEGACY_STORAGE_KEYS = ['minimal_notepad_notes_v1', 'notepad_notes'];
       const STORAGE_KEY_THEME = 'minimal_notepad_theme';
       const STORAGE_KEY_SORT = 'minimal_notepad_sort';
+      const STORAGE_KEY_ZONE = 'minimal_notepad_zone';
+      const STORAGE_KEY_TITLE_HIDDEN = 'minimal_notepad_title_hidden';
       const MAX_HISTORY = 200;
       const LONG_PRESS_MS = 250;
+      const EDITOR_LONG_PRESS_MS = 450;
+      const VALID_SORT_MODES = new Set(['manual', 'last_visited', 'title_asc']);
+
+      function safeGetStorage(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (_) {
+          return null;
+        }
+      }
 
       /* ================= STATE ================= */
       let notes = [];
-      let sortMode = localStorage.getItem(STORAGE_KEY_SORT) || 'manual';
+      const savedSortMode = safeGetStorage(STORAGE_KEY_SORT);
+      let sortMode = VALID_SORT_MODES.has(savedSortMode) ? savedSortMode : 'manual';
+      let activeZone = safeGetStorage(STORAGE_KEY_ZONE) === 'code' ? 'code' : 'notes';
+      let codeWrapEnabled = false;
+      let titleHidden = safeGetStorage(STORAGE_KEY_TITLE_HIDDEN) === '1';
       let searchOpen = false;
       let searchQuery = '';
       let searchDebounceTimer = null;
@@ -596,6 +1045,11 @@
       const defaultBar = $('defaultBar');
       const searchBar = $('searchBar');
       const selectionBar = $('selectionBar');
+      const zoneTabs = $('zoneTabs');
+      const tabNotesBtn = $('tabNotesBtn');
+      const tabCodeBtn = $('tabCodeBtn');
+      const tabNotesCount = $('tabNotesCount');
+      const tabCodeCount = $('tabCodeCount');
       const notesListContainer = $('notesListContainer');
       const newNoteFab = $('newNoteFab');
 
@@ -622,18 +1076,33 @@
       const selectionMenu = $('selectionMenu');
       const batchSelectAllBtn = $('batchSelectAllBtn');
       const batchPinBtn = $('batchPinBtn');
-      const batchShareBtn = $('batchShareBtn');
-      const batchExportTxtBtn = $('batchExportTxtBtn');
-      const batchExportJsonBtn = $('batchExportJsonBtn');
+      const batchMoveZoneBtn = $('batchMoveZoneBtn');
+            const batchExportBtn = $('batchExportBtn');
       const batchDeleteBtn = $('batchDeleteBtn');
 
       const editorScreen = $('editorScreen');
+      const editorHeader = $('editorHeader');
+      const editorTitleBar = $('editorTitleBar');
+      const toggleTitleVisibilityBtn = $('toggleTitleVisibilityBtn');
+      const titleEyeIcon = $('titleEyeIcon');
+      const undoFlashOverlay = $('undoFlashOverlay');
       const editorBackBtn = $('editorBackBtn');
       const undoBtn = $('undoBtn');
       const redoBtn = $('redoBtn');
       const editorDeleteBtn = $('editorDeleteBtn');
       const editorMenuBtn = $('editorMenuBtn');
       const editorMenu = $('editorMenu');
+      const editorCodeViewBtn = $('editorCodeViewBtn');
+      const editorCodeViewTick = $('editorCodeViewTick');
+      const editorMoveZoneBtn = $('editorMoveZoneBtn');
+      const codeToolbar = $('codeToolbar');
+      const codeSectionsBtn = $('codeSectionsBtn');
+      const codeWrapBtn = $('codeWrapBtn');
+      const codeGotoLineInput = $('codeGotoLineInput');
+      const codeGotoLineBtn = $('codeGotoLineBtn');
+      const codeSectionsPanel = $('codeSectionsPanel');
+      const codeSectionsList = $('codeSectionsList');
+      const codeLineGutter = $('codeLineGutter');
       const editorSearchBtn = $('editorSearchBtn');
       const editorSearchBar = $('editorSearchBar');
       const editorSearchInput = $('editorSearchInput');
@@ -642,9 +1111,13 @@
       const editorSearchPrevBtn = $('editorSearchPrevBtn');
       const editorSearchNextBtn = $('editorSearchNextBtn');
       const editorSearchCloseBtn = $('editorSearchCloseBtn');
-      const editorShareBtn = $('editorShareBtn');
-      const editorCopyTextBtn = $('editorCopyTextBtn');
-      const editorDownloadTxtBtn = $('editorDownloadTxtBtn');
+            const editorExportBtn = $('editorExportBtn');
+      const exportModal = $('exportModal');
+      const exportModalTitle = $('exportModalTitle');
+      const exportModalCloseBtn = $('exportModalCloseBtn');
+      const exportFormatsGrid = $('exportFormatsGrid');
+      const exportToggleAllBtn = $('exportToggleAllBtn');
+      const confirmExportBtn = $('confirmExportBtn');
       const noteTitleInput = $('noteTitleInput');
       const noteContentTextarea = $('noteContentTextarea');
       const wordCharCount = $('wordCharCount');
@@ -654,8 +1127,13 @@
       const exportJsonBtn = $('exportJsonBtn');
       const exportAllTxtBtn = $('exportAllTxtBtn');
       const importJsonInput = $('importJsonInput');
-
-      const selectTextPopup = $('selectTextPopup');
+      const chooseBaseFolderBtn = $('chooseBaseFolderBtn');
+      const chooseBackupFolderBtn = $('chooseBackupFolderBtn');
+      const chooseDownloadFolderBtn = $('chooseDownloadFolderBtn');
+      const resetFoldersBtn = $('resetFoldersBtn');
+      const folderStatusText = $('folderStatusText');
+            const selectTextPopup = $('selectTextPopup');
+      const popupSelectTextBtn = $('popupSelectTextBtn');
       const toastEl = $('toast');
       const toastMessage = $('toastMessage');
       const toastActionBtn = $('toastActionBtn');
@@ -696,14 +1174,18 @@
         const title = typeof raw.title === 'string' ? raw.title : '';
         const content = typeof raw.content === 'string' ? raw.content : (typeof raw.text === 'string' ? raw.text : '');
         const derivedTitle = computeDerivedTitle(title, content);
+        const updatedAt = typeof raw.updatedAt === 'number' ? raw.updatedAt : now;
         return {
           id: typeof raw.id === 'string' && raw.id ? raw.id : generateId(),
           title,
           derivedTitle,
           content,
           pinned: Boolean(raw.pinned),
+          zone: raw.zone === 'code' ? 'code' : (raw.zone === 'notes' ? 'notes' : (raw.isCode ? 'code' : 'notes')),
+          codeView: typeof raw.codeView === 'boolean' ? raw.codeView : Boolean(raw.isCode),
           createdAt: typeof raw.createdAt === 'number' ? raw.createdAt : now,
-          updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : now
+          updatedAt,
+          lastVisitedAt: typeof raw.lastVisitedAt === 'number' ? raw.lastVisitedAt : updatedAt
         };
       }
 
@@ -727,7 +1209,108 @@
         return base || 'note';
       }
 
-      function downloadFile(filename, content, mimeType) {
+      /* ================= ORGANIZED FOLDER STORAGE (FILE SYSTEM ACCESS + IDB) ================= */
+      const FOLDER_DB_NAME = 'notepad_folder_handles_v1';
+      const FOLDER_STORE = 'handles';
+      const folderHandles = { base: null, backups: null, downloads: null };
+
+      function openFolderDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('no_idb'));
+          const req = indexedDB.open(FOLDER_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(FOLDER_STORE)) {
+              req.result.createObjectStore(FOLDER_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveFolderHandle(key, handle) {
+        folderHandles[key] = handle;
+        try {
+          const db = await openFolderDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(FOLDER_STORE, 'readwrite');
+            if (handle) tx.objectStore(FOLDER_STORE).put(handle, key);
+            else tx.objectStore(FOLDER_STORE).delete(key);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+        updateFolderStatusUI();
+      }
+
+      async function loadFolderHandles() {
+        try {
+          const db = await openFolderDB();
+          const readKey = (k) => new Promise((resolve) => {
+            const tx = db.transaction(FOLDER_STORE, 'readonly');
+            const req = tx.objectStore(FOLDER_STORE).get(k);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+          folderHandles.base = await readKey('base');
+          folderHandles.backups = await readKey('backups');
+          folderHandles.downloads = await readKey('downloads');
+        } catch (_) {}
+        updateFolderStatusUI();
+      }
+
+      function updateFolderStatusUI() {
+        if (!folderStatusText) return;
+        const baseName = folderHandles.base ? folderHandles.base.name : null;
+        const bName = folderHandles.backups ? folderHandles.backups.name : (baseName ? `${baseName}/Backups` : 'Browser Downloads');
+        const dName = folderHandles.downloads ? folderHandles.downloads.name : (baseName ? `${baseName}/Downloads` : 'Browser Downloads');
+        if (!('showDirectoryPicker' in window)) {
+          folderStatusText.textContent = 'Default: Browser Downloads (folder picker not supported by this mobile browser; files are labeled by type).';
+        } else {
+          folderStatusText.textContent = `Backups → ${bName} · Downloads → ${dName}`;
+        }
+      }
+
+      async function ensureDirPermission(handle) {
+        if (!handle) return false;
+        try {
+          if ((await handle.queryPermission({ mode: 'readwrite' })) === 'granted') return true;
+          return (await handle.requestPermission({ mode: 'readwrite' })) === 'granted';
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function resolveTargetDirectory(category) {
+        const directKey = category === 'backups' ? 'backups' : 'downloads';
+        if (folderHandles[directKey] && await ensureDirPermission(folderHandles[directKey])) {
+          return folderHandles[directKey];
+        }
+        if (folderHandles.base && await ensureDirPermission(folderHandles.base)) {
+          const subName = category === 'backups' ? 'Backups' : 'Downloads';
+          try {
+            return await folderHandles.base.getDirectoryHandle(subName, { create: true });
+          } catch (_) {
+            return folderHandles.base;
+          }
+        }
+        return null;
+      }
+
+      async function downloadFile(filename, content, mimeType, category = 'downloads') {
+        // 1. Try saving directly into the user's configured Notepad/Backups or Notepad/Downloads folder
+        try {
+          const dirHandle = await resolveTargetDirectory(category);
+          if (dirHandle) {
+            const fileHandle = await dirHandle.getFileHandle(filename, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(content);
+            await writable.close();
+            return { savedToFolder: true, folderName: dirHandle.name };
+          }
+        } catch (_) {}
+
+        // 2. Standard browser download fallback
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -737,6 +1320,7 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return { savedToFolder: false, folderName: '' };
       }
 
       async function copyTextSafe(text) {
@@ -795,14 +1379,14 @@
       }
 
       function initTheme() {
-        const saved = localStorage.getItem(STORAGE_KEY_THEME);
+        const saved = safeGetStorage(STORAGE_KEY_THEME);
         if (saved === 'dark' || saved === 'light') {
           applyTheme(saved);
         } else {
           applyTheme(mediaDark.matches ? 'dark' : 'light');
         }
         mediaDark.addEventListener('change', (e) => {
-          if (!localStorage.getItem(STORAGE_KEY_THEME)) {
+          if (!safeGetStorage(STORAGE_KEY_THEME)) {
             applyTheme(e.matches ? 'dark' : 'light');
           }
         });
@@ -1165,17 +1749,40 @@
 
         applySnapshot(snap) {
           this.isApplying = true;
-          this.ta.value = snap.value;
-          this.ta.focus();
-          const maxLen = snap.value.length;
+          const prevVal = this.ta.value || '';
+          const nextVal = snap.value || '';
+          const wasFocused = document.activeElement === this.ta;
+
+          // Find exact start of the diff so we can keep an eye on where undo/redo happened
+          let diffStart = 0;
+          const minLen = Math.min(prevVal.length, nextVal.length);
+          while (diffStart < minLen && prevVal.charCodeAt(diffStart) === nextVal.charCodeAt(diffStart)) {
+            diffStart++;
+          }
+
+          this.ta.value = nextVal;
+          const maxLen = nextVal.length;
           const start = Math.min(snap.selectionStart, maxLen);
           const end = Math.min(snap.selectionEnd, maxLen);
-          this.ta.setSelectionRange(start, end);
+
+          if (wasFocused) {
+            this.ta.focus({ preventScroll: true });
+            this.ta.setSelectionRange(start, end);
+          } else {
+            // Update selection range silently without focusing (keyboard stays closed)
+            try {
+              this.ta.setSelectionRange(start, end);
+            } catch (_) {}
+          }
+
           this.isApplying = false;
           this.lastGroupType = null;
           this.lastInputTime = 0;
           this.syncButtons();
           if (this.onStateChange) this.onStateChange();
+          if (typeof flashUndoLocation === 'function') {
+            flashUndoLocation(Math.min(diffStart, maxLen), start, end, wasFocused);
+          }
         }
 
         bindEvents() {
@@ -1329,12 +1936,41 @@
       }
 
       /* ================= SORTING & FILTERING ================= */
+      function setActiveZone(zone) {
+        activeZone = zone === 'code' ? 'code' : 'notes';
+        try {
+          localStorage.setItem(STORAGE_KEY_ZONE, activeZone);
+        } catch (_) {}
+        updateZoneTabsUI();
+        renderList();
+      }
+
+      function updateZoneTabsUI() {
+        const normalCount = notes.filter((n) => n.zone !== 'code').length;
+        const codeCount = notes.filter((n) => n.zone === 'code').length;
+        tabNotesCount.textContent = String(normalCount);
+        tabCodeCount.textContent = String(codeCount);
+
+        const isCodeTab = activeZone === 'code';
+        tabNotesBtn.classList.toggle('active', !isCodeTab);
+        tabNotesBtn.setAttribute('aria-selected', String(!isCodeTab));
+        tabCodeBtn.classList.toggle('active', isCodeTab);
+        tabCodeBtn.setAttribute('aria-selected', String(isCodeTab));
+      }
+
+      function getZoneNotes() {
+        return activeZone === 'code'
+          ? notes.filter((n) => n.zone === 'code')
+          : notes.filter((n) => n.zone !== 'code');
+      }
+
       function getDisplayEntries() {
+        const zoneNotes = getZoneNotes();
         const q = searchQuery.trim().toLowerCase();
         if (q) {
           const tokens = q.split(/\s+/).filter(Boolean);
           const matches = [];
-          for (const note of notes) {
+          for (const note of zoneNotes) {
             const res = evaluateNoteSearch(note, tokens);
             if (res) matches.push(res);
           }
@@ -1346,16 +1982,14 @@
           return { entries: matches, tokens };
         }
 
-        const pinned = notes.filter((n) => n.pinned);
-        const unpinned = notes.filter((n) => !n.pinned);
+        const pinned = zoneNotes.filter((n) => n.pinned);
+        const unpinned = zoneNotes.filter((n) => !n.pinned);
 
         const sortGroup = (arr) => {
           if (sortMode === 'manual') return arr;
           const copy = arr.slice();
-          if (sortMode === 'edited_desc') {
-            copy.sort((a, b) => b.updatedAt - a.updatedAt);
-          } else if (sortMode === 'edited_asc') {
-            copy.sort((a, b) => a.updatedAt - b.updatedAt);
+          if (sortMode === 'last_visited') {
+            copy.sort((a, b) => (b.lastVisitedAt || b.updatedAt || 0) - (a.lastVisitedAt || a.updatedAt || 0));
           } else if (sortMode === 'title_asc') {
             copy.sort((a, b) => getEffectiveTitle(a).localeCompare(getEffectiveTitle(b), undefined, { sensitivity: 'base' }));
           }
@@ -1371,6 +2005,7 @@
 
       /* ================= RENDER LIST ================= */
       function renderList() {
+        updateZoneTabsUI();
         const { entries, tokens } = getDisplayEntries();
         const isSearching = Boolean(searchQuery.trim());
         const canDrag = !isSearching && sortMode === 'manual' && !selectionMode;
@@ -1389,7 +2024,13 @@
           emptyDiv.className = 'flex flex-col items-center justify-center text-center px-6 py-24 select-none';
           emptyDiv.style.color = 'var(--text-muted)';
           if (isSearching) {
-            emptyDiv.innerHTML = `<p class="text-[15px]">No notes match '${escapeHtml(searchQuery.trim())}'.</p>`;
+            emptyDiv.innerHTML = `<p class="text-[15px]">No ${activeZone === 'code' ? 'code notes' : 'notes'} match '${escapeHtml(searchQuery.trim())}'.</p>`;
+          } else if (activeZone === 'code') {
+            emptyDiv.innerHTML = `
+              <svg class="w-12 h-12 mb-3 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <p class="text-[15px] font-medium mb-1">No code notes yet</p>
+              <p class="text-xs opacity-80">Tap + to create one here, or use Move to Code from any note</p>
+            `;
           } else {
             emptyDiv.innerHTML = `
               <svg class="w-12 h-12 mb-3 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -1825,6 +2466,9 @@
         const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
         const allPinned = selectedNotes.length > 0 && selectedNotes.every((n) => n.pinned);
         batchPinBtn.textContent = allPinned ? 'Unpin Selected' : 'Pin Selected';
+
+        const allInCode = selectedNotes.length > 0 && selectedNotes.every((n) => n.zone === 'code');
+        batchMoveZoneBtn.textContent = allInCode ? 'Move Selected to Notes' : 'Move Selected to Code';
       }
 
       function formatNotesAsTxt(noteList) {
@@ -1856,44 +2500,26 @@
         exitSelectionMode(true);
       });
 
-      batchShareBtn.addEventListener('click', async () => {
+      batchMoveZoneBtn.addEventListener('click', () => {
         closeAllMenus();
         const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
         if (selectedNotes.length === 0) return;
-        const combined = selectedNotes
-          .map((n) => `${getEffectiveTitle(n)}\n\n${n.content || ''}`.trim())
-          .join('\n\n---\n\n');
-
-        if (navigator.share && combined.length <= 50000) {
-          try {
-            await navigator.share({ title: `${selectedNotes.length} Notes`, text: combined });
-            exitSelectionMode(true);
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-          }
-        }
-        const ok = await copyTextSafe(combined);
-        showToast(ok ? `Copied ${selectedNotes.length} notes to clipboard` : 'Unable to copy to clipboard');
+        const allInCode = selectedNotes.every((n) => n.zone === 'code');
+        const targetZone = allInCode ? 'notes' : 'code';
+        selectedNotes.forEach((n) => { n.zone = targetZone; });
+        saveNotes();
+        showToast(
+          targetZone === 'code'
+            ? `Moved ${selectedNotes.length} ${selectedNotes.length === 1 ? 'note' : 'notes'} to Code`
+            : `Moved ${selectedNotes.length} ${selectedNotes.length === 1 ? 'note' : 'notes'} to Notes`
+        );
         exitSelectionMode(true);
       });
 
-      batchExportTxtBtn.addEventListener('click', () => {
-        closeAllMenus();
+            batchExportBtn.addEventListener('click', () => {
         const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
         if (selectedNotes.length === 0) return;
-        downloadFile(`notepad-export-${formatDateYMD()}.txt`, formatNotesAsTxt(selectedNotes), 'text/plain;charset=utf-8');
-        showToast(`Exported ${selectedNotes.length} notes as .txt`);
-        exitSelectionMode(true);
-      });
-
-      batchExportJsonBtn.addEventListener('click', () => {
-        closeAllMenus();
-        const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
-        if (selectedNotes.length === 0) return;
-        downloadFile(`notepad-selected-${formatDateYMD()}.json`, JSON.stringify(selectedNotes, null, 2), 'application/json;charset=utf-8');
-        showToast(`Exported ${selectedNotes.length} notes as JSON`);
-        exitSelectionMode(true);
+        openExportModal('selection');
       });
 
       selectionDeleteBtn.addEventListener('click', () => batchDeleteBtn.click());
@@ -1992,22 +2618,184 @@
       menuSearchBtn.addEventListener('click', openSearch);
 
       /* ================= EDITOR ================= */
+      function autoResizeTitle() {
+        noteTitleInput.style.height = 'auto';
+        noteTitleInput.style.height = `${noteTitleInput.scrollHeight}px`;
+      }
+
+      function getLineNumberAtPos(text, pos) {
+        if (!text) return 1;
+        const safePos = Math.max(0, Math.min(pos, text.length));
+        let line = 1;
+        for (let i = 0; i < safePos; i++) {
+          if (text.charCodeAt(i) === 10) line++;
+        }
+        return line;
+      }
+
+      function updateCodeGutter() {
+        if (!editorScreen.classList.contains('code-mode')) return;
+        const text = noteContentTextarea.value || '';
+        const lineCount = Math.max(1, text.split(/\r?\n/).length);
+        const nums = [];
+        for (let i = 1; i <= lineCount; i++) nums.push(i);
+        codeLineGutter.textContent = nums.join('\n');
+        codeLineGutter.scrollTop = noteContentTextarea.scrollTop;
+      }
+
+      function parseCodeSections(text) {
+        const lines = (text || '').split(/\r?\n/);
+        const sections = [];
+        const seen = new Set();
+
+        for (let i = 0; i < lines.length; i++) {
+          const raw = lines[i];
+          const trimmed = raw.trim();
+          if (!trimmed) continue;
+
+          let label = null;
+          let kind = '';
+
+          // Section banner comments: /* === ... === */, // === ..., <!-- === ... -->, # === ...
+          const bannerMatch = trimmed.match(/^(?:\/\*+|\/\/+|<!--|#+|--)\s*[=*~-]{2,}\s*(.+?)\s*[=*~-]{0,}\s*(?:\*\/|-->)?$/);
+          if (bannerMatch && bannerMatch[1].trim()) {
+            label = bannerMatch[1].trim();
+            kind = 'section';
+          } else if (/^(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/.test(trimmed)) {
+            const m = trimmed.match(/function\s+([A-Za-z_$][\w$]*)/);
+            label = `fn ${m[1]}()`;
+            kind = 'fn';
+          } else if (/^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)/.test(trimmed)) {
+            const m = trimmed.match(/class\s+([A-Za-z_$][\w$]*)/);
+            label = `class ${m[1]}`;
+            kind = 'class';
+          } else if (/^(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>/.test(trimmed)) {
+            const m = trimmed.match(/^(?:const|let|var)\s+([A-Za-z_$][\w$]*)/);
+            label = `fn ${m[1]}()`;
+            kind = 'fn';
+          } else if (/^def\s+([A-Za-z_][\w$]*)\s*\(/.test(trimmed)) {
+            const m = trimmed.match(/^def\s+([A-Za-z_][\w$]*)/);
+            label = `def ${m[1]}()`;
+            kind = 'fn';
+          } else if (/^<(style|script|header|main|footer|nav|section)(?:\s|>)/i.test(trimmed)) {
+            const idMatch = trimmed.match(/id=["']([^"']+)["']/i);
+            const tagMatch = trimmed.match(/^<([a-z0-9-]+)/i);
+            label = idMatch ? `<${tagMatch[1]} #${idMatch[1]}>` : `<${tagMatch[1]}>`;
+            kind = 'tag';
+          } else if (/^(@media|:root)\b/.test(trimmed)) {
+            label = trimmed.replace(/\{.*$/, '').trim().slice(0, 46);
+            kind = 'css';
+          }
+
+          if (label) {
+            const key = `${i}:${label}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              sections.push({ line: i + 1, label: label.slice(0, 56), kind });
+            }
+          }
+        }
+        return sections;
+      }
+
+      function renderCodeSections() {
+        const sections = parseCodeSections(noteContentTextarea.value || '');
+        const frag = document.createDocumentFragment();
+        if (sections.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'px-4 py-3 text-xs';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = 'No functions, tags, or section headers detected yet.';
+          frag.appendChild(empty);
+        } else {
+          sections.forEach((sec) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'code-section-item';
+            btn.innerHTML = `<span class="truncate font-mono">${escapeHtml(sec.label)}</span><span class="text-[11px] font-mono shrink-0" style="color: var(--text-muted);">L${sec.line}</span>`;
+            btn.addEventListener('click', () => {
+              jumpToLine(sec.line);
+              closeCodeSectionsPanel();
+            });
+            frag.appendChild(btn);
+          });
+        }
+        codeSectionsList.replaceChildren(frag);
+      }
+
+      function closeCodeSectionsPanel() {
+        codeSectionsPanel.classList.add('hidden');
+        codeSectionsBtn.classList.remove('active');
+        codeSectionsBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function applyEditorCodeViewUI(isCode) {
+        const enabled = Boolean(isCode);
+        editorScreen.classList.toggle('code-mode', enabled);
+        editorScreen.classList.toggle('code-wrap', enabled && codeWrapEnabled);
+        editorCodeViewBtn.setAttribute('aria-checked', String(enabled));
+        editorCodeViewTick.setAttribute('data-checked', String(enabled));
+        editorCodeViewTick.innerHTML = enabled
+          ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+          : '';
+
+        if (enabled) {
+          codeToolbar.classList.remove('hidden');
+          codeToolbar.classList.add('flex');
+          noteContentTextarea.setAttribute('spellcheck', 'false');
+          noteContentTextarea.setAttribute('autocapitalize', 'off');
+          noteContentTextarea.setAttribute('autocomplete', 'off');
+          updateCodeGutter();
+        } else {
+          codeToolbar.classList.add('hidden');
+          codeToolbar.classList.remove('flex');
+          closeCodeSectionsPanel();
+          noteContentTextarea.removeAttribute('spellcheck');
+          noteContentTextarea.removeAttribute('autocapitalize');
+        }
+        updateWordCharCount();
+      }
+
+      function jumpToLine(lineNum) {
+        const text = noteContentTextarea.value || '';
+        const lines = text.split(/\r?\n/);
+        const total = Math.max(1, lines.length);
+        const target = Math.max(1, Math.min(Number(lineNum) || 1, total));
+
+        let charIdx = 0;
+        for (let i = 0; i < target - 1; i++) {
+          charIdx += lines[i].length + 1;
+        }
+        const lineEnd = Math.min(text.length, charIdx + (lines[target - 1] ? lines[target - 1].length : 0));
+        scrollTextareaToRange(charIdx, lineEnd);
+        updateWordCharCount();
+      }
+
       function updateWordCharCount() {
         const text = noteContentTextarea.value || '';
         const chars = text.length;
         const trimmed = text.trim();
         const words = trimmed ? trimmed.split(/\s+/).length : 0;
-        wordCharCount.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'}`;
+        const lines = text.length === 0 ? 0 : text.split(/\r?\n/).length;
+        if (editorScreen.classList.contains('code-mode')) {
+          const curLine = getLineNumberAtPos(text, noteContentTextarea.selectionStart || 0);
+          wordCharCount.textContent = `Ln ${curLine}/${Math.max(1, lines)} · ${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'} · ${lines} ${lines === 1 ? 'line' : 'lines'}`;
+          updateCodeGutter();
+        } else {
+          wordCharCount.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'} · ${lines} ${lines === 1 ? 'line' : 'lines'}`;
+        }
       }
 
       function syncActiveNoteFromEditor() {
         if (!activeNoteId) return;
         const note = notes.find((n) => n.id === activeNoteId);
         if (!note) return;
+        const now = Date.now();
         note.title = noteTitleInput.value;
         note.content = noteContentTextarea.value;
         note.derivedTitle = computeDerivedTitle(note.title, note.content);
-        note.updatedAt = Date.now();
+        note.updatedAt = now;
+        note.lastVisitedAt = now;
         saveNotes();
       }
 
@@ -2024,8 +2812,11 @@
           derivedTitle: '',
           content: '',
           pinned: false,
+          zone: activeZone === 'code' ? 'code' : 'notes',
+          codeView: activeZone === 'code',
           createdAt: now,
-          updatedAt: now
+          updatedAt: now,
+          lastVisitedAt: now
         };
         notes.unshift(note);
         isNewNoteSession = true;
@@ -2040,15 +2831,28 @@
         const note = notes.find((n) => n.id === noteId);
         if (!note) return;
 
+        note.lastVisitedAt = Date.now();
+        if (!isNew) {
+          saveNotes();
+        }
+
         activeNoteId = note.id;
         isNewNoteSession = isNew;
 
         noteTitleInput.value = note.title || '';
         noteContentTextarea.value = note.content || '';
         undoManager.reset(noteContentTextarea.value);
-        updateWordCharCount();
+        applyEditorCodeViewUI(Boolean(note.codeView));
+        editorMoveZoneBtn.textContent = note.zone === 'code' ? 'Move to Notes' : 'Move to Code';
+        applyTitleVisibilityUI();
 
         editorScreen.classList.remove('hidden');
+        syncEditorViewport();
+        autoResizeTitle();
+        requestAnimationFrame(() => {
+          syncEditorViewport();
+          autoResizeTitle();
+        });
         pushHistoryLayer('editor');
 
         if (isNew) {
@@ -2056,12 +2860,15 @@
         } else {
           noteContentTextarea.focus();
         }
+        lastKnownCaretStart = noteContentTextarea.selectionStart || 0;
+        lastKnownCaretEnd = noteContentTextarea.selectionEnd || 0;
       }
 
       function closeEditor(popHistory = true) {
         if (!activeNoteId) return;
         closeAllMenus();
         closeEditorSearch();
+        closeCodeSectionsPanel();
         selectTextPopup.classList.add('hidden');
 
         const noteIndex = notes.findIndex((n) => n.id === activeNoteId);
@@ -2131,6 +2938,7 @@
       }
 
       noteTitleInput.addEventListener('input', () => {
+        autoResizeTitle();
         syncActiveNoteFromEditor();
       });
 
@@ -2141,52 +2949,484 @@
         }
       });
 
-      /* ================= LONG-PRESS "SELECT TEXT" IN EDITOR ================= */
+      window.addEventListener('resize', () => {
+        if (activeNoteId) autoResizeTitle();
+        hideEditorPopup();
+      });
+
+      /* ================= LONG-PRESS FLOATING MENU IN EDITOR ================= */
       let editorLpTimer = null;
+      let editorLpTriggered = false;
+      let editorEmptySpaceHold = false;
+      let editorTouchMoved = false;
+      let editorPopupOpenedAt = 0;
+      let editorSuppressNextContextMenu = false;
+      let editorRestoringCaret = false;
+      let editorLpStartX = 0;
+      let editorLpStartY = 0;
+      let lastKnownCaretStart = 0;
+      let lastKnownCaretEnd = 0;
+      let editorSavedCaretStart = 0;
+      let editorSavedCaretEnd = 0;
+      let editorHitTestMirror = null;
+
+      function hideEditorPopup() {
+        clearTimeout(editorLpTimer);
+        editorLpTimer = null;
+        editorEmptySpaceHold = false;
+        if (!selectTextPopup.classList.contains('hidden')) {
+          selectTextPopup.classList.add('hidden');
+        }
+      }
+
+      function syncLastKnownCaret() {
+        if (editorLpTriggered || editorRestoringCaret || editorLpTimer || editorEmptySpaceHold) return;
+        if (document.activeElement === noteContentTextarea) {
+          lastKnownCaretStart = noteContentTextarea.selectionStart || 0;
+          lastKnownCaretEnd = noteContentTextarea.selectionEnd || 0;
+        }
+      }
+
+      function restoreSavedEditorCaret(forceFocus = false) {
+        editorRestoringCaret = true;
+        const maxLen = noteContentTextarea.value.length;
+        const s = Math.max(0, Math.min(editorSavedCaretStart, maxLen));
+        const e = Math.max(0, Math.min(editorSavedCaretEnd, maxLen));
+        if (forceFocus || document.activeElement === noteContentTextarea) {
+          noteContentTextarea.focus({ preventScroll: true });
+        }
+        try {
+          noteContentTextarea.setSelectionRange(s, e);
+        } catch (_) {}
+        lastKnownCaretStart = s;
+        lastKnownCaretEnd = e;
+        setTimeout(() => {
+          editorRestoringCaret = false;
+        }, 20);
+      }
+
+      function isPointOnWrittenWord(textarea, clientX, clientY) {
+        const text = textarea.value;
+        if (!text) return false;
+
+        if (!editorHitTestMirror) {
+          editorHitTestMirror = document.createElement('div');
+          editorHitTestMirror.setAttribute('aria-hidden', 'true');
+          editorHitTestMirror.style.position = 'fixed';
+          editorHitTestMirror.style.visibility = 'hidden';
+          editorHitTestMirror.style.pointerEvents = 'none';
+          editorHitTestMirror.style.overflow = 'hidden';
+          editorHitTestMirror.style.zIndex = '-1';
+          document.body.appendChild(editorHitTestMirror);
+        }
+
+        const rect = textarea.getBoundingClientRect();
+        const cs = window.getComputedStyle(textarea);
+        const mirror = editorHitTestMirror;
+        mirror.style.top = `${rect.top}px`;
+        mirror.style.left = `${rect.left}px`;
+        mirror.style.width = `${rect.width}px`;
+        mirror.style.height = `${rect.height}px`;
+        mirror.style.boxSizing = cs.boxSizing;
+        mirror.style.paddingTop = cs.paddingTop;
+        mirror.style.paddingRight = cs.paddingRight;
+        mirror.style.paddingBottom = cs.paddingBottom;
+        mirror.style.paddingLeft = cs.paddingLeft;
+        mirror.style.borderTopWidth = cs.borderTopWidth;
+        mirror.style.borderRightWidth = cs.borderRightWidth;
+        mirror.style.borderBottomWidth = cs.borderBottomWidth;
+        mirror.style.borderLeftWidth = cs.borderLeftWidth;
+        mirror.style.borderStyle = 'solid';
+        mirror.style.fontFamily = cs.fontFamily;
+        mirror.style.fontSize = cs.fontSize;
+        mirror.style.fontWeight = cs.fontWeight;
+        mirror.style.fontStyle = cs.fontStyle;
+        mirror.style.lineHeight = cs.lineHeight;
+        mirror.style.letterSpacing = cs.letterSpacing;
+        mirror.style.wordSpacing = cs.wordSpacing;
+        mirror.style.tabSize = cs.tabSize || '4';
+        mirror.style.whiteSpace = 'pre-wrap';
+        mirror.style.overflowWrap = 'break-word';
+        mirror.style.wordWrap = 'break-word';
+
+        const inner = document.createElement('div');
+        inner.style.transform = `translate(${-textarea.scrollLeft}px, ${-textarea.scrollTop}px)`;
+        const textNode = document.createTextNode(text);
+        inner.appendChild(textNode);
+        mirror.replaceChildren(inner);
+
+        const range = document.createRange();
+        range.selectNodeContents(textNode);
+        const fullRect = range.getBoundingClientRect();
+        const padY = 4;
+        const padX = 6;
+        if (clientY < fullRect.top - padY || clientY > fullRect.bottom + padY) {
+          return false;
+        }
+
+        const len = text.length;
+        const getCharRect = (idx) => {
+          range.setStart(textNode, idx);
+          range.setEnd(textNode, idx + 1);
+          const rects = range.getClientRects();
+          return rects.length > 0 ? rects[0] : null;
+        };
+
+        // Binary search to find a character on the touched visual line
+        let lo = 0;
+        let hi = len - 1;
+        let anchor = -1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          const r = getCharRect(mid);
+          if (!r) {
+            lo = mid + 1;
+            continue;
+          }
+          if (clientY < r.top - padY) {
+            hi = mid - 1;
+          } else if (clientY > r.bottom + padY) {
+            lo = mid + 1;
+          } else {
+            anchor = mid;
+            break;
+          }
+        }
+
+        if (anchor === -1) return false;
+
+        // Expand across the visual line around anchor and check non-whitespace chars
+        const anchorRect = getCharRect(anchor);
+        if (!anchorRect) return false;
+        const lineTol = Math.max(anchorRect.height * 0.65, 8);
+
+        let leftIdx = anchor;
+        while (leftIdx > 0) {
+          const r = getCharRect(leftIdx - 1);
+          if (!r || Math.abs(r.top - anchorRect.top) > lineTol) break;
+          leftIdx--;
+        }
+
+        let rightIdx = anchor;
+        while (rightIdx < len - 1) {
+          const r = getCharRect(rightIdx + 1);
+          if (!r || Math.abs(r.top - anchorRect.top) > lineTol) break;
+          rightIdx++;
+        }
+
+        for (let i = leftIdx; i <= rightIdx; i++) {
+          if (/\s/.test(text[i])) continue;
+          const r = getCharRect(i);
+          if (!r) continue;
+          if (
+            clientX >= r.left - padX &&
+            clientX <= r.right + padX &&
+            clientY >= r.top - padY &&
+            clientY <= r.bottom + padY
+          ) {
+            return true;
+          }
+        }
+
+        return false;
+      }
 
       function selectNearestWordAtCursor() {
         const text = noteContentTextarea.value;
-        const pos = noteContentTextarea.selectionStart || 0;
         if (!text) return;
 
+        const maxLen = text.length;
+        const pos = Math.max(0, Math.min(editorSavedCaretStart, maxLen));
         const isWordChar = (ch) => /[\p{L}\p{N}_'-]/u.test(ch);
         let start = pos;
         let end = pos;
 
-        if (!isWordChar(text[start] || '') && start > 0 && isWordChar(text[start - 1])) {
-          start -= 1;
-          end = start;
+        if (pos < maxLen && isWordChar(text[pos])) {
+          while (start > 0 && isWordChar(text[start - 1])) start--;
+          while (end < maxLen && isWordChar(text[end])) end++;
+        } else if (pos > 0 && isWordChar(text[pos - 1])) {
+          start = pos - 1;
+          end = pos;
+          while (start > 0 && isWordChar(text[start - 1])) start--;
+        } else if (pos > 0 && /[ \t]/.test(text[pos - 1])) {
+          // Cursor stays after a word & space -> select that space
+          start = pos - 1;
+          end = pos;
+        } else if (pos < maxLen && /[ \t]/.test(text[pos])) {
+          start = pos;
+          end = pos + 1;
+        } else if (pos > 0 && text[pos - 1] !== '\n' && text[pos - 1] !== '\r') {
+          start = pos - 1;
+          end = pos;
+        } else if (pos < maxLen) {
+          start = pos;
+          end = pos + 1;
+        } else if (pos > 0) {
+          start = pos - 1;
+          end = pos;
         }
-        while (start > 0 && isWordChar(text[start - 1])) start--;
-        while (end < text.length && isWordChar(text[end])) end++;
 
         noteContentTextarea.focus();
         noteContentTextarea.setSelectionRange(start, end);
       }
 
-      noteContentTextarea.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
-        selectTextPopup.classList.add('hidden');
-        clearTimeout(editorLpTimer);
+      function showEditorPopupAt(clientX, clientY) {
+        selectTextPopup.classList.remove('hidden');
+        const popupRect = selectTextPopup.getBoundingClientRect();
+        const popupW = popupRect.width || 240;
+        const popupH = popupRect.height || 38;
+        const left = Math.max(8, Math.min(clientX - popupW / 2, window.innerWidth - popupW - 8));
+        const top = Math.max(60, Math.min(clientY - popupH - 16, window.innerHeight - popupH - 12));
+        selectTextPopup.style.left = `${left}px`;
+        selectTextPopup.style.top = `${top}px`;
+      }
+
+      noteContentTextarea.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) {
+          hideEditorPopup();
+          return;
+        }
+        const touch = e.touches[0];
+        hideEditorPopup();
+        editorLpTriggered = false;
+        editorEmptySpaceHold = false;
+        editorTouchMoved = false;
+        editorSuppressNextContextMenu = false;
+
+        // If user long-presses on written words, let phone's native menu handle it completely
+        if (isPointOnWrittenWord(noteContentTextarea, touch.clientX, touch.clientY)) {
+          return;
+        }
+
+        // Empty space long-press: snapshot current cursor position before browser moves it
+        if (document.activeElement === noteContentTextarea) {
+          editorSavedCaretStart = noteContentTextarea.selectionStart || 0;
+          editorSavedCaretEnd = noteContentTextarea.selectionEnd || 0;
+        } else {
+          editorSavedCaretStart = lastKnownCaretStart;
+          editorSavedCaretEnd = lastKnownCaretEnd;
+        }
+
+        editorEmptySpaceHold = true;
+        editorLpStartX = touch.clientX;
+        editorLpStartY = touch.clientY;
         editorLpTimer = setTimeout(() => {
-          selectTextPopup.style.left = `${Math.min(e.clientX, window.innerWidth - 120)}px`;
-          selectTextPopup.style.top = `${Math.max(60, e.clientY - 48)}px`;
-          selectTextPopup.classList.remove('hidden');
-        }, LONG_PRESS_MS);
+          editorLpTimer = null;
+          editorEmptySpaceHold = false;
+          editorLpTriggered = true;
+          editorSuppressNextContextMenu = true;
+          editorPopupOpenedAt = Date.now();
+          restoreSavedEditorCaret(false);
+          showEditorPopupAt(editorLpStartX, editorLpStartY);
+        }, EDITOR_LONG_PRESS_MS);
+      }, { passive: true });
+
+      noteContentTextarea.addEventListener('touchmove', (e) => {
+        if (!editorLpTimer || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        if (Math.hypot(touch.clientX - editorLpStartX, touch.clientY - editorLpStartY) > 12) {
+          editorTouchMoved = true;
+          editorEmptySpaceHold = false;
+          clearTimeout(editorLpTimer);
+          editorLpTimer = null;
+        }
+      }, { passive: true });
+
+      const handleEditorTouchEnd = (e) => {
+        editorEmptySpaceHold = false;
+        clearTimeout(editorLpTimer);
+        editorLpTimer = null;
+        if (editorLpTriggered) {
+          if (e && e.cancelable) e.preventDefault();
+          restoreSavedEditorCaret(false);
+          requestAnimationFrame(() => restoreSavedEditorCaret(false));
+          setTimeout(() => {
+            editorLpTriggered = false;
+            editorSuppressNextContextMenu = false;
+          }, 380);
+        }
+      };
+
+      noteContentTextarea.addEventListener('touchend', handleEditorTouchEnd, { passive: false });
+      noteContentTextarea.addEventListener('touchcancel', () => {
+        // Android fires touchcancel when its native long-press recognizer activates on a textarea;
+        // only cancel our 450ms timer if the user actually moved/scrolled their finger.
+        if (editorTouchMoved) {
+          editorEmptySpaceHold = false;
+          clearTimeout(editorLpTimer);
+          editorLpTimer = null;
+        }
       });
 
-      noteContentTextarea.addEventListener('pointermove', () => clearTimeout(editorLpTimer));
-      noteContentTextarea.addEventListener('pointerup', () => clearTimeout(editorLpTimer));
-      noteContentTextarea.addEventListener('pointercancel', () => clearTimeout(editorLpTimer));
+      noteContentTextarea.addEventListener('click', (e) => {
+        if (editorLpTriggered) {
+          e.preventDefault();
+          restoreSavedEditorCaret(false);
+          return;
+        }
+        syncLastKnownCaret();
+      });
 
-      selectTextPopup.addEventListener('click', () => {
-        selectTextPopup.classList.add('hidden');
+      noteContentTextarea.addEventListener('keyup', syncLastKnownCaret);
+      noteContentTextarea.addEventListener('input', () => {
+        hideEditorPopup();
+        syncLastKnownCaret();
+      });
+
+      // Block early native contextmenu while holding empty space; vanish instantly on written-word native menu
+      noteContentTextarea.addEventListener('contextmenu', (e) => {
+        if (editorEmptySpaceHold || editorLpTimer || editorSuppressNextContextMenu || editorLpTriggered) {
+          e.preventDefault();
+          e.stopPropagation();
+          restoreSavedEditorCaret(false);
+          return;
+        }
+        hideEditorPopup();
+      });
+
+      noteContentTextarea.addEventListener('select', () => {
+        if (Date.now() - editorPopupOpenedAt < 150) return;
+        hideEditorPopup();
+      });
+      noteContentTextarea.addEventListener('keydown', hideEditorPopup);
+      noteContentTextarea.addEventListener('scroll', hideEditorPopup);
+      noteContentTextarea.addEventListener('blur', () => {
+        if (Date.now() - editorPopupOpenedAt < 150) return;
+        hideEditorPopup();
+      });
+      noteContentTextarea.addEventListener('copy', hideEditorPopup);
+      noteContentTextarea.addEventListener('cut', hideEditorPopup);
+      noteContentTextarea.addEventListener('paste', hideEditorPopup);
+
+      document.addEventListener('selectionchange', () => {
+        if (editorRestoringCaret) return;
+        if (document.activeElement === noteContentTextarea) {
+          // While holding empty space, prevent Android from dragging the caret to the pressed line
+          if (editorEmptySpaceHold || editorLpTimer) {
+            if (
+              noteContentTextarea.selectionStart !== editorSavedCaretStart ||
+              noteContentTextarea.selectionEnd !== editorSavedCaretEnd
+            ) {
+              restoreSavedEditorCaret(false);
+            }
+            return;
+          }
+          if (Date.now() - editorPopupOpenedAt < 150) return;
+          if (noteContentTextarea.selectionStart !== noteContentTextarea.selectionEnd) {
+            hideEditorPopup();
+          }
+          syncLastKnownCaret();
+        }
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (!selectTextPopup.classList.contains('hidden') && !selectTextPopup.contains(e.target)) {
+          hideEditorPopup();
+        }
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', hideEditorPopup);
+      }
+
+      // Prevent popup buttons from blurring textarea or shifting cursor before action runs
+      selectTextPopup.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+            popupSelectTextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hideEditorPopup();
         selectNearestWordAtCursor();
       });
 
-      /* ================= IN-NOTE SEARCH ================= */
+      /* ================= IN-NOTE SEARCH (BIG-NOTE SCROLL + LINE NUMBER) ================= */
       let editorMatches = [];
       let editorMatchIndex = -1;
+      let editorScrollMirror = null;
+
+      function scrollTextareaToRange(startIdx, endIdx) {
+        const ta = noteContentTextarea;
+        const text = ta.value || '';
+        const safeStart = Math.max(0, Math.min(startIdx, text.length));
+        const safeEnd = Math.max(safeStart, Math.min(endIdx, text.length));
+
+        const cs = window.getComputedStyle(ta);
+        const fontSize = parseFloat(cs.fontSize) || 14;
+        const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.45;
+        const isUnwrapped = cs.whiteSpace === 'pre';
+
+        let targetTop = 0;
+        let targetLeft = 0;
+
+        if (isUnwrapped) {
+          // Exact O(n) math for unwrapped Code View (fast even on 10,000+ lines)
+          const before = text.slice(0, safeStart);
+          const lastNl = before.lastIndexOf('\n');
+          let lineIdx = 0;
+          for (let i = 0; i < before.length; i++) {
+            if (before.charCodeAt(i) === 10) lineIdx++;
+          }
+          targetTop = lineIdx * lineHeight;
+          const col = lastNl === -1 ? before.length : before.length - lastNl - 1;
+          targetLeft = Math.max(0, col * (fontSize * 0.6) - ta.clientWidth * 0.25);
+        } else {
+          // Exact style-matched mirror for wrapped text (Normal View or wrapped Code View)
+          if (!editorScrollMirror) {
+            editorScrollMirror = document.createElement('div');
+            editorScrollMirror.setAttribute('aria-hidden', 'true');
+            editorScrollMirror.style.position = 'fixed';
+            editorScrollMirror.style.top = '-99999px';
+            editorScrollMirror.style.left = '-99999px';
+            editorScrollMirror.style.visibility = 'hidden';
+            editorScrollMirror.style.pointerEvents = 'none';
+            document.body.appendChild(editorScrollMirror);
+          }
+          const m = editorScrollMirror;
+          m.style.width = `${ta.clientWidth}px`;
+          m.style.boxSizing = 'border-box';
+          m.style.paddingTop = cs.paddingTop;
+          m.style.paddingRight = cs.paddingRight;
+          m.style.paddingBottom = cs.paddingBottom;
+          m.style.paddingLeft = cs.paddingLeft;
+          m.style.fontFamily = cs.fontFamily;
+          m.style.fontSize = cs.fontSize;
+          m.style.fontWeight = cs.fontWeight;
+          m.style.lineHeight = cs.lineHeight;
+          m.style.letterSpacing = cs.letterSpacing;
+          m.style.wordSpacing = cs.wordSpacing;
+          m.style.tabSize = cs.tabSize || '4';
+          m.style.whiteSpace = 'pre-wrap';
+          m.style.overflowWrap = 'break-word';
+          m.style.wordWrap = 'break-word';
+
+          const beforeNode = document.createTextNode(text.slice(0, safeStart));
+          const marker = document.createElement('span');
+          marker.textContent = text.slice(safeStart, Math.max(safeEnd, safeStart + 1)) || '\u200b';
+          m.replaceChildren(beforeNode, marker);
+          targetTop = marker.offsetTop;
+          m.replaceChildren();
+        }
+
+        const desiredScrollTop = Math.max(0, targetTop - Math.round(ta.clientHeight * 0.35));
+
+        ta.focus({ preventScroll: true });
+        ta.setSelectionRange(safeStart, safeEnd);
+        ta.scrollTop = desiredScrollTop;
+        if (isUnwrapped) ta.scrollLeft = targetLeft;
+        if (editorScreen.classList.contains('code-mode')) {
+          codeLineGutter.scrollTop = ta.scrollTop;
+        }
+
+        // Re-assert on next frame in case mobile browser overrides scroll on focus/selection
+        requestAnimationFrame(() => {
+          ta.scrollTop = desiredScrollTop;
+          if (isUnwrapped) ta.scrollLeft = targetLeft;
+          if (editorScreen.classList.contains('code-mode')) {
+            codeLineGutter.scrollTop = ta.scrollTop;
+          }
+        });
+      }
 
       function updateEditorSearchMatches(jumpToFirst = false) {
         const q = editorSearchInput.value;
@@ -2201,6 +3441,22 @@
           while ((pos = lowerText.indexOf(lowerQ, pos)) !== -1) {
             editorMatches.push({ start: pos, end: pos + q.length });
             pos += q.length || 1;
+          }
+
+          // Fallback for pasted multi-line / big text where input flattened newlines into spaces
+          if (editorMatches.length === 0 && /\s/.test(q.trim())) {
+            const parts = q.trim().split(/\s+/).filter(Boolean).map(escapeRegex);
+            if (parts.length > 1) {
+              try {
+                const flexRe = new RegExp(parts.join('\\s+'), 'gi');
+                let m;
+                while ((m = flexRe.exec(text)) !== null) {
+                  editorMatches.push({ start: m.index, end: m.index + m[0].length });
+                  if (m[0].length === 0) flexRe.lastIndex++;
+                  if (editorMatches.length >= 2000) break;
+                }
+              } catch (_) {}
+            }
           }
         }
 
@@ -2218,9 +3474,9 @@
           return;
         }
         const match = editorMatches[editorMatchIndex];
-        editorSearchCount.textContent = `${editorMatchIndex + 1} / ${editorMatches.length}`;
-        noteContentTextarea.focus();
-        noteContentTextarea.setSelectionRange(match.start, match.end);
+        const lineNum = getLineNumberAtPos(noteContentTextarea.value || '', match.start);
+        editorSearchCount.textContent = `${editorMatchIndex + 1}/${editorMatches.length} · L${lineNum}`;
+        scrollTextareaToRange(match.start, match.end);
       }
 
       function runEditorSearch() {
@@ -2279,40 +3535,589 @@
         noteContentTextarea.focus();
       });
 
+      /* ================= CODE VIEW & ZONE WIRING ================= */
+      tabNotesBtn.addEventListener('click', () => {
+        if (selectionMode) exitSelectionMode(true);
+        setActiveZone('notes');
+      });
+
+      tabCodeBtn.addEventListener('click', () => {
+        if (selectionMode) exitSelectionMode(true);
+        setActiveZone('code');
+      });
+
+      /* ================= PINNED VIEWPORT + TITLE EYE + KEYBOARD-SAFE TOP BUTTONS ================= */
+      function syncEditorViewport() {
+        if (editorScreen.classList.contains('hidden')) return;
+        if (window.visualViewport) {
+          const vv = window.visualViewport;
+          editorScreen.style.height = `${vv.height}px`;
+          editorScreen.style.top = `${vv.offsetTop}px`;
+          editorScreen.style.bottom = 'auto';
+        } else {
+          editorScreen.style.height = '100%';
+          editorScreen.style.top = '0';
+          editorScreen.style.bottom = '0';
+        }
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncEditorViewport);
+        window.visualViewport.addEventListener('scroll', syncEditorViewport);
+      }
+      window.addEventListener('resize', syncEditorViewport);
+
+      function applyTitleVisibilityUI() {
+        if (titleHidden) {
+          noteTitleInput.classList.add('hidden');
+          editorTitleBar.classList.add('title-collapsed');
+          toggleTitleVisibilityBtn.setAttribute('aria-label', 'Show title');
+          toggleTitleVisibilityBtn.setAttribute('title', 'Show title');
+          titleEyeIcon.innerHTML = '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>';
+        } else {
+          noteTitleInput.classList.remove('hidden');
+          editorTitleBar.classList.remove('title-collapsed');
+          toggleTitleVisibilityBtn.setAttribute('aria-label', 'Hide title');
+          toggleTitleVisibilityBtn.setAttribute('title', 'Hide title');
+          titleEyeIcon.innerHTML = '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+          autoResizeTitle();
+        }
+      }
+
+      toggleTitleVisibilityBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        titleHidden = !titleHidden;
+        try {
+          localStorage.setItem(STORAGE_KEY_TITLE_HIDDEN, titleHidden ? '1' : '0');
+        } catch (_) {}
+        applyTitleVisibilityUI();
+      });
+
+      // Prevent top buttons (back, undo, redo, delete, 3-dots, menu items, eye toggle) from opening or dismissing the keyboard
+      const keepKeyboardStable = (e) => {
+        if (e.target.closest('button')) {
+          e.preventDefault();
+        }
+      };
+      editorHeader.addEventListener('mousedown', keepKeyboardStable);
+      editorHeader.addEventListener('pointerdown', keepKeyboardStable);
+      toggleTitleVisibilityBtn.addEventListener('mousedown', keepKeyboardStable);
+      toggleTitleVisibilityBtn.addEventListener('pointerdown', keepKeyboardStable);
+      codeToolbar.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) e.preventDefault();
+      });
+      codeToolbar.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) e.preventDefault();
+      });
+
+      let undoFlashTimer = null;
+      function flashUndoLocation(diffIdx, caretStart, caretEnd, wasFocused) {
+        const ta = noteContentTextarea;
+        const text = ta.value || '';
+        const cs = window.getComputedStyle(ta);
+        const fontSize = parseFloat(cs.fontSize) || 14;
+        const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.45;
+        const isUnwrapped = cs.whiteSpace === 'pre';
+        const targetIdx = Math.max(0, Math.min(diffIdx, text.length));
+
+        let topPx = 0;
+        if (isUnwrapped) {
+          let lineIdx = 0;
+          for (let i = 0; i < targetIdx; i++) {
+            if (text.charCodeAt(i) === 10) lineIdx++;
+          }
+          topPx = lineIdx * lineHeight;
+        } else {
+          if (!editorScrollMirror) {
+            editorScrollMirror = document.createElement('div');
+            editorScrollMirror.setAttribute('aria-hidden', 'true');
+            editorScrollMirror.style.position = 'fixed';
+            editorScrollMirror.style.top = '-99999px';
+            editorScrollMirror.style.left = '-99999px';
+            editorScrollMirror.style.visibility = 'hidden';
+            editorScrollMirror.style.pointerEvents = 'none';
+            document.body.appendChild(editorScrollMirror);
+          }
+          const m = editorScrollMirror;
+          m.style.width = `${ta.clientWidth}px`;
+          m.style.boxSizing = 'border-box';
+          m.style.paddingTop = cs.paddingTop;
+          m.style.paddingRight = cs.paddingRight;
+          m.style.paddingBottom = cs.paddingBottom;
+          m.style.paddingLeft = cs.paddingLeft;
+          m.style.fontFamily = cs.fontFamily;
+          m.style.fontSize = cs.fontSize;
+          m.style.fontWeight = cs.fontWeight;
+          m.style.lineHeight = cs.lineHeight;
+          m.style.letterSpacing = cs.letterSpacing;
+          m.style.wordSpacing = cs.wordSpacing;
+          m.style.tabSize = cs.tabSize || '4';
+          m.style.whiteSpace = 'pre-wrap';
+          m.style.overflowWrap = 'break-word';
+          m.style.wordWrap = 'break-word';
+
+          const beforeNode = document.createTextNode(text.slice(0, targetIdx));
+          const marker = document.createElement('span');
+          marker.textContent = text[targetIdx] || '\u200b';
+          m.replaceChildren(beforeNode, marker);
+          topPx = marker.offsetTop;
+          m.replaceChildren();
+        }
+
+        // Scroll into view if offscreen, without changing keyboard focus state
+        if (topPx < ta.scrollTop || topPx > ta.scrollTop + ta.clientHeight - lineHeight * 1.5) {
+          ta.scrollTop = Math.max(0, topPx - Math.round(ta.clientHeight * 0.35));
+          if (editorScreen.classList.contains('code-mode')) {
+            codeLineGutter.scrollTop = ta.scrollTop;
+          }
+        }
+
+        const relTop = topPx - ta.scrollTop;
+        if (relTop >= -lineHeight && relTop <= ta.clientHeight) {
+          undoFlashOverlay.style.top = `${Math.max(0, relTop)}px`;
+          undoFlashOverlay.style.height = `${Math.ceil(lineHeight)}px`;
+          undoFlashOverlay.classList.add('active');
+          clearTimeout(undoFlashTimer);
+          undoFlashTimer = setTimeout(() => {
+            undoFlashOverlay.classList.remove('active');
+          }, 750);
+        }
+      }
+
+      // Tick Code View: toggles Code View ONLY — stays in current zone (Notes or Code)
+      editorCodeViewBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!activeNoteId) return;
+        const note = notes.find((n) => n.id === activeNoteId);
+        if (!note) return;
+
+        note.codeView = !note.codeView;
+        applyEditorCodeViewUI(note.codeView);
+        saveNotes();
+        closeAllMenus();
+        showToast(note.codeView ? 'Code View on' : 'Code View off', { duration: 1500 });
+      });
+
+      // Manual Move to Code / Move to Notes
+      editorMoveZoneBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!activeNoteId) return;
+        const note = notes.find((n) => n.id === activeNoteId);
+        if (!note) return;
+
+        note.zone = note.zone === 'code' ? 'notes' : 'code';
+        editorMoveZoneBtn.textContent = note.zone === 'code' ? 'Move to Notes' : 'Move to Code';
+        saveNotes();
+        updateZoneTabsUI();
+        closeAllMenus();
+        showToast(note.zone === 'code' ? 'Moved to Code' : 'Moved to Notes', { duration: 1800 });
+      });
+
+      codeSectionsBtn.addEventListener('click', () => {
+        const isOpen = !codeSectionsPanel.classList.contains('hidden');
+        if (isOpen) {
+          closeCodeSectionsPanel();
+        } else {
+          renderCodeSections();
+          codeSectionsPanel.classList.remove('hidden');
+          codeSectionsBtn.classList.add('active');
+          codeSectionsBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      codeWrapBtn.addEventListener('click', () => {
+        codeWrapEnabled = !codeWrapEnabled;
+        editorScreen.classList.toggle('code-wrap', codeWrapEnabled);
+        codeWrapBtn.textContent = codeWrapEnabled ? 'Wrap: On' : 'Wrap: Off';
+        codeWrapBtn.classList.toggle('active', codeWrapEnabled);
+        codeWrapBtn.setAttribute('aria-pressed', String(codeWrapEnabled));
+        if (!codeWrapEnabled) updateCodeGutter();
+      });
+
+      const handleGotoLine = () => {
+        const val = parseInt(codeGotoLineInput.value, 10);
+        if (!isNaN(val) && val >= 1) {
+          jumpToLine(val);
+          codeGotoLineInput.value = '';
+        }
+      };
+      codeGotoLineBtn.addEventListener('click', handleGotoLine);
+      codeGotoLineInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleGotoLine();
+        }
+      });
+
+      noteContentTextarea.addEventListener('scroll', () => {
+        if (editorScreen.classList.contains('code-mode')) {
+          codeLineGutter.scrollTop = noteContentTextarea.scrollTop;
+        }
+      });
+
+      noteContentTextarea.addEventListener('click', () => {
+        if (editorScreen.classList.contains('code-mode')) {
+          updateWordCharCount();
+        }
+      });
+
+      noteContentTextarea.addEventListener('keyup', () => {
+        if (editorScreen.classList.contains('code-mode')) {
+          updateWordCharCount();
+        }
+      });
+
+      noteContentTextarea.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && editorScreen.classList.contains('code-mode')) {
+          e.preventDefault();
+          const start = noteContentTextarea.selectionStart;
+          const end = noteContentTextarea.selectionEnd;
+          undoManager.preInputState = undoManager.snapshot();
+          noteContentTextarea.setRangeText('  ', start, end, 'end');
+          undoManager.recordInput('insertText', '  ');
+          undoManager.preInputState = null;
+          updateWordCharCount();
+          syncActiveNoteFromEditor();
+        }
+      });
+
       /* ================= EDITOR ACTIONS ================= */
       editorBackBtn.addEventListener('click', () => closeEditor(true));
       undoBtn.addEventListener('click', () => undoManager.undo());
       redoBtn.addEventListener('click', () => undoManager.redo());
       editorDeleteBtn.addEventListener('click', deleteActiveNote);
 
-      editorShareBtn.addEventListener('click', async () => {
+            /* ================= MULTI-FORMAT NOTE EXPORT ================= */
+      function getExportCheckboxes() {
+        return Array.from(exportFormatsGrid.querySelectorAll('input[name="exportFormat"]'));
+      }
+
+      function updateExportModalUI() {
+        const boxes = getExportCheckboxes();
+        const count = boxes.filter((b) => b.checked).length;
+        confirmExportBtn.textContent = count > 0 ? `Export Selected (${count})` : 'Select a format';
+        confirmExportBtn.disabled = count === 0;
+        confirmExportBtn.style.opacity = count === 0 ? '0.5' : '1';
+        exportToggleAllBtn.textContent = count === boxes.length ? 'Clear all' : 'Select all';
+      }
+
+            let exportMode = 'single';
+
+      function openExportModal(mode = 'single') {
         closeAllMenus();
-        const title = (noteTitleInput.value || '').trim() || computeDerivedTitle('', noteContentTextarea.value) || 'Note';
-        const fullText = getActiveNoteFormattedText();
-        if (navigator.share) {
-          try {
-            await navigator.share({ title, text: fullText });
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
+        exportMode = mode === 'selection' ? 'selection' : 'single';
+        exportModalTitle.textContent = exportMode === 'selection'
+          ? `Export Selected (${selectedIds.size})`
+          : 'Export Note';
+        updateExportModalUI();
+        exportModal.classList.remove('hidden');
+        pushHistoryLayer('export-modal');
+      }
+
+            function closeExportModal(popHistory) {
+        if (exportModal.classList.contains('hidden')) return;
+        exportModal.classList.add('hidden');
+        if (popHistory) popHistoryLayerSilently();
+      }
+
+      function escapeXml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function buildRtfContent(title, content) {
+        const enc = (s) => {
+          let out = '';
+          for (let i = 0; i < s.length; i++) {
+            const code = s.charCodeAt(i);
+            if (s[i] === '\\' || s[i] === '{' || s[i] === '}') out += '\\' + s[i];
+            else if (s[i] === '\n') out += '\\par\n';
+            else if (s[i] === '\r') continue;
+            else if (code > 127) out += `\\u${code > 32767 ? code - 65536 : code}?`;
+            else out += s[i];
+          }
+          return out;
+        };
+                return `{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Helvetica;}}\\fs22\n${enc(content)}\n}`;
+      }
+
+      function buildHtmlContent(title, content) {
+        const safeTitle = escapeXml(title || 'Note');
+        const safeBody = escapeXml(content || '');
+        return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${safeTitle}</title>\n<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#111}pre{white-space:pre-wrap;word-wrap:break-word;font-family:inherit;margin:0}</style>\n</head>\n<body>\n<pre>${safeBody}</pre>\n</body>\n</html>`;
+      }
+
+      function buildCsvContent(content) {
+        const lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
+        const rows = ['Line,Text'];
+        lines.forEach((line, idx) => {
+          rows.push(`${idx + 1},"${line.replace(/"/g, '""')}"`);
+        });
+        return rows.join('\r\n');
+      }
+
+      function buildXmlContent(note, title, content) {
+        return `<?xml version="1.0" encoding="UTF-8"?>\n<note>\n  <title>${escapeXml(title)}</title>\n  <zone>${escapeXml(note?.zone || 'notes')}</zone>\n  <updatedAt>${new Date(note?.updatedAt || Date.now()).toISOString()}</updatedAt>\n  <content>${escapeXml(content)}</content>\n</note>`;
+      }
+
+      function buildPdfBytes(title, content) {
+        const wrapLines = (text, maxChars) => {
+          const out = [];
+          for (const raw of String(text || '').replace(/\r\n/g, '\n').split('\n')) {
+            if (!raw.length) { out.push(''); continue; }
+            let rest = raw;
+            while (rest.length > maxChars) {
+              let cut = rest.lastIndexOf(' ', maxChars);
+              if (cut < Math.floor(maxChars * 0.4)) cut = maxChars;
+              out.push(rest.slice(0, cut));
+              rest = rest.slice(cut).replace(/^\s+/, '');
+            }
+            out.push(rest);
+          }
+          return out;
+        };
+        const pdfEsc = (s) => s.replace(/[^\x20-\x7E]/g, '?').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+                const allLines = wrapLines(content, 85);
+
+        const linesPerPage = 48;
+        const pages = [];
+        for (let i = 0; i < Math.max(1, allLines.length); i += linesPerPage) {
+          pages.push(allLines.slice(i, i + linesPerPage));
+        }
+
+        const enc = new TextEncoder();
+        const chunks = [enc.encode('%PDF-1.4\n')];
+        const offsets = [0];
+        let bytePos = chunks[0].length;
+        const addObj = (body) => {
+          offsets.push(bytePos);
+          const bytes = enc.encode(`${offsets.length - 1} 0 obj\n${body}\nendobj\n`);
+          chunks.push(bytes);
+          bytePos += bytes.length;
+          return offsets.length - 1;
+        };
+
+        const catalogId = 1, pagesId = 2, fontId = 3;
+        const pageObjIds = [];
+        const contentObjIds = [];
+        for (let i = 0; i < pages.length; i++) {
+          pageObjIds.push(4 + i * 2);
+          contentObjIds.push(5 + i * 2);
+        }
+
+        addObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+        addObj(`<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`);
+        addObj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`);
+
+        pages.forEach((pageLines, idx) => {
+          const ops = ['BT', '/F1 11 Tf', '15 TL', '50 760 Td'];
+          pageLines.forEach((ln, li) => {
+            ops.push(li === 0 ? `(${pdfEsc(ln)}) Tj` : `T* (${pdfEsc(ln)}) Tj`);
+          });
+          ops.push('ET');
+          const stream = ops.join('\n');
+          addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${contentObjIds[idx]} 0 R >>`);
+          addObj(`<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}\nendstream`);
+        });
+
+        const xrefStart = bytePos;
+        let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+        for (let i = 1; i < offsets.length; i++) {
+          xref += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+        }
+        xref += `trailer\n<< /Size ${offsets.length} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+        chunks.push(enc.encode(xref));
+
+        const total = chunks.reduce((sum, c) => sum + c.length, 0);
+        const result = new Uint8Array(total);
+        let ptr = 0;
+        for (const c of chunks) { result.set(c, ptr); ptr += c.length; }
+        return result;
+      }
+
+      function buildDocxBytes(title, content) {
+        const crcTable = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          crcTable[n] = c >>> 0;
+        }
+        const crc32 = (bytes) => {
+          let c = 0xFFFFFFFF;
+          for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+          return (c ^ 0xFFFFFFFF) >>> 0;
+        };
+
+                const paragraphs = String(content || '').replace(/\r\n/g, '\n').split('\n').map(
+          (line) => `<w:p><w:r><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`
+        );
+
+        const enc = new TextEncoder();
+        const files = [
+          {
+            name: '[Content_Types].xml',
+            data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+          },
+          {
+            name: '_rels/.rels',
+            data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
+          },
+          {
+            name: 'word/document.xml',
+            data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs.join('')}</w:body></w:document>`)
+          }
+        ];
+
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        for (const f of files) {
+          const nameBytes = enc.encode(f.name);
+          const crc = crc32(f.data);
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, f.data.length, true);
+          lv.setUint32(22, f.data.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lh.set(nameBytes, 30);
+          localParts.push(lh, f.data);
+
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, f.data.length, true);
+          cv.setUint32(24, f.data.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+          centralParts.push(ch);
+
+          offset += lh.length + f.data.length;
+        }
+
+        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+
+        const all = [...localParts, ...centralParts, eocd];
+        const out = new Uint8Array(all.reduce((s, p) => s + p.length, 0));
+        let p = 0;
+        for (const part of all) { out.set(part, p); p += part.length; }
+        return out;
+      }
+
+            editorExportBtn.addEventListener('click', () => openExportModal('single'));
+      exportModalCloseBtn.addEventListener('click', () => closeExportModal(true));
+      exportModal.addEventListener('click', (e) => {
+        if (e.target === exportModal) closeExportModal(true);
+      });
+      exportFormatsGrid.addEventListener('change', updateExportModalUI);
+      exportToggleAllBtn.addEventListener('click', () => {
+        const boxes = getExportCheckboxes();
+        const selectAll = boxes.some((b) => !b.checked);
+        boxes.forEach((b) => { b.checked = selectAll; });
+        updateExportModalUI();
+      });
+
+      confirmExportBtn.addEventListener('click', async () => {
+        const selectedFormats = getExportCheckboxes().filter((b) => b.checked).map((b) => b.value);
+        if (!selectedFormats.length) return;
+
+        const isBatch = exportMode === 'selection';
+        let targets = [];
+        if (isBatch) {
+          targets = notes
+            .filter((n) => selectedIds.has(n.id))
+            .map((n) => ({
+              note: n,
+              rawTitle: (n.title || '').trim(),
+              content: n.content || ''
+            }));
+        } else {
+          const activeNote = notes.find((n) => n.id === activeNoteId) || null;
+          targets = [{
+            note: activeNote,
+            rawTitle: (noteTitleInput.value || '').trim(),
+            content: noteContentTextarea.value || ''
+          }];
+        }
+
+        if (!targets.length) return;
+        closeExportModal(true);
+
+        const usedNames = new Map();
+        const jobs = [];
+        for (const item of targets) {
+          const base = sanitizeFilename(item.rawTitle || computeDerivedTitle('', item.content) || 'note');
+          const count = (usedNames.get(base) || 0) + 1;
+          usedNames.set(base, count);
+          const uniqueBase = count === 1 ? base : `${base} (${count})`;
+
+          for (const fmt of selectedFormats) {
+            let payload = item.content;
+            let mime = 'text/plain;charset=utf-8';
+            if (fmt === 'pdf') {
+              payload = buildPdfBytes(item.rawTitle, item.content);
+              mime = 'application/pdf';
+            } else if (fmt === 'docx') {
+              payload = buildDocxBytes(item.rawTitle, item.content);
+              mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            } else if (fmt === 'json') {
+              payload = JSON.stringify({
+                title: item.rawTitle,
+                content: item.content,
+                zone: item.note?.zone || 'notes',
+                codeView: !!(item.note?.codeView),
+                pinned: !!(item.note?.pinned),
+                createdAt: item.note?.createdAt || Date.now(),
+                updatedAt: item.note?.updatedAt || Date.now()
+              }, null, 2);
+              mime = 'application/json;charset=utf-8';
+            } else if (fmt === 'csv') {
+              payload = buildCsvContent(item.content);
+              mime = 'text/csv;charset=utf-8';
+            } else if (fmt === 'rtf') {
+              payload = buildRtfContent(item.rawTitle, item.content);
+              mime = 'application/rtf';
+            } else if (fmt === 'html') {
+              payload = buildHtmlContent(item.rawTitle, item.content);
+              mime = 'text/html;charset=utf-8';
+            } else if (fmt === 'xml') {
+              payload = buildXmlContent(item.note, item.rawTitle, item.content);
+              mime = 'application/xml;charset=utf-8';
+            }
+            jobs.push({ filename: `${uniqueBase}.${fmt}`, payload, mime });
           }
         }
-        const ok = await copyTextSafe(fullText);
-        showToast(ok ? 'Copied to clipboard' : 'Unable to share or copy');
-      });
 
-      editorCopyTextBtn.addEventListener('click', async () => {
-        closeAllMenus();
-        const ok = await copyTextSafe(getActiveNoteFormattedText());
-        showToast(ok ? 'Copied as text' : 'Unable to copy to clipboard');
-      });
+        let savedToFolderName = null;
+        for (let i = 0; i < jobs.length; i++) {
+          const job = jobs[i];
+          const res = await downloadFile(job.filename, job.payload, job.mime, 'downloads');
+          if (res.savedToFolder) savedToFolderName = res.folderName;
+          if (!res.savedToFolder && i < jobs.length - 1) {
+            await new Promise((r) => setTimeout(r, 200));
+          }
+        }
 
-      editorDownloadTxtBtn.addEventListener('click', () => {
-        closeAllMenus();
-        const title = (noteTitleInput.value || '').trim() || computeDerivedTitle('', noteContentTextarea.value) || 'note';
-        const filename = `${sanitizeFilename(title)}.txt`;
-        downloadFile(filename, getActiveNoteFormattedText(), 'text/plain;charset=utf-8');
-        showToast(`Downloaded ${filename}`);
+        if (isBatch) exitSelectionMode(true);
+        const label = jobs.length === 1 ? jobs[0].filename : `${jobs.length} files`;
+        showToast(savedToFolderName ? `Saved ${label} to ${savedToFolderName}` : `Exported ${label}`);
       });
 
       /* ================= BACKUP / RESTORE MODAL WITH FOCUS TRAP ================= */
@@ -2367,14 +4172,40 @@
 
       backupModalCloseBtn.addEventListener('click', () => closeBackupModal(true));
 
-      exportJsonBtn.addEventListener('click', () => {
-        downloadFile(`notepad-backup-${formatDateYMD()}.json`, JSON.stringify(notes, null, 2), 'application/json;charset=utf-8');
-        showToast('JSON backup downloaded');
+      exportJsonBtn.addEventListener('click', async () => {
+        const res = await downloadFile(`notepad-backup-${formatDateYMD()}.json`, JSON.stringify(notes, null, 2), 'application/json;charset=utf-8', 'backups');
+        showToast(res.savedToFolder ? `Backup saved to ${res.folderName}` : 'JSON backup downloaded');
       });
 
-      exportAllTxtBtn.addEventListener('click', () => {
-        downloadFile(`notepad-export-${formatDateYMD()}.txt`, formatNotesAsTxt(notes), 'text/plain;charset=utf-8');
-        showToast('Text export downloaded');
+      exportAllTxtBtn.addEventListener('click', async () => {
+        const res = await downloadFile(`notepad-export-${formatDateYMD()}.txt`, formatNotesAsTxt(notes), 'text/plain;charset=utf-8', 'downloads');
+        showToast(res.savedToFolder ? `Export saved to ${res.folderName}` : 'Text export downloaded');
+      });
+
+      async function pickFolderFor(key, label) {
+        if (!('showDirectoryPicker' in window)) {
+          showToast('Folder picker is not supported by this browser — using default Downloads');
+          return;
+        }
+        try {
+          const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          await saveFolderHandle(key, handle);
+          showToast(`${label} set to ${handle.name}`);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            showToast('Could not access selected folder');
+          }
+        }
+      }
+
+      chooseBaseFolderBtn.addEventListener('click', () => pickFolderFor('base', 'Notepad folder'));
+      chooseBackupFolderBtn.addEventListener('click', () => pickFolderFor('backups', 'Backups folder'));
+      chooseDownloadFolderBtn.addEventListener('click', () => pickFolderFor('downloads', 'Downloads folder'));
+      resetFoldersBtn.addEventListener('click', async () => {
+        await saveFolderHandle('base', null);
+        await saveFolderHandle('backups', null);
+        await saveFolderHandle('downloads', null);
+        showToast('Save folders reset to default');
       });
 
       importJsonInput.addEventListener('change', (e) => {
@@ -2406,7 +4237,11 @@
       });
 
       /* ================= LAYER CLOSING (ESCAPE & BACK) ================= */
-      function closeTopLayer(popHistory) {
+            function closeTopLayer(popHistory) {
+        if (!exportModal.classList.contains('hidden')) {
+          closeExportModal(popHistory);
+          return true;
+        }
         if (!backupModal.classList.contains('hidden')) {
           closeBackupModal(popHistory);
           return true;
@@ -2545,32 +4380,67 @@
         importTxtInput.click();
       });
 
-      importTxtInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const content = String(reader.result || '');
-          const title = file.name.replace(/\.txt$/i, '').trim();
-          const now = Date.now();
-          const note = normalizeNote({
+      importTxtInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        const readFileAsText = (file) => new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('read_failed'));
+          reader.readAsText(file);
+        });
+
+        const results = await Promise.allSettled(
+          files.map(async (file) => ({
+            name: file.name,
+            content: await readFileAsText(file)
+          }))
+        );
+
+        const baseNow = Date.now();
+        const importedNotes = [];
+        let failedCount = 0;
+
+        results.forEach((res, idx) => {
+          if (res.status !== 'fulfilled') {
+            failedCount++;
+            return;
+          }
+          const { name, content } = res.value;
+          const title = name.replace(/\.txt$/i, '').trim();
+          const ts = baseNow + idx;
+          importedNotes.push(normalizeNote({
             id: generateId(),
             title,
             content,
             pinned: false,
-            createdAt: now,
-            updatedAt: now
-          });
-          notes.unshift(note);
-          saveNotes();
-          renderList();
-          openEditor(note.id, false);
-          showToast(`Opened ${file.name}`);
-        };
-        reader.onerror = () => {
-          showToast('Could not read .txt file');
-        };
-        reader.readAsText(file);
+            zone: activeZone === 'code' ? 'code' : 'notes',
+            codeView: activeZone === 'code',
+            createdAt: ts,
+            updatedAt: ts,
+            lastVisitedAt: ts
+          }));
+        });
+
+        if (importedNotes.length === 0) {
+          showToast('Could not read selected .txt file(s)');
+          return;
+        }
+
+        notes.unshift(...importedNotes.reverse());
+        saveNotes();
+        renderList();
+
+        if (importedNotes.length === 1 && files.length === 1) {
+          openEditor(importedNotes[0].id, false);
+          showToast(`Opened ${files[0].name}`);
+        } else {
+          const msg = failedCount > 0
+            ? `Imported ${importedNotes.length} files (${failedCount} failed)`
+            : `Imported ${importedNotes.length} .txt files`;
+          showToast(msg);
+        }
       });
 
       newNoteFab.addEventListener('click', createNewNote);
@@ -2578,6 +4448,7 @@
       /* ================= INIT ================= */
       initTheme();
       loadNotes();
+      loadFolderHandles();
       renderList();
     })();
 
