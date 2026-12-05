@@ -1,13 +1,31 @@
 {
+  "id": "./index.html",
   "name": "Notepad",
   "short_name": "Notepad",
   "description": "Offline-first, ad-free personal Notepad",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#121212",
   "theme_color": "#1e1e1e",
-  "orientation": "portrait-primary",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
   "icons": [
     {
       "src": "./icon-192.png",
