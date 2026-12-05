@@ -306,6 +306,39 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
+    .backup-section-card {
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .restore-mode-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-modal);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+    }
+
+    .restore-mode-chip:has(input:checked) {
+      border-color: var(--toggle-thumb-active);
+      background-color: var(--surface-row-selected);
+      color: var(--text-primary);
+    }
+
     .row-checkbox {
       width: 20px;
       height: 20px;
@@ -598,7 +631,7 @@
       top: 4px;
       right: 8px;
       z-index: 15;
-      background-color: var(--bg-surface);
+      background-color: var(--surface-bar);
       border: 1px solid var(--border-subtle);
       opacity: 0.78;
     }
@@ -625,7 +658,7 @@
 
     .export-format-chip:has(input:checked) {
       border-color: var(--toggle-thumb-active);
-      background-color: var(--bg-surface-hover);
+      background-color: var(--surface-row-selected);
     }
 
     .title-eye-btn {
@@ -902,59 +935,47 @@
 
   <!-- ================= BACKUP / RESTORE MODAL ================= -->
   <div id="backupModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
-    <div class="modal-card w-full max-w-md rounded-2xl p-5 flex flex-col gap-4">
+    <div class="modal-card w-full max-w-sm rounded-2xl p-5 flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <h2 id="backupModalTitle" class="text-lg font-semibold">Backup / Restore</h2>
+        <h2 id="backupModalTitle" class="text-lg font-semibold tracking-tight">Backup / Restore</h2>
         <button id="backupModalCloseBtn" type="button" class="icon-btn w-9 h-9 rounded-full flex items-center justify-center" aria-label="Close modal">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
-      <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
-        Export all notes to a JSON backup file (preserving titles, pins, timestamps, and exact manual order) or restore from a previous backup.
-      </p>
-
-      <div class="flex flex-col gap-2.5">
-        <button id="exportJsonBtn" type="button" class="w-full py-2.5 px-4 rounded-xl font-medium text-sm text-center transition" style="background: var(--toggle-thumb-active); color: #121212;">
-          Download JSON Backup
-        </button>
-        <button id="exportAllTxtBtn" type="button" class="w-full py-2.5 px-4 rounded-xl font-medium text-sm text-center border transition" style="border-color: var(--border-subtle); color: var(--text-primary);">
-          Export All as .txt
-        </button>
-      </div>
-
-      <div class="border-t pt-3.5 flex flex-col gap-2" style="border-color: var(--border-subtle);">
+      <!-- Backup Section -->
+      <div class="backup-section-card">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium" style="color: var(--text-muted);">Save Folders (Notepad / Backups &amp; Downloads)</span>
-          <button id="resetFoldersBtn" type="button" class="text-[11px] underline" style="color: var(--text-muted);">Reset</button>
+          <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Backup</span>
+          <span id="backupNoteCount" class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background: var(--surface-row-hover); color: var(--text-secondary);">0 notes</span>
         </div>
-        <p id="folderStatusText" class="text-[11.5px] leading-snug" style="color: var(--text-secondary);">
-          Default: Browser Downloads (or choose a Notepad folder for auto-sorted Backups/ &amp; Downloads/)
+        <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+          Save all notes, pins, zones, timestamps, and manual order as a JSON file.
         </p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-          <button id="chooseBaseFolderBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-medium border text-center" style="border-color: var(--border-subtle); color: var(--text-primary);">
-            Set Notepad Folder
-          </button>
-          <button id="chooseBackupFolderBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-medium border text-center" style="border-color: var(--border-subtle); color: var(--text-primary);">
-            Backups Folder
-          </button>
-          <button id="chooseDownloadFolderBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-medium border text-center" style="border-color: var(--border-subtle); color: var(--text-primary);">
-            Downloads Folder
-          </button>
-        </div>
+        <button id="exportJsonBtn" type="button" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]" style="background: var(--toggle-thumb-active); color: #121212;">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download JSON Backup</span>
+        </button>
       </div>
 
-      <div class="border-t pt-3.5 flex flex-col gap-2.5" style="border-color: var(--border-subtle);">
-        <label class="text-xs font-medium" style="color: var(--text-muted);">Restore from JSON file</label>
-        <input id="importJsonInput" type="file" accept="application/json,.json" class="text-sm w-full" style="color: var(--text-secondary);" />
-        <div class="flex items-center gap-4 text-xs mt-1" style="color: var(--text-secondary);">
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="importMode" value="replace" checked /> Replace all notes
+      <!-- Restore Section -->
+      <div class="backup-section-card">
+        <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Restore</span>
+        <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Restore mode">
+          <label class="restore-mode-chip">
+            <input type="radio" name="importMode" value="replace" checked class="sr-only" />
+            <span>Replace all</span>
           </label>
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="importMode" value="merge" /> Merge with existing
+          <label class="restore-mode-chip">
+            <input type="radio" name="importMode" value="merge" class="sr-only" />
+            <span>Merge notes</span>
           </label>
         </div>
+        <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+        <button id="chooseRestoreFileBtn" type="button" class="w-full py-2.5 px-4 rounded-xl font-medium text-sm flex items-center justify-center gap-2 border transition hover:opacity-90 active:scale-[0.99]" style="border-color: var(--border-subtle); background: var(--surface-modal); color: var(--text-primary);">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Choose Backup File (.json)</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1139,14 +1160,10 @@
 
       const backupModal = $('backupModal');
       const backupModalCloseBtn = $('backupModalCloseBtn');
+      const backupNoteCount = $('backupNoteCount');
       const exportJsonBtn = $('exportJsonBtn');
-      const exportAllTxtBtn = $('exportAllTxtBtn');
+      const chooseRestoreFileBtn = $('chooseRestoreFileBtn');
       const importJsonInput = $('importJsonInput');
-      const chooseBaseFolderBtn = $('chooseBaseFolderBtn');
-      const chooseBackupFolderBtn = $('chooseBackupFolderBtn');
-      const chooseDownloadFolderBtn = $('chooseDownloadFolderBtn');
-      const resetFoldersBtn = $('resetFoldersBtn');
-      const folderStatusText = $('folderStatusText');
       const selectTextPopup = $('selectTextPopup');
       const popupSelectTextBtn = $('popupSelectTextBtn');
       const toastEl = $('toast');
@@ -1208,11 +1225,14 @@
         return (note.title && note.title.trim()) || note.derivedTitle || 'Untitled note';
       }
 
-      function formatDateYMD(date = new Date()) {
+      function formatDateTimeStamp(date = new Date()) {
         const y = date.getFullYear();
         const m = String(date.getMonth() + 1).padStart(2, '0');
         const d = String(date.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mm = String(date.getMinutes()).padStart(2, '0');
+        const ss = String(date.getSeconds()).padStart(2, '0');
+        return `${y}-${m}-${d}-${hh}-${mm}-${ss}`;
       }
 
       function sanitizeFilename(name) {
@@ -1224,108 +1244,42 @@
         return base || 'note';
       }
 
-      /* ================= ORGANIZED FOLDER STORAGE (FILE SYSTEM ACCESS + IDB) ================= */
-      const FOLDER_DB_NAME = 'notepad_folder_handles_v1';
-      const FOLDER_STORE = 'handles';
-      const folderHandles = { base: null, backups: null, downloads: null };
-
-      function openFolderDB() {
-        return new Promise((resolve, reject) => {
-          if (!('indexedDB' in window)) return reject(new Error('no_idb'));
-          const req = indexedDB.open(FOLDER_DB_NAME, 1);
-          req.onupgradeneeded = () => {
-            if (!req.result.objectStoreNames.contains(FOLDER_STORE)) {
-              req.result.createObjectStore(FOLDER_STORE);
-            }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      async function saveFolderHandle(key, handle) {
-        folderHandles[key] = handle;
-        try {
-          const db = await openFolderDB();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(FOLDER_STORE, 'readwrite');
-            if (handle) tx.objectStore(FOLDER_STORE).put(handle, key);
-            else tx.objectStore(FOLDER_STORE).delete(key);
-            tx.oncomplete = resolve;
-            tx.onerror = () => reject(tx.error);
-          });
-        } catch (_) {}
-        updateFolderStatusUI();
-      }
-
-      async function loadFolderHandles() {
-        try {
-          const db = await openFolderDB();
-          const readKey = (k) => new Promise((resolve) => {
-            const tx = db.transaction(FOLDER_STORE, 'readonly');
-            const req = tx.objectStore(FOLDER_STORE).get(k);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
-          });
-          folderHandles.base = await readKey('base');
-          folderHandles.backups = await readKey('backups');
-          folderHandles.downloads = await readKey('downloads');
-        } catch (_) {}
-        updateFolderStatusUI();
-      }
-
-      function updateFolderStatusUI() {
-        if (!folderStatusText) return;
-        const baseName = folderHandles.base ? folderHandles.base.name : null;
-        const bName = folderHandles.backups ? folderHandles.backups.name : (baseName ? `${baseName}/Backups` : 'Browser Downloads');
-        const dName = folderHandles.downloads ? folderHandles.downloads.name : (baseName ? `${baseName}/Downloads` : 'Browser Downloads');
-        if (!('showDirectoryPicker' in window)) {
-          folderStatusText.textContent = 'Default: Browser Downloads (folder picker not supported by this mobile browser; files are labeled by type).';
-        } else {
-          folderStatusText.textContent = `Backups → ${bName} · Downloads → ${dName}`;
+      /* ================= FILE EXPORT (AUTO SUBFOLDER HOOK + DIRECT DOWNLOAD) ================= */
+      async function bytesToBase64(data) {
+        const bytes = data instanceof Uint8Array ? data : new TextEncoder().encode(String(data));
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
         }
-      }
-
-      async function ensureDirPermission(handle) {
-        if (!handle) return false;
-        try {
-          if ((await handle.queryPermission({ mode: 'readwrite' })) === 'granted') return true;
-          return (await handle.requestPermission({ mode: 'readwrite' })) === 'granted';
-        } catch (_) {
-          return false;
-        }
-      }
-
-      async function resolveTargetDirectory(category) {
-        const directKey = category === 'backups' ? 'backups' : 'downloads';
-        if (folderHandles[directKey] && await ensureDirPermission(folderHandles[directKey])) {
-          return folderHandles[directKey];
-        }
-        if (folderHandles.base && await ensureDirPermission(folderHandles.base)) {
-          const subName = category === 'backups' ? 'Backups' : 'Downloads';
-          try {
-            return await folderHandles.base.getDirectoryHandle(subName, { create: true });
-          } catch (_) {
-            return folderHandles.base;
-          }
-        }
-        return null;
+        return btoa(binary);
       }
 
       async function downloadFile(filename, content, mimeType, category = 'downloads') {
-        // 1. Try saving directly into the user's configured Notepad/Backups or Notepad/Downloads folder
+        const subFolder = category === 'backups' ? 'Backups' : 'Downloads';
+        const targetFolder = `Notepad/${subFolder}`;
+
+        // Native wrapper hook (if packaged with Capacitor / Android WebView bridge)
         try {
-          const dirHandle = await resolveTargetDirectory(category);
-          if (dirHandle) {
-            const fileHandle = await dirHandle.getFileHandle(filename, { create: true });
-            const writable = await fileHandle.createWritable();
-            await writable.write(content);
-            await writable.close();
-            return { savedToFolder: true, folderName: dirHandle.name };
+          if (window.AndroidNotepad && typeof window.AndroidNotepad.saveToDownloads === 'function') {
+            const b64 = await bytesToBase64(content);
+            const ok = window.AndroidNotepad.saveToDownloads(targetFolder, filename, mimeType, b64);
+            if (ok) return { savedToFolder: true, folderName: `Download/${targetFolder}` };
+          }
+          const capFs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+          if (capFs && typeof capFs.writeFile === 'function') {
+            const b64 = await bytesToBase64(content);
+            await capFs.writeFile({
+              path: `Download/${targetFolder}/${filename}`,
+              data: b64,
+              directory: 'EXTERNAL_STORAGE',
+              recursive: true
+            });
+            return { savedToFolder: true, folderName: `Download/${targetFolder}` };
           }
         } catch (_) {}
 
-        // 2. Standard browser download fallback
+        // Standard browser / PWA direct download (saves straight to Downloads without prompting)
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2518,12 +2472,6 @@
 
         const allInCode = selectedNotes.length > 0 && selectedNotes.every((n) => n.zone === 'code');
         batchMoveZoneBtn.textContent = allInCode ? 'Move Selected to Notes' : 'Move Selected to Code';
-      }
-
-      function formatNotesAsTxt(noteList) {
-        return noteList
-          .map((n) => `===== ${getEffectiveTitle(n)} =====\n${n.content || ''}`)
-          .join('\n\n');
       }
 
       batchSelectAllBtn.addEventListener('click', () => {
@@ -4163,7 +4111,7 @@
       /* ================= BACKUP / RESTORE MODAL WITH FOCUS TRAP ================= */
       function getModalFocusableElements() {
         return Array.from(
-          backupModal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+          backupModal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]):not(.hidden), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
         );
       }
 
@@ -4171,6 +4119,7 @@
         closeAllMenus();
         lastFocusedBeforeModal = triggerEl || document.activeElement;
         importJsonInput.value = '';
+        backupNoteCount.textContent = `${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`;
         backupModal.classList.remove('hidden');
         pushHistoryLayer('modal');
         const focusables = getModalFocusableElements();
@@ -4213,39 +4162,14 @@
       backupModalCloseBtn.addEventListener('click', () => closeBackupModal(true));
 
       exportJsonBtn.addEventListener('click', async () => {
-        const res = await downloadFile(`notepad-backup-${formatDateYMD()}.json`, JSON.stringify(notes, null, 2), 'application/json;charset=utf-8', 'backups');
-        showToast(res.savedToFolder ? `Backup saved to ${res.folderName}` : 'JSON backup downloaded');
+        const filename = `notepad-backup-${formatDateTimeStamp()}.json`;
+        const res = await downloadFile(filename, JSON.stringify(notes, null, 2), 'application/json;charset=utf-8', 'backups');
+        showToast(res.savedToFolder ? `Backup saved to ${res.folderName}` : `Saved ${filename}`);
       });
 
-      exportAllTxtBtn.addEventListener('click', async () => {
-        const res = await downloadFile(`notepad-export-${formatDateYMD()}.txt`, formatNotesAsTxt(notes), 'text/plain;charset=utf-8', 'downloads');
-        showToast(res.savedToFolder ? `Export saved to ${res.folderName}` : 'Text export downloaded');
-      });
-
-      async function pickFolderFor(key, label) {
-        if (!('showDirectoryPicker' in window)) {
-          showToast('Folder picker is not supported by this browser — using default Downloads');
-          return;
-        }
-        try {
-          const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-          await saveFolderHandle(key, handle);
-          showToast(`${label} set to ${handle.name}`);
-        } catch (err) {
-          if (err && err.name !== 'AbortError') {
-            showToast('Could not access selected folder');
-          }
-        }
-      }
-
-      chooseBaseFolderBtn.addEventListener('click', () => pickFolderFor('base', 'Notepad folder'));
-      chooseBackupFolderBtn.addEventListener('click', () => pickFolderFor('backups', 'Backups folder'));
-      chooseDownloadFolderBtn.addEventListener('click', () => pickFolderFor('downloads', 'Downloads folder'));
-      resetFoldersBtn.addEventListener('click', async () => {
-        await saveFolderHandle('base', null);
-        await saveFolderHandle('backups', null);
-        await saveFolderHandle('downloads', null);
-        showToast('Save folders reset to default');
+      chooseRestoreFileBtn.addEventListener('click', () => {
+        importJsonInput.value = '';
+        importJsonInput.click();
       });
 
       importJsonInput.addEventListener('change', (e) => {
@@ -4271,6 +4195,8 @@
             showToast(`Restored ${imported.length} ${imported.length === 1 ? 'note' : 'notes'}`);
           } catch (_) {
             showToast('Invalid JSON backup file');
+          } finally {
+            importJsonInput.value = '';
           }
         };
         reader.readAsText(file);
@@ -4604,7 +4530,6 @@
       /* ================= INIT ================= */
       initTheme();
       loadNotes();
-      loadFolderHandles();
       renderList();
     })();
 
