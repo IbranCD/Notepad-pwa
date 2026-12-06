@@ -699,6 +699,353 @@
       transition: opacity 60ms ease;
     }
 
+    /* ================= RICH EDITOR & FOOTER TOOLBAR ================= */
+    .rich-editor {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      width: 100%;
+      flex: 1;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .rich-editor:empty::before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .rich-editor .note-img-row,
+    .rich-editor .note-img-block {
+      margin: 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 8px;
+      justify-content: flex-start;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .rich-editor .note-img-row[data-align="center"],
+    .rich-editor .note-img-block[data-align="center"] {
+      justify-content: center;
+    }
+
+    .rich-editor .note-img-row[data-align="right"],
+    .rich-editor .note-img-block[data-align="right"] {
+      justify-content: flex-end;
+    }
+
+    .rich-editor .note-img-item {
+      flex: 0 0 auto;
+      max-width: 100%;
+      position: relative;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .rich-editor .note-img-item.img-selected {
+      touch-action: none;
+    }
+
+    .rich-editor .note-img-item.img-dragging {
+      opacity: 0.42;
+    }
+
+    .rich-editor .note-img-item img,
+    .rich-editor .note-img-block img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      cursor: pointer;
+      -webkit-user-drag: none;
+    }
+
+    .rich-editor .note-img-item.img-selected img,
+    .rich-editor .note-img-block.img-selected img {
+      outline: 2px solid var(--pin-active);
+      outline-offset: 2px;
+      cursor: grab;
+    }
+
+    #imgControlsOverlay {
+      position: fixed;
+      z-index: 55;
+      pointer-events: none;
+    }
+
+    #imgControlsOverlay.hidden {
+      display: none;
+    }
+
+    .img-corner-btn {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--surface-bar);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: none;
+      padding: 0;
+    }
+
+    .img-delete-btn {
+      top: -9px;
+      left: -6px;
+      background-color: #ef4444;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .img-crop-btn {
+      top: -9px;
+      right: -6px;
+      background-color: var(--surface-menu);
+      color: var(--text-primary);
+    }
+
+    .img-resize-handle {
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: var(--pin-active);
+      border: 2px solid var(--surface-bar);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      cursor: nwse-resize;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .img-resize-handle.handle-left {
+      right: auto;
+      left: -8px;
+      cursor: nesw-resize;
+    }
+
+    .img-drop-indicator {
+      position: fixed;
+      border-radius: 9999px;
+      background-color: var(--pin-active);
+      z-index: 56;
+      pointer-events: none;
+    }
+
+    .img-drop-indicator-label {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 600;
+      background-color: var(--pin-active);
+      color: #ffffff;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    #cropModal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background-color: rgba(0, 0, 0, 0.92);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #cropModal.hidden {
+      display: none;
+    }
+
+    .crop-stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .crop-canvas-wrap {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+    }
+
+    #cropCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 6px;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58);
+      cursor: move;
+      touch-action: none;
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      border: 2px solid var(--pin-active);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+
+    .crop-handle[data-dir="nw"] { top: -11px; left: -11px; cursor: nwse-resize; }
+    .crop-handle[data-dir="ne"] { top: -11px; right: -11px; cursor: nesw-resize; }
+    .crop-handle[data-dir="sw"] { bottom: -11px; left: -11px; cursor: nesw-resize; }
+    .crop-handle[data-dir="se"] { bottom: -11px; right: -11px; cursor: nwse-resize; }
+    .crop-handle[data-dir="n"]  { top: -9px; left: 50%; transform: translateX(-50%); width: 28px; height: 14px; cursor: ns-resize; }
+    .crop-handle[data-dir="s"]  { bottom: -9px; left: 50%; transform: translateX(-50%); width: 28px; height: 14px; cursor: ns-resize; }
+    .crop-handle[data-dir="w"]  { left: -9px; top: 50%; transform: translateY(-50%); width: 14px; height: 28px; cursor: ew-resize; }
+    .crop-handle[data-dir="e"]  { right: -9px; top: 50%; transform: translateY(-50%); width: 14px; height: 28px; cursor: ew-resize; }
+
+    .img-drop-indicator.hidden {
+      display: none;
+    }
+
+    #editorScreen:not(.code-mode) #noteContentTextarea {
+      display: none;
+    }
+
+    #editorScreen.code-mode #richEditor {
+      display: none;
+    }
+
+    #editorScreen.code-mode #richToolbar {
+      display: none;
+    }
+
+    .rich-tool-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .rich-popover {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background-color: var(--surface-menu);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-menu);
+      white-space: nowrap;
+    }
+
+    .rich-popover.hidden {
+      display: none;
+    }
+
+    .rich-pop-btn {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rich-pop-btn:hover,
+    .rich-pop-btn.active {
+      background-color: var(--surface-row-selected);
+      color: var(--pin-active);
+    }
+
+    #wordCharCount {
+      font-size: 10.5px;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .undo-diff-highlight {
+      position: fixed;
+      z-index: 54;
+      pointer-events: none;
+      border-radius: 4px;
+      background-color: rgba(59, 130, 246, 0.32);
+      outline: 1px solid rgba(59, 130, 246, 0.65);
+      transition: opacity 0.45s ease;
+    }
+
+    .rich-tool-btn {
+      min-width: 28px;
+      height: 29px;
+      padding: 0 5px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      font-size: 14.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .rich-tool-btn:hover {
+      background-color: var(--surface-row-hover);
+      color: var(--text-primary);
+    }
+
+    .rich-tool-btn.active {
+      border-color: var(--pin-active);
+      background-color: var(--surface-row-selected);
+      color: var(--pin-active);
+    }
+
+    .export-format-chip.disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
@@ -925,11 +1272,54 @@
         <div id="codeLineGutter" class="code-line-gutter" aria-hidden="true">1</div>
         <div id="undoFlashOverlay" class="undo-flash-indicator" aria-hidden="true"></div>
         <textarea id="noteContentTextarea" class="editor-textarea" placeholder="Start typing..." aria-label="Note content"></textarea>
+        <div id="richEditor" class="rich-editor" contenteditable="true" data-placeholder="Start typing..." aria-label="Note content"></div>
       </div>
     </div>
 
-    <footer class="px-4 py-2 text-left text-xs shrink-0 select-none border-t" style="color: var(--text-muted); border-color: var(--border-subtle);">
-      <span id="wordCharCount">0 words · 0 chars · 0 lines</span>
+    <footer class="px-3 py-1.5 text-left text-xs shrink-0 select-none border-t flex items-center justify-between gap-1.5" style="color: var(--text-muted); border-color: var(--border-subtle);">
+      <span id="wordCharCount" class="truncate">Ln: 1/1 · W: 0 · C: 0</span>
+      <div id="richToolbar" class="flex items-center gap-1 shrink-0">
+        <input id="insertImageInput" type="file" accept="image/*" class="hidden" />
+        <button id="richImgBtn" type="button" class="rich-tool-btn" aria-label="Insert picture" title="Insert picture">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </button>
+        <button id="richBoldBtn" type="button" class="rich-tool-btn font-bold" aria-pressed="false" aria-label="Bold" title="Bold">B</button>
+        <div class="rich-tool-wrap">
+          <button id="richAlignBtn" type="button" class="rich-tool-btn" aria-label="Text alignment" title="Text alignment">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="19" y2="18"/></svg>
+          </button>
+          <div id="richAlignPopover" class="rich-popover hidden" role="menu" aria-label="Text alignment options">
+            <button type="button" class="rich-pop-btn" data-text-align="left" aria-label="Align left" title="Align left">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="19" y2="18"/></svg>
+            </button>
+            <button type="button" class="rich-pop-btn" data-text-align="center" aria-label="Align center" title="Align center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            </button>
+            <button type="button" class="rich-pop-btn" data-text-align="right" aria-label="Align right" title="Align right">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="5" y1="18" x2="21" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="rich-tool-wrap">
+          <button id="richSizeBtn" type="button" class="rich-tool-btn text-xs font-bold" aria-label="Font size" title="Font size">Aa</button>
+          <div id="richSizePopover" class="rich-popover hidden" role="menu" aria-label="Font size options">
+            <button type="button" class="rich-pop-btn" data-font-size="12px" title="Small">S</button>
+            <button type="button" class="rich-pop-btn" data-font-size="14px" title="Default (M)">M</button>
+            <button type="button" class="rich-pop-btn" data-font-size="17px" title="Large">L</button>
+            <button type="button" class="rich-pop-btn" data-font-size="21px" title="Extra large">XL</button>
+          </div>
+        </div>
+        <div class="rich-tool-wrap">
+          <button id="richBulletBtn" type="button" class="rich-tool-btn text-base leading-none" aria-pressed="false" aria-label="List and symbols" title="List and symbols">•</button>
+          <div id="richBulletPopover" class="rich-popover hidden" role="menu" aria-label="Bullet and numbering options">
+            <button type="button" class="rich-pop-btn" data-list-mode="bullet" title="Bullet list">•</button>
+            <button type="button" class="rich-pop-btn" data-list-mode="number" title="Numbered list">1)</button>
+            <button type="button" class="rich-pop-btn" data-list-mode="arrow" title="Inline arrow">➢</button>
+            <button type="button" class="rich-pop-btn" data-list-mode="check" title="Checklist">✔</button>
+            <button type="button" class="rich-pop-btn" data-list-mode="star" title="Star list">★</button>
+          </div>
+        </div>
+      </div>
     </footer>
   </div>
 
@@ -1011,6 +1401,46 @@
   <!-- Long-press floating action pill (Select text) -->
   <div id="selectTextPopup" class="hidden" role="toolbar" aria-label="Text actions">
     <button id="popupSelectTextBtn" type="button" class="popup-action-btn">Select text</button>
+  </div>
+
+  <!-- Floating Corner Controls for Selected Image -->
+  <div id="imgControlsOverlay" class="hidden" aria-label="Image controls">
+    <button id="imgDeleteBtn" type="button" class="img-corner-btn img-delete-btn" aria-label="Delete image" title="Delete image">×</button>
+    <button id="imgCropBtn" type="button" class="img-corner-btn img-crop-btn" aria-label="Crop image" title="Crop image">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+    </button>
+    <div id="imgResizeHandle" class="img-resize-handle" title="Drag to resize"></div>
+  </div>
+  <div id="imgDropIndicator" class="img-drop-indicator hidden" aria-hidden="true">
+    <span id="imgDropIndicatorLabel" class="img-drop-indicator-label hidden"></span>
+  </div>
+
+  <!-- Free-form Image Crop Modal -->
+  <div id="cropModal" class="hidden" role="dialog" aria-modal="true" aria-label="Crop image">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 text-white shrink-0">
+      <button id="cropCancelBtn" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-white/10 hover:bg-white/20">Cancel</button>
+      <span class="text-sm font-semibold">Crop Image</span>
+      <div class="flex items-center gap-2">
+        <button id="cropRotateBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 flex items-center gap-1" title="Rotate 90°">↻ Rotate</button>
+        <button id="cropResetBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20">Reset</button>
+        <button id="cropApplyBtn" type="button" class="px-3 py-1.5 rounded-lg text-sm font-semibold text-white" style="background-color: var(--pin-active);">Apply</button>
+      </div>
+    </div>
+    <div id="cropStage" class="crop-stage">
+      <div id="cropCanvasWrap" class="crop-canvas-wrap">
+        <canvas id="cropCanvas"></canvas>
+        <div id="cropBox" class="crop-box">
+          <div class="crop-handle" data-dir="nw"></div>
+          <div class="crop-handle" data-dir="ne"></div>
+          <div class="crop-handle" data-dir="sw"></div>
+          <div class="crop-handle" data-dir="se"></div>
+          <div class="crop-handle" data-dir="n"></div>
+          <div class="crop-handle" data-dir="s"></div>
+          <div class="crop-handle" data-dir="w"></div>
+          <div class="crop-handle" data-dir="e"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ================= TOAST ================= -->
@@ -1156,7 +1586,24 @@
       const confirmExportBtn = $('confirmExportBtn');
       const noteTitleInput = $('noteTitleInput');
       const noteContentTextarea = $('noteContentTextarea');
+      const richEditor = $('richEditor');
+      const richToolbar = $('richToolbar');
+      const insertImageInput = $('insertImageInput');
+      const richImgBtn = $('richImgBtn');
+      const richBoldBtn = $('richBoldBtn');
+      const richAlignBtn = $('richAlignBtn');
+      const richAlignPopover = $('richAlignPopover');
+      const richSizeBtn = $('richSizeBtn');
+      const richSizePopover = $('richSizePopover');
+      const richBulletBtn = $('richBulletBtn');
+      const richBulletPopover = $('richBulletPopover');
       const wordCharCount = $('wordCharCount');
+
+      let boldActive = false;
+      let bulletActive = false;
+      let activeListMode = null; // null | 'bullet' | 'number' | 'arrow' | 'check' | 'star'
+      let activeFontSize = '14px';
+      let savedRichRange = null;
 
       const backupModal = $('backupModal');
       const backupModalCloseBtn = $('backupModalCloseBtn');
@@ -1217,6 +1664,7 @@ function computeDerivedTitle(title, content) {
           title,
           derivedTitle,
           content,
+          richHtml: typeof raw.richHtml === 'string' ? raw.richHtml : '',
           pinned: Boolean(raw.pinned),
           zone: raw.zone === 'code' ? 'code' : (raw.zone === 'notes' ? 'notes' : (raw.isCode ? 'code' : 'notes')),
           codeView: typeof raw.codeView === 'boolean' ? raw.codeView : Boolean(raw.isCode),
@@ -1224,6 +1672,24 @@ function computeDerivedTitle(title, content) {
           updatedAt,
           lastVisitedAt: typeof raw.lastVisitedAt === 'number' ? raw.lastVisitedAt : updatedAt
         };
+      }
+
+      function plainTextToRichHtml(text) {
+        if (!text) return '';
+        return String(text).replace(/\r\n/g, '\n').split('\n').map((line) => `<div>${line ? escapeHtml(line) : '<br>'}</div>`).join('');
+      }
+
+      function getRichPlainText() {
+        return (richEditor.innerText || '').replace(/\r\n/g, '\n').replace(/\n$/, '');
+      }
+
+      function isRichMode() {
+        return !editorScreen.classList.contains('code-mode');
+      }
+
+      function noteHasImages(noteOrHtml) {
+        const h = typeof noteOrHtml === 'string' ? noteOrHtml : ((noteOrHtml && noteOrHtml.richHtml) || '');
+        return /<img\b/i.test(h);
       }
 
       function getEffectiveTitle(note) {
@@ -1587,9 +2053,10 @@ function computeDerivedTitle(title, content) {
           };
         }
 
-        reset(initialValue) {
+        reset(initialValue, initialHtml = '') {
           this.history = [{
             value: initialValue,
+            html: initialHtml,
             selectionStart: initialValue.length,
             selectionEnd: initialValue.length
           }];
@@ -1650,6 +2117,20 @@ function computeDerivedTitle(title, content) {
           return false;
         }
 
+        recordRichChange() {
+          const htmlSnap = richEditor.innerHTML;
+          const textSnap = getRichPlainText();
+          const currentSaved = this.history[this.index];
+          if (currentSaved && currentSaved.html === htmlSnap) return;
+          this.consecutiveUndos = 0;
+          this.pushSnapshot({
+            value: textSnap,
+            html: htmlSnap,
+            selectionStart: textSnap.length,
+            selectionEnd: textSnap.length
+          }, 'atomic');
+        }
+
         recordInput(inputType, inputData) {
           const curr = this.snapshot();
           const currentSaved = this.history[this.index];
@@ -1677,14 +2158,14 @@ function computeDerivedTitle(title, content) {
           if (!this.canUndo()) return false;
           this.consecutiveUndos += 1;
 
-          // First 5 consecutive undos: 1 character or special character at a time
-          if (this.consecutiveUndos <= 5) {
+          // First 5 consecutive undos (or any rich-mode step): exact 1 snapshot at a time
+          if (this.consecutiveUndos <= 5 || isRichMode()) {
             this.index -= 1;
             this.applySnapshot(this.history[this.index]);
             return true;
           }
 
-          // After that: undo 1 word at a time (never deleting many words at once)
+          // Code view after 5 consecutive undos: undo 1 word at a time using actual diff char
           let targetIdx = this.index - 1;
           let sawNonSpace = false;
           while (targetIdx > 0) {
@@ -1697,9 +2178,12 @@ function computeDerivedTitle(title, content) {
               break;
             }
 
+            let d = 0;
+            const ml = Math.min(prevSnap.value.length, nextSnap.value.length);
+            while (d < ml && prevSnap.value.charCodeAt(d) === nextSnap.value.charCodeAt(d)) d++;
             const changedChar = nextSnap.value.length > prevSnap.value.length
-              ? nextSnap.value.charAt(Math.min(prevSnap.selectionStart, nextSnap.value.length - 1))
-              : prevSnap.value.charAt(Math.min(prevSnap.selectionStart, prevSnap.value.length - 1));
+              ? nextSnap.value.charAt(d)
+              : prevSnap.value.charAt(d);
 
             const isSpace = /\s/.test(changedChar);
             if (!isSpace) {
@@ -1725,28 +2209,75 @@ function computeDerivedTitle(title, content) {
         }
 
         applySnapshot(snap) {
+          if (isRichMode() && typeof snap.html === 'string') {
+            this.isApplying = true;
+            const prevScrollTop = richEditor.scrollTop;
+            const prevWalked = typeof collectRichTextAndSegments === 'function'
+              ? collectRichTextAndSegments().text
+              : getRichPlainText();
+            const wasFocused = document.activeElement === richEditor;
+
+            if (typeof hideImgControls === 'function') hideImgControls();
+            if (typeof clearDiffHighlights === 'function') clearDiffHighlights();
+            richEditor.innerHTML = snap.html;
+            if (typeof normalizeImageBlocks === 'function') normalizeImageBlocks();
+            richEditor.scrollTop = prevScrollTop;
+
+            const nextWalked = typeof collectRichTextAndSegments === 'function'
+              ? collectRichTextAndSegments().text
+              : getRichPlainText();
+            noteContentTextarea.value = getRichPlainText();
+
+            // Exact diff on the same walker coordinate space (zero blank-line drift!)
+            let diffStart = 0;
+            const minLen = Math.min(prevWalked.length, nextWalked.length);
+            while (diffStart < minLen && prevWalked.charCodeAt(diffStart) === nextWalked.charCodeAt(diffStart)) {
+              diffStart++;
+            }
+            let prevEnd = prevWalked.length;
+            let nextEnd = nextWalked.length;
+            while (prevEnd > diffStart && nextEnd > diffStart && prevWalked.charCodeAt(prevEnd - 1) === nextWalked.charCodeAt(nextEnd - 1)) {
+              prevEnd--;
+              nextEnd--;
+            }
+
+            this.isApplying = false;
+            this.lastGroupType = null;
+            this.lastInputTime = 0;
+            this.syncButtons();
+            if (this.onStateChange) this.onStateChange();
+
+            if (typeof focusAndFlashRichDiff === 'function') {
+              focusAndFlashRichDiff(diffStart, nextEnd, wasFocused);
+            }
+            return;
+          }
           this.isApplying = true;
           const prevVal = this.ta.value || '';
           const nextVal = snap.value || '';
           const wasFocused = document.activeElement === this.ta;
 
-          // Find exact start of the diff so we can keep an eye on where undo/redo happened
           let diffStart = 0;
           const minLen = Math.min(prevVal.length, nextVal.length);
           while (diffStart < minLen && prevVal.charCodeAt(diffStart) === nextVal.charCodeAt(diffStart)) {
             diffStart++;
           }
+          let prevTail = prevVal.length;
+          let nextTail = nextVal.length;
+          while (prevTail > diffStart && nextTail > diffStart && prevVal.charCodeAt(prevTail - 1) === nextVal.charCodeAt(nextTail - 1)) {
+            prevTail--;
+            nextTail--;
+          }
 
           this.ta.value = nextVal;
           const maxLen = nextVal.length;
-          const start = Math.min(snap.selectionStart, maxLen);
-          const end = Math.min(snap.selectionEnd, maxLen);
+          const start = Math.min(diffStart, maxLen);
+          const end = Math.min(nextTail > diffStart ? nextTail : diffStart, maxLen);
 
           if (wasFocused) {
             this.ta.focus({ preventScroll: true });
             this.ta.setSelectionRange(start, end);
           } else {
-            // Update selection range silently without focusing (keyboard stays closed)
             try {
               this.ta.setSelectionRange(start, end);
             } catch (_) {}
@@ -2757,27 +3288,29 @@ this.ta.addEventListener('paste', (e) => {
           : '';
 
         if (enabled) {
+          if (typeof hideImgControls === 'function') hideImgControls();
           codeToolbar.classList.remove('hidden');
           codeToolbar.classList.add('flex');
           noteContentTextarea.setAttribute('spellcheck', 'false');
           noteContentTextarea.setAttribute('autocapitalize', 'off');
           noteContentTextarea.setAttribute('autocomplete', 'off');
           updateCodeGutter();
-} else {
-  codeToolbar.classList.add('hidden');
-  codeToolbar.classList.remove('flex');
-  closeCodeSectionsPanel();
-  if ((noteContentTextarea.value || '').length > 20000) {
-    noteContentTextarea.spellcheck = false;
-    noteContentTextarea.setAttribute('spellcheck', 'false');
-  } else {
-    noteContentTextarea.spellcheck = true;
-    noteContentTextarea.removeAttribute('spellcheck');
-  }
-  noteContentTextarea.removeAttribute('autocapitalize');
-}
-    updateWordCharCount();
-}
+        } else {
+          codeToolbar.classList.add('hidden');
+          codeToolbar.classList.remove('flex');
+          closeCodeSectionsPanel();
+          if ((noteContentTextarea.value || '').length > 20000) {
+            noteContentTextarea.spellcheck = false;
+            noteContentTextarea.setAttribute('spellcheck', 'false');
+          } else {
+            noteContentTextarea.spellcheck = true;
+            noteContentTextarea.removeAttribute('spellcheck');
+          }
+          noteContentTextarea.removeAttribute('autocapitalize');
+        }
+        updateWordCharCount();
+      }
+
       function jumpToLine(startLine, endLine = startLine) {
   const text = noteContentTextarea.value || '';
   const lines = text.split('\n');
@@ -2811,6 +3344,108 @@ this.ta.addEventListener('paste', (e) => {
   return true;
 }
 
+function getRichCursorLineNumber(totalLines) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return 1;
+  const range = sel.getRangeAt(0);
+  if (!richEditor.contains(range.startContainer)) return 1;
+
+  let line = 1;
+  let found = false;
+  let sawContentBefore = false;
+
+  const isBlockTag = (tag) => tag === 'DIV' || tag === 'P' || tag === 'LI' || tag === 'H1' || tag === 'H2' || tag === 'H3';
+
+  const walk = (node) => {
+    if (found) return;
+    if (node === range.startContainer) {
+      if (node.nodeType === 3) {
+        const s = node.nodeValue || '';
+        const lim = Math.min(range.startOffset, s.length);
+        for (let i = 0; i < lim; i++) {
+          if (s.charCodeAt(i) === 10) line++;
+        }
+      } else if (node.nodeType === 1) {
+        const children = node.childNodes;
+        const lim = Math.min(range.startOffset, children.length);
+        for (let i = 0; i < lim; i++) {
+          walkSubtree(children[i]);
+        }
+      }
+      found = true;
+      return;
+    }
+
+    if (node.nodeType === 3) {
+      const s = node.nodeValue || '';
+      if (s.length) sawContentBefore = true;
+      for (let i = 0; i < s.length; i++) {
+        if (s.charCodeAt(i) === 10) line++;
+      }
+      return;
+    }
+
+    if (node.nodeType !== 1) return;
+    const tag = node.tagName.toUpperCase();
+    if (node.classList && (node.classList.contains('note-img-row') || node.classList.contains('note-img-block'))) {
+      if (sawContentBefore) line++;
+      sawContentBefore = true;
+      return;
+    }
+    if (tag === 'BR') {
+      // A single <br> inside an otherwise empty block is just a placeholder
+      const p = node.parentNode;
+      const isPlaceholderBr = p && p !== richEditor && p.childNodes.length === 1;
+      if (!isPlaceholderBr) line++;
+      sawContentBefore = true;
+      return;
+    }
+    if (node !== richEditor && isBlockTag(tag)) {
+      if (sawContentBefore) line++;
+      sawContentBefore = true;
+    }
+    for (let i = 0; i < node.childNodes.length; i++) {
+      walk(node.childNodes[i]);
+      if (found) return;
+    }
+  };
+
+  const walkSubtree = (node) => {
+    if (node.nodeType === 3) {
+      const s = node.nodeValue || '';
+      if (s.length) sawContentBefore = true;
+      for (let i = 0; i < s.length; i++) {
+        if (s.charCodeAt(i) === 10) line++;
+      }
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const tag = node.tagName.toUpperCase();
+    if (node.classList && (node.classList.contains('note-img-row') || node.classList.contains('note-img-block'))) {
+      if (sawContentBefore) line++;
+      sawContentBefore = true;
+      return;
+    }
+    if (tag === 'BR') {
+      const p = node.parentNode;
+      const isPlaceholderBr = p && p !== richEditor && p.childNodes.length === 1;
+      if (!isPlaceholderBr) line++;
+      sawContentBefore = true;
+      return;
+    }
+    if (isBlockTag(tag)) {
+      if (sawContentBefore) line++;
+      sawContentBefore = true;
+    }
+    for (let i = 0; i < node.childNodes.length; i++) {
+      walkSubtree(node.childNodes[i]);
+    }
+  };
+
+  walk(richEditor);
+  return Math.max(1, Math.min(Math.max(1, totalLines), line));
+}
+
 function updateWordCharCount() {
   const text = noteContentTextarea.value || '';
   const chars = text.length;
@@ -2830,13 +3465,15 @@ function updateWordCharCount() {
     }
   }
 
+  const totalLines = Math.max(1, lines);
+  let curLine = 1;
   if (editorScreen.classList.contains('code-mode')) {
-    const curLine = getLineNumberAtPos(text, noteContentTextarea.selectionStart || 0);
-    wordCharCount.textContent = `Ln ${curLine}/${Math.max(1, lines)} · ${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'} · ${lines} ${lines === 1 ? 'line' : 'lines'}`;
+    curLine = getLineNumberAtPos(text, noteContentTextarea.selectionStart || 0);
     updateCodeGutter();
   } else {
-    wordCharCount.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'} · ${lines} ${lines === 1 ? 'line' : 'lines'}`;
+    curLine = getRichCursorLineNumber(totalLines);
   }
+  wordCharCount.textContent = `Ln: ${curLine}/${totalLines} · W: ${words} · C: ${chars}`;
 }
 
 function syncActiveNoteFromEditor(deferred = false) {
@@ -2845,7 +3482,16 @@ function syncActiveNoteFromEditor(deferred = false) {
   if (!note) return;
   const now = Date.now();
   note.title = noteTitleInput.value;
-  note.content = noteContentTextarea.value;
+  if (isRichMode()) {
+    note.richHtml = richEditor.innerHTML;
+    note.content = getRichPlainText();
+    noteContentTextarea.value = note.content;
+  } else {
+    note.content = noteContentTextarea.value;
+    if (!noteHasImages(note.richHtml)) {
+      note.richHtml = plainTextToRichHtml(note.content);
+    }
+  }
   note.derivedTitle = computeDerivedTitle(note.title, note.content);
   note.updatedAt = now;
   note.lastVisitedAt = now;
@@ -2875,6 +3521,7 @@ function syncActiveNoteFromEditor(deferred = false) {
           title: '',
           derivedTitle: '',
           content: '',
+          richHtml: '',
           pinned: false,
           zone: activeZone === 'code' ? 'code' : 'notes',
           codeView: activeZone === 'code',
@@ -2905,7 +3552,10 @@ function syncActiveNoteFromEditor(deferred = false) {
 
         noteTitleInput.value = note.title || '';
         noteContentTextarea.value = note.content || '';
-        undoManager.reset(noteContentTextarea.value);
+        richEditor.innerHTML = note.richHtml || plainTextToRichHtml(note.content || '');
+        if (typeof normalizeImageBlocks === 'function') normalizeImageBlocks();
+        resetFormattingToggles();
+        undoManager.reset(noteContentTextarea.value, richEditor.innerHTML);
         applyEditorCodeViewUI(Boolean(note.codeView));
         editorMoveZoneBtn.textContent = note.zone === 'code' ? 'Move to Notes' : 'Move to Code';
         applyTitleVisibilityUI();
@@ -2919,10 +3569,20 @@ function syncActiveNoteFromEditor(deferred = false) {
         });
         pushHistoryLayer('editor');
 
-        if (isNew) {
+        const homeSearchQuery = (!isNew && searchOpen && searchInput && searchInput.value) ? searchInput.value.trim() : '';
+        if (homeSearchQuery) {
+          editorSearchBar.classList.remove('hidden');
+          editorSearchBar.classList.add('flex');
+          editorSearchInput.value = homeSearchQuery;
+          requestAnimationFrame(() => {
+            updateEditorSearchMatches(true);
+          });
+        } else if (isNew) {
           noteTitleInput.focus();
-        } else {
+        } else if (note.codeView) {
           noteContentTextarea.focus();
+        } else {
+          richEditor.focus();
         }
         lastKnownCaretStart = noteContentTextarea.selectionStart || 0;
         lastKnownCaretEnd = noteContentTextarea.selectionEnd || 0;
@@ -2933,13 +3593,18 @@ function syncActiveNoteFromEditor(deferred = false) {
         closeAllMenus();
         closeEditorSearch();
         closeCodeSectionsPanel();
+        if (typeof hideImgControls === 'function') hideImgControls();
         selectTextPopup.classList.add('hidden');
 
         const noteIndex = notes.findIndex((n) => n.id === activeNoteId);
         if (noteIndex !== -1) {
           const note = notes[noteIndex];
+          if (isRichMode()) {
+            note.richHtml = richEditor.innerHTML;
+            noteContentTextarea.value = getRichPlainText();
+          }
           const titleEmpty = !(noteTitleInput.value || '').trim();
-          const contentEmpty = !(noteContentTextarea.value || '').trim();
+          const contentEmpty = !(noteContentTextarea.value || '').trim() && !noteHasImages(note.richHtml);
 
           if (titleEmpty && contentEmpty) {
             notes.splice(noteIndex, 1);
@@ -2947,6 +3612,9 @@ function syncActiveNoteFromEditor(deferred = false) {
           } else {
             note.title = noteTitleInput.value;
             note.content = noteContentTextarea.value;
+            if (!isRichMode() && !noteHasImages(note.richHtml)) {
+              note.richHtml = plainTextToRichHtml(note.content);
+            }
             note.derivedTitle = computeDerivedTitle(note.title, note.content);
             saveNotes();
           }
@@ -3009,7 +3677,8 @@ function syncActiveNoteFromEditor(deferred = false) {
       noteTitleInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          noteContentTextarea.focus();
+          if (isRichMode()) richEditor.focus();
+          else noteContentTextarea.focus();
         }
       });
 
@@ -3549,7 +4218,11 @@ function syncActiveNoteFromEditor(deferred = false) {
         const match = editorMatches[editorMatchIndex];
         const lineNum = getLineNumberAtPos(noteContentTextarea.value || '', match.start);
         editorSearchCount.textContent = `${editorMatchIndex + 1}/${editorMatches.length} · L${lineNum}`;
-        scrollTextareaToRange(match.start, match.end);
+        if (isRichMode() && typeof selectAndScrollRichMatch === 'function') {
+          selectAndScrollRichMatch(match.start, match.end);
+        } else {
+          scrollTextareaToRange(match.start, match.end);
+        }
       }
 
       function runEditorSearch() {
@@ -3773,8 +4446,21 @@ function syncActiveNoteFromEditor(deferred = false) {
         const note = notes.find((n) => n.id === activeNoteId);
         if (!note) return;
 
+        if (isRichMode()) {
+          note.richHtml = richEditor.innerHTML;
+          note.content = getRichPlainText();
+          noteContentTextarea.value = note.content;
+        } else {
+          note.content = noteContentTextarea.value;
+          if (!noteHasImages(note.richHtml)) {
+            note.richHtml = plainTextToRichHtml(note.content);
+            richEditor.innerHTML = note.richHtml;
+          }
+        }
         note.codeView = !note.codeView;
+        resetFormattingToggles();
         applyEditorCodeViewUI(note.codeView);
+        undoManager.reset(noteContentTextarea.value, richEditor.innerHTML);
         saveNotes();
         closeAllMenus();
         showToast(note.codeView ? 'Code View on' : 'Code View off', { duration: 1500 });
@@ -3816,23 +4502,1476 @@ function syncActiveNoteFromEditor(deferred = false) {
         if (!codeWrapEnabled) updateCodeGutter();
       });
 
+      /* ================= RICH EDITOR (PICTURE, BOLD, ALIGN, SIZE, LISTS) ================= */
+      const LIST_MODE_SYMBOLS = {
+        bullet: '•',
+        number: '1)',
+        arrow: '➢',
+        check: '✔',
+        star: '★'
+      };
+
+      function closeRichPopovers() {
+        richAlignPopover.classList.add('hidden');
+        richSizePopover.classList.add('hidden');
+        richBulletPopover.classList.add('hidden');
+      }
+
+      function saveRichSelection() {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && richEditor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+          savedRichRange = sel.getRangeAt(0).cloneRange();
+        }
+      }
+
+      function restoreRichSelection() {
+        richEditor.focus();
+        if (savedRichRange && richEditor.contains(savedRichRange.commonAncestorContainer)) {
+          const sel = window.getSelection();
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(savedRichRange);
+          }
+        }
+      }
+
+      function syncListButtonUI() {
+        bulletActive = !!activeListMode;
+        richBulletBtn.classList.toggle('active', bulletActive);
+        richBulletBtn.setAttribute('aria-pressed', String(bulletActive));
+        richBulletBtn.textContent = activeListMode ? LIST_MODE_SYMBOLS[activeListMode] : '•';
+        richBulletPopover.querySelectorAll('[data-list-mode]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.listMode === activeListMode);
+        });
+      }
+
+      function resetFormattingToggles() {
+        boldActive = false;
+        bulletActive = false;
+        activeListMode = null;
+        activeFontSize = '14px';
+        richBoldBtn.classList.remove('active');
+        richBoldBtn.setAttribute('aria-pressed', 'false');
+        syncListButtonUI();
+        syncAlignButtonIcon('left');
+        closeRichPopovers();
+      }
+
+      const ALIGN_ICONS = {
+        left: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="19" y2="18"/></svg>',
+        center: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>',
+        right: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="5" y1="18" x2="21" y2="18"/></svg>'
+      };
+
+      function syncAlignButtonIcon(align) {
+        const key = (align === 'center' || align === 'right') ? align : 'left';
+        richAlignBtn.innerHTML = ALIGN_ICONS[key];
+        richAlignPopover.querySelectorAll('[data-text-align]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.textAlign === key);
+        });
+      }
+
+      function syncCurrentBlockToolbarUI() {
+        if (!isRichMode()) return;
+        const sel = window.getSelection();
+        if (!sel || !sel.rangeCount || !richEditor.contains(sel.getRangeAt(0).startContainer)) return;
+        let top = sel.getRangeAt(0).startContainer;
+        while (top && top !== richEditor && top.parentNode !== richEditor) top = top.parentNode;
+        const align = (top && top.nodeType === 1 && top.style && top.style.textAlign) ? top.style.textAlign : 'left';
+        syncAlignButtonIcon(align);
+      }
+
+      function syncBoldButtonState() {
+        if (!isRichMode()) return;
+        let active = false;
+        try {
+          active = document.queryCommandState('bold');
+        } catch (_) {}
+        boldActive = active;
+        richBoldBtn.classList.toggle('active', active);
+        richBoldBtn.setAttribute('aria-pressed', String(active));
+        syncCurrentBlockToolbarUI();
+      }
+
+      // Prevent formatting toolbar buttons from dismissing the keyboard
+      richToolbar.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button') && !e.target.closest('#richImgBtn')) {
+          saveRichSelection();
+          e.preventDefault();
+        }
+      });
+      richToolbar.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') && !e.target.closest('#richImgBtn')) {
+          saveRichSelection();
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (!richToolbar.contains(e.target)) closeRichPopovers();
+      });
+
+      richImgBtn.addEventListener('click', () => {
+        insertImageInput.value = '';
+        insertImageInput.click();
+      });
+
+      insertImageInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          if (!dataUrl.startsWith('data:image/')) return;
+
+          richEditor.focus();
+          const sel = window.getSelection();
+          let range;
+          if (sel && sel.rangeCount > 0 && richEditor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+            range = sel.getRangeAt(0);
+          } else {
+            range = document.createRange();
+            range.selectNodeContents(richEditor);
+            range.collapse(false);
+          }
+
+const wrap = document.createElement('div');
+wrap.className = 'note-img-row';
+wrap.setAttribute('contenteditable', 'false');
+wrap.dataset.align = 'center';
+const item = document.createElement('div');
+item.className = 'note-img-item';
+item.dataset.widthPct = '48';
+item.style.width = '48%';
+const img = document.createElement('img');
+img.src = dataUrl;
+img.alt = file.name || 'Image';
+img.draggable = false;
+item.appendChild(img);
+wrap.appendChild(item);
+
+const nextLine = document.createElement('div');
+nextLine.appendChild(document.createElement('br'));
+
+range.deleteContents();
+
+// Always place the image block and the new line as direct children of richEditor
+let topBlock = range.startContainer;
+while (topBlock && topBlock !== richEditor && topBlock.parentNode !== richEditor) {
+  topBlock = topBlock.parentNode;
+}
+
+if (topBlock && topBlock !== richEditor) {
+  const isEmptyBlock = topBlock.nodeType === 1 && !topBlock.querySelector('img') && !(topBlock.textContent || '').trim();
+  if (isEmptyBlock) {
+    richEditor.insertBefore(wrap, topBlock);
+    richEditor.insertBefore(nextLine, topBlock);
+    topBlock.remove();
+  } else {
+    topBlock.after(wrap, nextLine);
+  }
+} else {
+  richEditor.appendChild(wrap);
+  richEditor.appendChild(nextLine);
+}
+
+// Place cursor on the new line directly below the inserted image
+const caretRange = document.createRange();
+caretRange.setStart(nextLine, 0);
+caretRange.collapse(true);
+if (sel) {
+  sel.removeAllRanges();
+  sel.addRange(caretRange);
+}
+          noteContentTextarea.value = getRichPlainText();
+          undoManager.recordRichChange();
+          syncActiveNoteFromEditor(true);
+          updateWordCharCount();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      richBoldBtn.addEventListener('click', () => {
+        richEditor.focus();
+        try {
+          document.execCommand('bold', false, null);
+        } catch (_) {}
+        syncBoldButtonState();
+        noteContentTextarea.value = getRichPlainText();
+        undoManager.recordRichChange();
+        syncActiveNoteFromEditor(true);
+      });
+
+      function getTopLevelRichBlocksInRange(range) {
+        if (!range) return [];
+        const blocks = [];
+        const findTop = (node) => {
+          let cur = node;
+          while (cur && cur !== richEditor && cur.parentNode !== richEditor) cur = cur.parentNode;
+          return cur && cur !== richEditor ? cur : null;
+        };
+        const startTop = findTop(range.startContainer);
+        const endTop = findTop(range.endContainer);
+        if (!startTop) return [];
+        let cur = startTop;
+        while (cur) {
+          if (cur.nodeType === 1 && !isImageRowEl(cur)) {
+            blocks.push(cur);
+          } else if (cur.nodeType === 3) {
+            const wrapDiv = document.createElement('div');
+            cur.replaceWith(wrapDiv);
+            wrapDiv.appendChild(cur);
+            blocks.push(wrapDiv);
+            cur = wrapDiv;
+          }
+          if (cur === endTop) break;
+          cur = cur.nextSibling;
+        }
+        return blocks;
+      }
+
+      richAlignBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = richAlignPopover.classList.contains('hidden');
+        closeRichPopovers();
+        if (willOpen) richAlignPopover.classList.remove('hidden');
+      });
+
+      richAlignPopover.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-text-align]');
+        if (!btn) return;
+        e.stopPropagation();
+        const align = btn.dataset.textAlign;
+        restoreRichSelection();
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && richEditor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+          const blocks = getTopLevelRichBlocksInRange(sel.getRangeAt(0));
+          if (blocks.length > 0) {
+            blocks.forEach((b) => { b.style.textAlign = align; });
+          } else {
+            const div = document.createElement('div');
+            div.style.textAlign = align;
+            div.appendChild(document.createElement('br'));
+            richEditor.appendChild(div);
+            const r = document.createRange();
+            r.setStart(div, 0);
+            r.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(r);
+          }
+        }
+        syncAlignButtonIcon(align);
+        closeRichPopovers();
+        noteContentTextarea.value = getRichPlainText();
+        undoManager.recordRichChange();
+        syncActiveNoteFromEditor(true);
+      });
+
+      richSizeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = richSizePopover.classList.contains('hidden');
+        closeRichPopovers();
+        if (willOpen) {
+          richSizePopover.querySelectorAll('[data-font-size]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.fontSize === activeFontSize);
+          });
+          richSizePopover.classList.remove('hidden');
+        }
+      });
+
+      richSizePopover.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-font-size]');
+        if (!btn) return;
+        e.stopPropagation();
+        const size = btn.dataset.fontSize;
+        activeFontSize = size;
+        restoreRichSelection();
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && richEditor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+          const range = sel.getRangeAt(0);
+          if (!range.collapsed) {
+            const span = document.createElement('span');
+            span.style.fontSize = size;
+            const frag = range.extractContents();
+            span.appendChild(frag);
+            range.insertNode(span);
+            const after = document.createRange();
+            after.selectNodeContents(span);
+            sel.removeAllRanges();
+            sel.addRange(after);
+          } else {
+            const blocks = getTopLevelRichBlocksInRange(range);
+            if (blocks.length > 0) {
+              blocks[0].style.fontSize = size;
+            }
+          }
+        }
+        closeRichPopovers();
+        noteContentTextarea.value = getRichPlainText();
+        undoManager.recordRichChange();
+        syncActiveNoteFromEditor(true);
+      });
+
+      richBulletBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = richBulletPopover.classList.contains('hidden');
+        closeRichPopovers();
+        if (willOpen) {
+          syncListButtonUI();
+          richBulletPopover.classList.remove('hidden');
+        }
+      });
+
+      function insertInlineTextAtCaret(str) {
+        restoreRichSelection();
+        const sel = window.getSelection();
+        if (!sel || !sel.rangeCount || !richEditor.contains(sel.getRangeAt(0).startContainer)) {
+          const div = document.createElement('div');
+          const tn = document.createTextNode(str);
+          div.appendChild(tn);
+          richEditor.appendChild(div);
+          const r = document.createRange();
+          r.setStart(tn, tn.nodeValue.length);
+          r.collapse(true);
+          if (sel) { sel.removeAllRanges(); sel.addRange(r); }
+          return;
+        }
+        const range = sel.getRangeAt(0);
+        if (!range.collapsed) range.deleteContents();
+        const tn = document.createTextNode(str);
+        range.insertNode(tn);
+        const caret = document.createRange();
+        caret.setStart(tn, tn.nodeValue.length);
+        caret.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(caret);
+      }
+
+      richBulletPopover.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-list-mode]');
+        if (!btn) return;
+        e.stopPropagation();
+        const mode = btn.dataset.listMode;
+        if (activeListMode === mode) {
+          activeListMode = null;
+          syncListButtonUI();
+          closeRichPopovers();
+          return;
+        }
+        activeListMode = mode;
+        syncListButtonUI();
+        closeRichPopovers();
+
+        const sym = LIST_MODE_SYMBOLS[mode];
+        if (mode === 'arrow') {
+          restoreRichSelection();
+          const sel = window.getSelection();
+          let needsLeadingSpace = false;
+          if (sel && sel.rangeCount > 0) {
+            const r = sel.getRangeAt(0);
+            if (r.startContainer.nodeType === 3 && r.startOffset > 0) {
+              const prevCh = r.startContainer.nodeValue[r.startOffset - 1];
+              if (prevCh && !/\s/.test(prevCh)) needsLeadingSpace = true;
+            }
+          }
+          insertInlineTextAtCaret((needsLeadingSpace ? ' ' : '') + sym + ' ');
+        } else {
+          insertInlineTextAtCaret(sym + ' ');
+        }
+        noteContentTextarea.value = getRichPlainText();
+        undoManager.recordRichChange();
+        syncActiveNoteFromEditor(true);
+        updateWordCharCount();
+      });
+
+let isHandlingRichKey = false;
+
+function isImageRowEl(el) {
+  return !!(el && el.nodeType === 1 && (el.classList.contains('note-img-row') || el.classList.contains('note-img-block')));
+}
+
+function findPrecedingImageBlock(range) {
+  if (!range || !range.collapsed) return null;
+
+  if (range.startContainer === richEditor) {
+    for (let i = range.startOffset - 1; i >= 0; i--) {
+      const n = richEditor.childNodes[i];
+      if (n.nodeType === 3 && !n.nodeValue) continue;
+      return isImageRowEl(n) ? n : null;
+    }
+    return null;
+  }
+
+  if (range.startOffset !== 0) return null;
+
+  let node = range.startContainer;
+  while (node && node !== richEditor) {
+    let prev = node.previousSibling;
+    while (prev && prev.nodeType === 3 && !prev.nodeValue) {
+      prev = prev.previousSibling;
+    }
+    if (prev) {
+      return isImageRowEl(prev) ? prev : null;
+    }
+    node = node.parentNode;
+  }
+  return null;
+}
+
+function handleRichBackspace(e) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return false;
+  const imgRow = findPrecedingImageBlock(sel.getRangeAt(0));
+  if (!imgRow) return false;
+
+  e.preventDefault();
+  if (typeof hideImgControls === 'function') hideImgControls();
+  const items = imgRow.querySelectorAll('.note-img-item');
+  if (items.length > 1) {
+    items[items.length - 1].remove();
+  } else {
+    imgRow.remove();
+  }
+  noteContentTextarea.value = getRichPlainText();
+  undoManager.recordRichChange();
+  syncActiveNoteFromEditor(true);
+  updateWordCharCount();
+  return true;
+}
+
+function handleRichBulletEnter(e) {
+  if (!activeListMode) return false;
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return false;
+  const range = sel.getRangeAt(0);
+  if (!richEditor.contains(range.startContainer)) return false;
+
+  e.preventDefault();
+  isHandlingRichKey = true;
+  try {
+    if (!range.collapsed) range.deleteContents();
+
+    // Special inline arrow mode (➢): stay on the same line and insert ' ➢ '
+    if (activeListMode === 'arrow') {
+      let needsSpace = false;
+      if (range.startContainer.nodeType === 3 && range.startOffset > 0) {
+        const ch = range.startContainer.nodeValue[range.startOffset - 1];
+        if (ch && !/\s/.test(ch)) needsSpace = true;
+      }
+      const tn = document.createTextNode((needsSpace ? ' ' : '') + '➢ ');
+      range.insertNode(tn);
+      const caret = document.createRange();
+      caret.setStart(tn, tn.nodeValue.length);
+      caret.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(caret);
+      noteContentTextarea.value = getRichPlainText();
+      undoManager.recordRichChange();
+      syncActiveNoteFromEditor(true);
+      updateWordCharCount();
+      return true;
+    }
+
+    let topBlock = range.startContainer;
+    while (topBlock && topBlock !== richEditor && topBlock.parentNode !== richEditor) {
+      topBlock = topBlock.parentNode;
+    }
+
+    let prefix = (LIST_MODE_SYMBOLS[activeListMode] || '•') + ' ';
+    if (activeListMode === 'number') {
+      const curText = topBlock ? (topBlock.textContent || '').trimStart() : '';
+      const m = curText.match(/^(\d+)\)/);
+      const nextNum = m ? (parseInt(m[1], 10) + 1) : 2;
+      prefix = `${nextNum}) `;
+    }
+
+    const newDiv = document.createElement('div');
+    if (topBlock && topBlock.nodeType === 1 && topBlock.style) {
+      if (topBlock.style.textAlign) newDiv.style.textAlign = topBlock.style.textAlign;
+      if (topBlock.style.fontSize) newDiv.style.fontSize = topBlock.style.fontSize;
+    }
+    const bulletNode = document.createTextNode(prefix);
+    newDiv.appendChild(bulletNode);
+
+    if (topBlock && topBlock !== richEditor && topBlock.nodeType === 1 && !isImageRowEl(topBlock)) {
+      const tailRange = document.createRange();
+      tailRange.setStart(range.startContainer, range.startOffset);
+      tailRange.setEnd(topBlock, topBlock.childNodes.length);
+      const tailFrag = tailRange.extractContents();
+      if (tailFrag.textContent.length > 0 || tailFrag.querySelector('*')) {
+        newDiv.appendChild(tailFrag);
+      }
+      if (!topBlock.textContent.length && !topBlock.querySelector('br, img')) {
+        topBlock.appendChild(document.createElement('br'));
+      }
+      topBlock.after(newDiv);
+    } else if (topBlock && topBlock !== richEditor && topBlock.nodeType === 3) {
+      const afterText = topBlock.nodeValue.slice(range.startOffset);
+      topBlock.nodeValue = topBlock.nodeValue.slice(0, range.startOffset);
+      if (afterText) newDiv.appendChild(document.createTextNode(afterText));
+      const curDiv = document.createElement('div');
+      curDiv.appendChild(topBlock.nodeValue ? document.createTextNode(topBlock.nodeValue) : document.createElement('br'));
+      topBlock.replaceWith(curDiv);
+      curDiv.after(newDiv);
+    } else if (topBlock && isImageRowEl(topBlock)) {
+      topBlock.after(newDiv);
+    } else {
+      richEditor.appendChild(newDiv);
+    }
+
+    const caretRange = document.createRange();
+    caretRange.setStart(bulletNode, bulletNode.nodeValue.length);
+    caretRange.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(caretRange);
+
+    if (typeof newDiv.scrollIntoView === 'function') {
+      newDiv.scrollIntoView({ block: 'nearest' });
+    }
+    } finally {
+    isHandlingRichKey = false;
+  }
+
+  if (activeListMode === 'number') {
+    renumberNumberedListsIfNeeded();
+  }
+
+  noteContentTextarea.value = getRichPlainText();
+  undoManager.recordRichChange();
+  syncActiveNoteFromEditor(true);
+  updateWordCharCount();
+  return true;
+}
+
+// Works on Desktop keyboards
+richEditor.addEventListener('keydown', (e) => {
+  if (isHandlingRichKey) return;
+  if (e.key === 'Backspace') {
+    handleRichBackspace(e);
+  } else if (e.key === 'Enter' && bulletActive) {
+    handleRichBulletEnter(e);
+  }
+});
+
+// Works on Android / iOS soft keyboards where keydown reports 'Unidentified'
+richEditor.addEventListener('beforeinput', (e) => {
+  if (isHandlingRichKey) return;
+  if (e.inputType === 'deleteContentBackward') {
+    handleRichBackspace(e);
+  } else if ((e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') && bulletActive) {
+    handleRichBulletEnter(e);
+  }
+});
+
+      let isRenumberingLists = false;
+
+      function getFirstTextNode(el) {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        return walker.nextNode();
+      }
+
+      function renumberNumberedListsIfNeeded() {
+        if (isRenumberingLists || undoManager.isApplying) return;
+        const nodes = Array.from(richEditor.childNodes).filter(
+          (n) => n.nodeType === 1 || (n.nodeType === 3 && (n.nodeValue || '').length > 0)
+        );
+        if (!nodes.length) return;
+
+        const sel = window.getSelection();
+        let caretNode = null;
+        let caretOffset = 0;
+        let caretTop = null;
+        if (sel && sel.rangeCount > 0 && richEditor.contains(sel.getRangeAt(0).startContainer)) {
+          const r = sel.getRangeAt(0);
+          caretNode = r.startContainer;
+          caretOffset = r.startOffset;
+          caretTop = caretNode;
+          while (caretTop && caretTop !== richEditor && caretTop.parentNode !== richEditor) {
+            caretTop = caretTop.parentNode;
+          }
+        }
+
+        const numRegex = /^(\d+)(\)\s*)/;
+        const groups = [];
+        let curGroup = [];
+
+        for (let i = 0; i < nodes.length; i++) {
+          const node = nodes[i];
+          if (node.nodeType === 1 && isImageRowEl(node)) {
+            if (curGroup.length) { groups.push(curGroup); curGroup = []; }
+            continue;
+          }
+          const txt = node.nodeType === 3 ? (node.nodeValue || '') : (node.textContent || '');
+          const m = txt.match(numRegex);
+          if (m) {
+            curGroup.push({ node, num: parseInt(m[1], 10) });
+          } else {
+            // Bridge a single empty line (e.g., where "3)" was just deleted) so "4)" immediately becomes "3)"
+            const nextNode = nodes[i + 1];
+            const nextTxt = nextNode
+              ? (nextNode.nodeType === 3 ? (nextNode.nodeValue || '') : (nextNode.textContent || ''))
+              : '';
+            const nextIsNumbered = nextNode && !(nextNode.nodeType === 1 && isImageRowEl(nextNode)) && numRegex.test(nextTxt);
+            const isCleanGap = !txt.trim();
+            if (curGroup.length && isCleanGap && nextIsNumbered) {
+              continue;
+            }
+            if (curGroup.length) { groups.push(curGroup); curGroup = []; }
+          }
+        }
+        if (curGroup.length) groups.push(curGroup);
+
+        let caretNodeChanged = false;
+        isRenumberingLists = true;
+        try {
+          for (const grp of groups) {
+            if (grp.length === 1 && grp[0].num === 1) continue;
+            let expected = 1;
+            for (const item of grp) {
+              if (item.num !== expected) {
+                const tn = item.node.nodeType === 3 ? item.node : getFirstTextNode(item.node);
+                if (tn && numRegex.test(tn.nodeValue || '')) {
+                  const oldStr = String(item.num);
+                  const newStr = String(expected);
+                  tn.nodeValue = tn.nodeValue.replace(/^(\d+)/, newStr);
+                  if (caretNode === tn) {
+                    if (caretOffset >= oldStr.length) {
+                      caretOffset = Math.max(0, caretOffset + (newStr.length - oldStr.length));
+                    }
+                    caretNodeChanged = true;
+                  }
+                }
+              }
+              expected++;
+            }
+          }
+
+          // Only restore selection if the caret's own text node was modified (eliminates mobile IME flicker)
+          if (caretNodeChanged && caretNode && sel && richEditor.contains(caretNode)) {
+            try {
+              const nr = document.createRange();
+              const maxOff = caretNode.nodeType === 3 ? caretNode.nodeValue.length : caretNode.childNodes.length;
+              nr.setStart(caretNode, Math.min(caretOffset, maxOff));
+              nr.collapse(true);
+              sel.removeAllRanges();
+              sel.addRange(nr);
+            } catch (_) {}
+          }
+        } finally {
+          isRenumberingLists = false;
+        }
+      }
+
+      let activeDiffHighlightEls = [];
+      let activeDiffFadeTimer = null;
+      let activeDiffRemoveTimer = null;
+
+      function clearDiffHighlights() {
+        clearTimeout(activeDiffFadeTimer);
+        clearTimeout(activeDiffRemoveTimer);
+        activeDiffHighlightEls.forEach((el) => el.remove());
+        activeDiffHighlightEls = [];
+      }
+
+      richEditor.addEventListener('scroll', clearDiffHighlights);
+
+      // Unified DOM text walker: builds exact text + node offset segments (no innerText drift!)
+      function collectRichTextAndSegments() {
+        const segments = [];
+        let text = '';
+
+        const walk = (node) => {
+          if (node.nodeType === 3) {
+            const val = node.nodeValue || '';
+            if (val.length) {
+              segments.push({ node, start: text.length, end: text.length + val.length });
+              text += val;
+            }
+            return;
+          }
+          if (node.nodeType !== 1) return;
+          if (node.classList && (node.classList.contains('note-img-row') || node.classList.contains('note-img-block'))) {
+            return;
+          }
+          const tag = node.tagName.toUpperCase();
+          if (tag === 'BR') {
+            const p = node.parentNode;
+            const isOnlyPlaceholder = p && p !== richEditor && p.childNodes.length === 1;
+            if (!isOnlyPlaceholder) text += '\n';
+            return;
+          }
+          const isBlock = node !== richEditor && (tag === 'DIV' || tag === 'P' || tag === 'LI');
+          if (isBlock && text.length > 0 && !text.endsWith('\n')) {
+            text += '\n';
+          }
+          for (let i = 0; i < node.childNodes.length; i++) {
+            walk(node.childNodes[i]);
+          }
+          if (isBlock && node.nextSibling && !text.endsWith('\n')) {
+            text += '\n';
+          }
+        };
+
+        walk(richEditor);
+        return { text, segments };
+      }
+
+      function createRichRangeFromWalkerOffsets(startOff, endOff, data = null) {
+        const { text, segments } = data || collectRichTextAndSegments();
+        if (!segments.length) return null;
+
+        const maxLen = text.length;
+        const clampedStart = Math.max(0, Math.min(startOff, maxLen));
+        const clampedEnd = Math.max(clampedStart, Math.min(endOff, maxLen));
+
+        let startNode = segments[segments.length - 1].node;
+        let startNodeOff = startNode.nodeValue.length;
+        let endNode = startNode;
+        let endNodeOff = startNodeOff;
+
+        for (const seg of segments) {
+          if (clampedStart <= seg.end) {
+            startNode = seg.node;
+            startNodeOff = Math.max(0, Math.min(seg.node.nodeValue.length, clampedStart - seg.start));
+            break;
+          }
+        }
+        for (const seg of segments) {
+          if (clampedEnd <= seg.end) {
+            endNode = seg.node;
+            endNodeOff = Math.max(0, Math.min(seg.node.nodeValue.length, clampedEnd - seg.start));
+            break;
+          }
+        }
+
+        try {
+          const r = document.createRange();
+          r.setStart(startNode, startNodeOff);
+          r.setEnd(endNode, endNodeOff);
+          return r;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function flashDomRangeOverlay(range) {
+        clearDiffHighlights();
+        if (!range) return;
+        const edRect = richEditor.getBoundingClientRect();
+        let rects = Array.from(range.getClientRects()).filter((rc) => rc.width > 0 && rc.height > 0);
+        if (!rects.length) {
+          const rc = range.getBoundingClientRect();
+          if (rc.height > 0) rects = [{ left: rc.left - 1, top: rc.top, width: Math.max(4, rc.width), height: rc.height }];
+        }
+        if (!rects.length) return;
+
+        for (const rc of rects.slice(0, 16)) {
+          if (rc.bottom < edRect.top || rc.top > edRect.bottom) continue;
+          const el = document.createElement('div');
+          el.className = 'undo-diff-highlight';
+          el.style.left = `${Math.max(edRect.left, rc.left - 2)}px`;
+          el.style.top = `${rc.top - 1}px`;
+          el.style.width = `${Math.max(8, rc.width + 4)}px`;
+          el.style.height = `${Math.max(15, rc.height + 2)}px`;
+          document.body.appendChild(el);
+          activeDiffHighlightEls.push(el);
+        }
+        activeDiffFadeTimer = setTimeout(() => {
+          activeDiffHighlightEls.forEach((el) => { el.style.opacity = '0'; });
+          activeDiffRemoveTimer = setTimeout(clearDiffHighlights, 480);
+        }, 900);
+      }
+
+      function focusAndFlashRichDiff(diffStart, diffEnd, shouldFocus) {
+        const range = createRichRangeFromWalkerOffsets(diffStart, diffEnd);
+        if (!range) return;
+
+        const rc = range.getBoundingClientRect();
+        const edRect = richEditor.getBoundingClientRect();
+        if (rc.height > 0 && (rc.top < edRect.top + 24 || rc.bottom > edRect.bottom - 24)) {
+          const targetScroll = richEditor.scrollTop + (rc.top - edRect.top) - Math.round(edRect.height * 0.38);
+          richEditor.scrollTop = Math.max(0, targetScroll);
+        }
+
+        if (shouldFocus) {
+          try {
+            const sel = window.getSelection();
+            const caret = document.createRange();
+            caret.setStart(range.endContainer, range.endOffset);
+            caret.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(caret);
+          } catch (_) {}
+        }
+
+        requestAnimationFrame(() => flashDomRangeOverlay(range));
+      }
+
+      // Find exact nth occurrence of editorSearchInput.value inside walker text so blank lines never shift selection
+      function selectAndScrollRichMatch(startOff, endOff) {
+        const data = collectRichTextAndSegments();
+        const q = (editorSearchInput && editorSearchInput.value) ? editorSearchInput.value : '';
+        let range = null;
+        if (q) {
+          const lowerText = data.text.toLowerCase();
+          const lowerQ = q.toLowerCase();
+          let pos = 0;
+          let count = 0;
+          while ((pos = lowerText.indexOf(lowerQ, pos)) !== -1) {
+            if (count === editorMatchIndex) {
+              range = createRichRangeFromWalkerOffsets(pos, pos + q.length, data);
+              break;
+            }
+            count++;
+            pos += Math.max(1, lowerQ.length);
+          }
+        }
+        if (!range) {
+          range = createRichRangeFromWalkerOffsets(startOff, endOff, data);
+        }
+        if (!range) return;
+        const rc = range.getBoundingClientRect();
+        const edRect = richEditor.getBoundingClientRect();
+        if (rc.height > 0) {
+          const targetScroll = richEditor.scrollTop + (rc.top - edRect.top) - Math.round(edRect.height * 0.35);
+          richEditor.scrollTop = Math.max(0, targetScroll);
+        }
+        try {
+          richEditor.focus({ preventScroll: true });
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch (_) {}
+        requestAnimationFrame(() => flashDomRangeOverlay(range));
+      }
+
+      richEditor.addEventListener('input', () => {
+        if (undoManager.isApplying || isRenumberingLists) return;
+        clearDiffHighlights();
+        renumberNumberedListsIfNeeded();
+        noteContentTextarea.value = getRichPlainText();
+        undoManager.recordRichChange();
+        syncActiveNoteFromEditor(true);
+        clearTimeout(editorStatsTimer);
+        const delay = noteContentTextarea.value.length > 20000 ? 220 : 80;
+        editorStatsTimer = setTimeout(updateWordCharCount, delay);
+      });
+
+      richEditor.addEventListener('keyup', syncBoldButtonState);
+      richEditor.addEventListener('mouseup', syncBoldButtonState);
+
+      /* ================= RICH CURSOR LINE TRACKING ================= */
+      let richSelectionTimer = null;
+      document.addEventListener('selectionchange', () => {
+        if (!isRichMode() || !editorScreen || editorScreen.classList.contains('hidden')) return;
+        const sel = window.getSelection();
+        if (!sel || !sel.rangeCount || !richEditor.contains(sel.getRangeAt(0).startContainer)) return;
+        clearTimeout(richSelectionTimer);
+        richSelectionTimer = setTimeout(() => { updateWordCharCount(); syncCurrentBlockToolbarUI(); }, 50);
+      });
+
+      /* ================= IMAGE RESIZE, DRAG-TO-PLACE & CROP ================= */
+      const imgControlsOverlay = $('imgControlsOverlay');
+      const imgDeleteBtn = $('imgDeleteBtn');
+      const imgCropBtn = $('imgCropBtn');
+      const imgResizeHandle = $('imgResizeHandle');
+      const imgDropIndicator = $('imgDropIndicator');
+      const imgDropIndicatorLabel = $('imgDropIndicatorLabel');
+
+      const cropModal = $('cropModal');
+      const cropStage = $('cropStage');
+      const cropCanvas = $('cropCanvas');
+      const cropBox = $('cropBox');
+      const cropCancelBtn = $('cropCancelBtn');
+      const cropRotateBtn = $('cropRotateBtn');
+      const cropResetBtn = $('cropResetBtn');
+      const cropApplyBtn = $('cropApplyBtn');
+
+      let selectedImgItem = null;
+
+      function normalizeImageBlocks() {
+        const legacyBlocks = Array.from(richEditor.querySelectorAll('.note-img-block'));
+        for (const blk of legacyBlocks) {
+          const img = blk.querySelector('img');
+          if (!img) { blk.remove(); continue; }
+          const row = document.createElement('div');
+          row.className = 'note-img-row';
+          row.setAttribute('contenteditable', 'false');
+          row.dataset.align = blk.dataset.align || 'center';
+          const item = document.createElement('div');
+          item.className = 'note-img-item';
+          const pct = Math.max(15, Math.min(100, parseFloat(blk.dataset.widthPct || '100') || 100));
+          item.dataset.widthPct = String(pct);
+          item.style.width = `${pct}%`;
+          img.style.width = '100%';
+          img.draggable = false;
+          item.appendChild(img);
+          row.appendChild(item);
+          blk.replaceWith(row);
+        }
+      }
+
+      function hideImgControls() {
+        if (selectedImgItem) {
+          selectedImgItem.classList.remove('img-selected', 'img-dragging');
+          selectedImgItem = null;
+        }
+        imgControlsOverlay.classList.add('hidden');
+        imgDropIndicator.classList.add('hidden');
+      }
+
+      function positionImgOverlay() {
+        if (!selectedImgItem || !richEditor.contains(selectedImgItem) || !isRichMode()) {
+          hideImgControls();
+          return;
+        }
+        const img = selectedImgItem.querySelector('img');
+        if (!img) {
+          hideImgControls();
+          return;
+        }
+        const rect = img.getBoundingClientRect();
+        const edRect = richEditor.getBoundingClientRect();
+        if (rect.bottom < edRect.top || rect.top > edRect.bottom) {
+          imgControlsOverlay.classList.add('hidden');
+          return;
+        }
+        imgControlsOverlay.classList.remove('hidden');
+        imgControlsOverlay.style.left = `${rect.left}px`;
+        imgControlsOverlay.style.top = `${rect.top}px`;
+        imgControlsOverlay.style.width = `${rect.width}px`;
+        imgControlsOverlay.style.height = `${rect.height}px`;
+
+        const parentRow = selectedImgItem.closest('.note-img-row');
+        const isRightSide = (parentRow && parentRow.dataset.align === 'right') ||
+          (rect.right >= edRect.right - 24 && rect.left > edRect.left + 24);
+        imgResizeHandle.classList.toggle('handle-left', Boolean(isRightSide));
+      }
+
+      function selectImageItem(item) {
+        if (document.activeElement === richEditor) richEditor.blur();
+        if (selectedImgItem && selectedImgItem !== item) {
+          selectedImgItem.classList.remove('img-selected', 'img-dragging');
+        }
+        selectedImgItem = item;
+        selectedImgItem.classList.add('img-selected');
+        positionImgOverlay();
+      }
+
+      function commitImageTransform() {
+        noteContentTextarea.value = getRichPlainText();
+        undoManager.recordRichChange();
+        syncActiveNoteFromEditor(true);
+        updateWordCharCount();
+        positionImgOverlay();
+      }
+
+      function cleanupEmptyImgRow(row) {
+        if (row && row.classList.contains('note-img-row') && !row.querySelector('.note-img-item')) {
+          row.remove();
+        }
+      }
+
+      function ensureTrailingEditableLine(afterEl) {
+        if (afterEl && !afterEl.nextElementSibling) {
+          const tail = document.createElement('div');
+          tail.appendChild(document.createElement('br'));
+          afterEl.after(tail);
+        }
+      }
+
+      // Prevent keyboard popup when tapping or pressing any image inside richEditor
+      richEditor.addEventListener('pointerdown', (e) => {
+        const item = e.target.closest('.note-img-item');
+        if (!item || !richEditor.contains(item)) return;
+
+        // Prevent contenteditable from taking focus & opening mobile keyboard
+        e.preventDefault();
+        e.stopPropagation();
+        if (document.activeElement === richEditor) richEditor.blur();
+
+        const wasSelected = (selectedImgItem === item);
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let isDragging = false;
+
+        // If not yet selected, allow vertical scroll; select on clean tap
+        if (!wasSelected) {
+          let moved = false;
+          const onTapMove = (ev) => {
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) moved = true;
+          };
+          const onTapUp = () => {
+            window.removeEventListener('pointermove', onTapMove);
+            window.removeEventListener('pointerup', onTapUp);
+            window.removeEventListener('pointercancel', onTapUp);
+            if (!moved) selectImageItem(item);
+          };
+          window.addEventListener('pointermove', onTapMove);
+          window.addEventListener('pointerup', onTapUp);
+          window.addEventListener('pointercancel', onTapUp);
+          return;
+        }
+
+        // Already selected: drag directly on image to move (vertical, Left/Center/Right snap, or side-by-side)
+        let dropMode = null; // 'row' | 'side'
+        let dropTarget = null;
+        let insertAfter = false;
+        let snapAlign = 'center';
+
+        const onDragMove = (ev) => {
+          const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+          if (!isDragging) {
+            if (dist < 8) return;
+            isDragging = true;
+            item.classList.add('img-dragging');
+            imgControlsOverlay.classList.add('hidden');
+          }
+          ev.preventDefault();
+
+          const edRect = richEditor.getBoundingClientRect();
+          if (ev.clientY < edRect.top + 48) richEditor.scrollTop -= 12;
+          else if (ev.clientY > edRect.bottom - 48) richEditor.scrollTop += 12;
+
+          // 1. Check if pointer is in the horizontal band of any row with another image (including empty space beside it)
+          dropMode = null;
+          dropTarget = null;
+          const candidateRows = Array.from(richEditor.querySelectorAll('.note-img-row')).filter((row) =>
+            Array.from(row.querySelectorAll('.note-img-item')).some((el) => el !== item)
+          );
+          for (const row of candidateRows) {
+            const rowRect = row.getBoundingClientRect();
+            if (ev.clientY >= rowRect.top - 12 && ev.clientY <= rowRect.bottom + 12) {
+              const others = Array.from(row.querySelectorAll('.note-img-item')).filter((el) => el !== item);
+              if (!others.length) continue;
+              let best = others[0];
+              let bestDist = Infinity;
+              let after = true;
+              for (const other of others) {
+                const r = other.getBoundingClientRect();
+                const midX = r.left + r.width / 2;
+                const d = Math.abs(ev.clientX - midX);
+                if (d < bestDist) {
+                  bestDist = d;
+                  best = other;
+                  after = ev.clientX >= midX;
+                }
+              }
+              const br = best.getBoundingClientRect();
+              dropMode = 'side';
+              dropTarget = best;
+              insertAfter = after;
+              const barX = after ? Math.min(edRect.right - 4, br.right + 2) : Math.max(edRect.left, br.left - 6);
+              imgDropIndicator.style.left = `${barX}px`;
+              imgDropIndicator.style.top = `${br.top}px`;
+              imgDropIndicator.style.width = '4px';
+              imgDropIndicator.style.height = `${br.height}px`;
+              imgDropIndicatorLabel.textContent = 'Side by side';
+              imgDropIndicatorLabel.classList.remove('hidden');
+              imgDropIndicator.classList.remove('hidden');
+              return;
+            }
+          }
+
+          // 2. Otherwise find vertical row slot + Left / Center / Right horizontal snap
+          const ownRow = item.closest('.note-img-row');
+          const ownRowIsSolo = ownRow && ownRow.querySelectorAll('.note-img-item').length === 1;
+          const siblings = Array.from(richEditor.children).filter((el) => !(ownRowIsSolo && el === ownRow));
+
+          for (const el of siblings) {
+            const r = el.getBoundingClientRect();
+            if (ev.clientY < r.top + r.height / 2) {
+              dropMode = 'row';
+              dropTarget = el;
+              insertAfter = false;
+              imgDropIndicator.style.top = `${r.top}px`;
+              break;
+            }
+          }
+          if (!dropTarget && siblings.length > 0) {
+            dropMode = 'row';
+            dropTarget = siblings[siblings.length - 1];
+            insertAfter = true;
+            imgDropIndicator.style.top = `${dropTarget.getBoundingClientRect().bottom}px`;
+          } else if (!dropTarget) {
+            dropMode = 'row';
+            dropTarget = ownRow;
+            insertAfter = false;
+            imgDropIndicator.style.top = `${ownRow ? ownRow.getBoundingClientRect().top : edRect.top + 16}px`;
+          }
+
+          const relX = (ev.clientX - edRect.left) / Math.max(1, edRect.width);
+          if (relX < 0.33) snapAlign = 'left';
+          else if (relX > 0.67) snapAlign = 'right';
+          else snapAlign = 'center';
+
+          const segW = Math.round(edRect.width * 0.36);
+          let indLeft = edRect.left;
+          if (snapAlign === 'center') indLeft = edRect.left + Math.round((edRect.width - segW) / 2);
+          else if (snapAlign === 'right') indLeft = edRect.right - segW;
+
+          imgDropIndicator.style.left = `${indLeft}px`;
+          imgDropIndicator.style.width = `${segW}px`;
+          imgDropIndicator.style.height = '4px';
+          imgDropIndicatorLabel.textContent = snapAlign === 'left' ? 'Left' : (snapAlign === 'right' ? 'Right' : 'Center');
+          imgDropIndicatorLabel.classList.remove('hidden');
+          imgDropIndicator.classList.remove('hidden');
+        };
+
+        const onDragUp = () => {
+          window.removeEventListener('pointermove', onDragMove);
+          window.removeEventListener('pointerup', onDragUp);
+          window.removeEventListener('pointercancel', onDragUp);
+          item.classList.remove('img-dragging');
+          imgDropIndicator.classList.add('hidden');
+          imgDropIndicatorLabel.classList.add('hidden');
+
+          if (!isDragging) {
+            positionImgOverlay();
+            return;
+          }
+
+          const oldRow = item.closest('.note-img-row');
+
+          if (dropMode === 'side' && dropTarget) {
+            const targetRow = dropTarget.closest('.note-img-row');
+            if (targetRow) {
+              if (insertAfter) dropTarget.after(item);
+              else dropTarget.before(item);
+              cleanupEmptyImgRow(oldRow);
+
+              // Auto-fit widths if combined width exceeds 96% so images immediately sit side by side
+              const rowItems = Array.from(targetRow.querySelectorAll('.note-img-item'));
+              const totalPct = rowItems.reduce((s, el) => s + (parseFloat(el.dataset.widthPct || '100') || 100), 0);
+              if (rowItems.length > 1 && totalPct > 96) {
+                const maxTotal = Math.max(60, 100 - (rowItems.length - 1) * 3);
+                const each = Math.max(15, Math.floor(maxTotal / rowItems.length));
+                rowItems.forEach((el) => {
+                  el.dataset.widthPct = String(each);
+                  el.style.width = `${each}%`;
+                });
+              }
+              ensureTrailingEditableLine(targetRow);
+              commitImageTransform();
+              return;
+            }
+          }
+
+          if (dropMode === 'row' && dropTarget) {
+            if (oldRow && oldRow === dropTarget && oldRow.querySelectorAll('.note-img-item').length === 1) {
+              oldRow.dataset.align = snapAlign;
+              commitImageTransform();
+              return;
+            }
+            const newRow = document.createElement('div');
+            newRow.className = 'note-img-row';
+            newRow.setAttribute('contenteditable', 'false');
+            newRow.dataset.align = snapAlign;
+            newRow.appendChild(item);
+
+            if (insertAfter) dropTarget.after(newRow);
+            else dropTarget.before(newRow);
+
+            cleanupEmptyImgRow(oldRow);
+            ensureTrailingEditableLine(newRow);
+            commitImageTransform();
+            return;
+          }
+
+          positionImgOverlay();
+        };
+
+        window.addEventListener('pointermove', onDragMove, { passive: false });
+        window.addEventListener('pointerup', onDragUp);
+        window.addEventListener('pointercancel', onDragUp);
+      });
+
+      richEditor.addEventListener('click', (e) => {
+        if (e.target.closest('.note-img-item')) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (document.activeElement === richEditor) richEditor.blur();
+        } else {
+          hideImgControls();
+        }
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (
+          selectedImgItem &&
+          !imgControlsOverlay.contains(e.target) &&
+          !cropModal.contains(e.target) &&
+          !e.target.closest('.note-img-item')
+        ) {
+          hideImgControls();
+        }
+      });
+
+      richEditor.addEventListener('scroll', positionImgOverlay);
+      window.addEventListener('resize', positionImgOverlay);
+
+      // Top-left × delete button
+      imgDeleteBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      imgDeleteBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!selectedImgItem) return;
+        const row = selectedImgItem.closest('.note-img-row');
+        selectedImgItem.remove();
+        cleanupEmptyImgRow(row);
+        hideImgControls();
+        noteContentTextarea.value = getRichPlainText();
+        undoManager.recordRichChange();
+        syncActiveNoteFromEditor(true);
+        updateWordCharCount();
+      });
+
+      // Bottom-right corner resize handle (aspect-ratio locked)
+      imgResizeHandle.addEventListener('pointerdown', (e) => {
+        if (!selectedImgItem) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const img = selectedImgItem.querySelector('img');
+        if (!img) return;
+
+        const startX = e.clientX;
+        const startW = selectedImgItem.getBoundingClientRect().width;
+        const maxW = Math.max(120, richEditor.clientWidth);
+        const isLeftHandle = imgResizeHandle.classList.contains('handle-left');
+
+        const onMove = (ev) => {
+          ev.preventDefault();
+          const dx = isLeftHandle ? (startX - ev.clientX) : (ev.clientX - startX);
+          const newW = Math.max(48, Math.min(maxW, startW + dx));
+          const pct = Math.max(15, Math.min(100, Math.round((newW / maxW) * 100)));
+          selectedImgItem.style.width = `${pct}%`;
+          selectedImgItem.dataset.widthPct = String(pct);
+          positionImgOverlay();
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          commitImageTransform();
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+
+      /* ================= FREE-FORM IMAGE CROP MODAL ================= */
+      let cropState = null;
+
+      function renderCropBox() {
+        if (!cropState) return;
+        cropBox.style.left = `${cropState.x}px`;
+        cropBox.style.top = `${cropState.y}px`;
+        cropBox.style.width = `${cropState.w}px`;
+        cropBox.style.height = `${cropState.h}px`;
+      }
+
+      function openCropModal() {
+        if (!selectedImgItem) return;
+        const imgEl = selectedImgItem.querySelector('img');
+        if (!imgEl || !imgEl.src) return;
+        if (document.activeElement === richEditor) richEditor.blur();
+
+        const srcImg = new Image();
+        srcImg.onload = () => {
+          cropModal.classList.remove('hidden');
+          const stageRect = cropStage.getBoundingClientRect();
+          const maxW = Math.max(180, stageRect.width - 32);
+          const maxH = Math.max(180, stageRect.height - 32);
+          const scale = Math.min(maxW / srcImg.naturalWidth, maxH / srcImg.naturalHeight, 1);
+          const dispW = Math.max(80, Math.round(srcImg.naturalWidth * scale));
+          const dispH = Math.max(80, Math.round(srcImg.naturalHeight * scale));
+
+          cropCanvas.width = dispW;
+          cropCanvas.height = dispH;
+          cropCanvas.style.width = `${dispW}px`;
+          cropCanvas.style.height = `${dispH}px`;
+          const ctx = cropCanvas.getContext('2d');
+          ctx.clearRect(0, 0, dispW, dispH);
+          ctx.drawImage(srcImg, 0, 0, dispW, dispH);
+
+          cropState = {
+            srcImg,
+            dispW,
+            dispH,
+            x: 0,
+            y: 0,
+            w: dispW,
+            h: dispH
+          };
+          renderCropBox();
+        };
+        srcImg.src = imgEl.src;
+      }
+
+      function closeCropModal() {
+        cropModal.classList.add('hidden');
+        cropState = null;
+      }
+
+      imgCropBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      imgCropBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openCropModal();
+      });
+
+      cropCancelBtn.addEventListener('click', closeCropModal);
+      cropRotateBtn.addEventListener('click', () => {
+        if (!cropState) return;
+        const prev = cropState.srcImg;
+        const rotCanvas = document.createElement('canvas');
+        rotCanvas.width = prev.naturalHeight;
+        rotCanvas.height = prev.naturalWidth;
+        const rctx = rotCanvas.getContext('2d');
+        rctx.translate(rotCanvas.width / 2, rotCanvas.height / 2);
+        rctx.rotate(Math.PI / 2);
+        rctx.drawImage(prev, -prev.naturalWidth / 2, -prev.naturalHeight / 2);
+
+        const nextImg = new Image();
+        nextImg.onload = () => {
+          const stageRect = cropStage.getBoundingClientRect();
+          const maxW = Math.max(180, stageRect.width - 32);
+          const maxH = Math.max(180, stageRect.height - 32);
+          const scale = Math.min(maxW / nextImg.naturalWidth, maxH / nextImg.naturalHeight, 1);
+          const dispW = Math.max(80, Math.round(nextImg.naturalWidth * scale));
+          const dispH = Math.max(80, Math.round(nextImg.naturalHeight * scale));
+
+          cropCanvas.width = dispW;
+          cropCanvas.height = dispH;
+          cropCanvas.style.width = `${dispW}px`;
+          cropCanvas.style.height = `${dispH}px`;
+          const ctx = cropCanvas.getContext('2d');
+          ctx.clearRect(0, 0, dispW, dispH);
+          ctx.drawImage(nextImg, 0, 0, dispW, dispH);
+
+          cropState = { srcImg: nextImg, dispW, dispH, x: 0, y: 0, w: dispW, h: dispH };
+          renderCropBox();
+        };
+        nextImg.src = rotCanvas.toDataURL('image/jpeg', 0.94);
+      });
+      cropResetBtn.addEventListener('click', () => {
+        if (!cropState) return;
+        cropState.x = 0;
+        cropState.y = 0;
+        cropState.w = cropState.dispW;
+        cropState.h = cropState.dispH;
+        renderCropBox();
+      });
+
+      cropBox.addEventListener('pointerdown', (e) => {
+        if (!cropState) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const handle = e.target.closest('.crop-handle');
+        const dir = handle ? handle.dataset.dir : 'move';
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const orig = { x: cropState.x, y: cropState.y, w: cropState.w, h: cropState.h };
+        const minSize = 24;
+
+        const onMove = (ev) => {
+          ev.preventDefault();
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+
+          if (dir === 'move') {
+            cropState.x = Math.max(0, Math.min(cropState.dispW - orig.w, orig.x + dx));
+            cropState.y = Math.max(0, Math.min(cropState.dispH - orig.h, orig.y + dy));
+          } else {
+            let nx = orig.x, ny = orig.y, nw = orig.w, nh = orig.h;
+            if (dir.includes('w')) {
+              const clampedDx = Math.max(-orig.x, Math.min(orig.w - minSize, dx));
+              nx = orig.x + clampedDx;
+              nw = orig.w - clampedDx;
+            }
+            if (dir.includes('e')) {
+              nw = Math.max(minSize, Math.min(cropState.dispW - orig.x, orig.w + dx));
+            }
+            if (dir.includes('n')) {
+              const clampedDy = Math.max(-orig.y, Math.min(orig.h - minSize, dy));
+              ny = orig.y + clampedDy;
+              nh = orig.h - clampedDy;
+            }
+            if (dir.includes('s')) {
+              nh = Math.max(minSize, Math.min(cropState.dispH - orig.y, orig.h + dy));
+            }
+            cropState.x = nx;
+            cropState.y = ny;
+            cropState.w = nw;
+            cropState.h = nh;
+          }
+          renderCropBox();
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+
+      cropApplyBtn.addEventListener('click', () => {
+        if (!cropState || !selectedImgItem) { closeCropModal(); return; }
+        const imgEl = selectedImgItem.querySelector('img');
+        if (!imgEl) { closeCropModal(); return; }
+
+        const scaleX = cropState.srcImg.naturalWidth / cropState.dispW;
+        const scaleY = cropState.srcImg.naturalHeight / cropState.dispH;
+        const sx = Math.max(0, Math.round(cropState.x * scaleX));
+        const sy = Math.max(0, Math.round(cropState.y * scaleY));
+        const sw = Math.max(1, Math.min(cropState.srcImg.naturalWidth - sx, Math.round(cropState.w * scaleX)));
+        const sh = Math.max(1, Math.min(cropState.srcImg.naturalHeight - sy, Math.round(cropState.h * scaleY)));
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = sw;
+        outCanvas.height = sh;
+        const octx = outCanvas.getContext('2d');
+        octx.fillStyle = '#ffffff';
+        octx.fillRect(0, 0, sw, sh);
+        octx.drawImage(cropState.srcImg, sx, sy, sw, sh, 0, 0, sw, sh);
+
+        const croppedDataUrl = outCanvas.toDataURL('image/jpeg', 0.88);
+        imgEl.onload = () => {
+          imgEl.onload = null;
+          positionImgOverlay();
+        };
+        imgEl.src = croppedDataUrl;
+        closeCropModal();
+        commitImageTransform();
+      });
+
       const handleGotoLine = () => {
-  const raw = codeGotoLineInput.value.trim();
-  if (!raw) return;
+        const raw = codeGotoLineInput.value.trim();
+        if (!raw) return;
 
-  const match = raw.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-  if (!match) {
-    showToast('Enter a line (e.g. 50) or range (e.g. 150-378)', { duration: 2000 });
-    return;
-  }
+        const match = raw.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+        if (!match) {
+          showToast('Enter a line (e.g. 50) or range (e.g. 150-378)', { duration: 2000 });
+          return;
+        }
 
-  const startLine = parseInt(match[1], 10);
-  const endLine = match[2] !== undefined ? parseInt(match[2], 10) : startLine;
+        const startLine = parseInt(match[1], 10);
+        const endLine = match[2] !== undefined ? parseInt(match[2], 10) : startLine;
 
-  if (jumpToLine(startLine, endLine)) {
-    codeGotoLineInput.value = '';
-  }
-};
+        jumpToLine(startLine, endLine);
+      };
       codeGotoLineBtn.addEventListener('click', handleGotoLine);
       codeGotoLineInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -3887,12 +6026,12 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
       }
 
       function updateExportModalUI() {
-        const boxes = getExportCheckboxes();
-        const count = boxes.filter((b) => b.checked).length;
+        const enabledBoxes = getExportCheckboxes().filter((b) => !b.disabled);
+        const count = enabledBoxes.filter((b) => b.checked).length;
         confirmExportBtn.textContent = count > 0 ? `Export Selected (${count})` : 'Select a format';
         confirmExportBtn.disabled = count === 0;
         confirmExportBtn.style.opacity = count === 0 ? '0.5' : '1';
-        exportToggleAllBtn.textContent = count === boxes.length ? 'Clear all' : 'Select all';
+        exportToggleAllBtn.textContent = enabledBoxes.length > 0 && count === enabledBoxes.length ? 'Clear all' : 'Select all';
       }
 
       let exportMode = 'single';
@@ -3903,6 +6042,24 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
         exportModalTitle.textContent = exportMode === 'selection'
           ? `Export Selected (${selectedIds.size})`
           : 'Export Note';
+
+        const hasImgs = exportMode === 'selection'
+          ? notes.some((n) => selectedIds.has(n.id) && noteHasImages(n))
+          : noteHasImages(isRichMode() ? richEditor.innerHTML : ((notes.find((n) => n.id === activeNoteId) || {}).richHtml || ''));
+
+        getExportCheckboxes().forEach((box) => {
+          const unsupported = hasImgs && box.value === 'txt';
+          box.disabled = unsupported;
+          if (unsupported) box.checked = false;
+          const chip = box.closest('.export-format-chip');
+          if (chip) chip.classList.toggle('disabled', unsupported);
+        });
+
+        if (hasImgs && !getExportCheckboxes().some((b) => b.checked && !b.disabled)) {
+          const pdfBox = exportFormatsGrid.querySelector('input[value="pdf"]');
+          if (pdfBox) pdfBox.checked = true;
+        }
+
         updateExportModalUI();
         exportModal.classList.remove('hidden');
         pushHistoryLayer('export-modal');
@@ -3923,74 +6080,407 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
           .replace(/'/g, '&apos;');
       }
 
-      function buildHtmlContent(title, content) {
+      async function dataUrlToJpegInfo(dataUrl) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const w = img.naturalWidth || 1;
+            const h = img.naturalHeight || 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const jpegUrl = canvas.toDataURL('image/jpeg', 0.88);
+            const b64 = jpegUrl.split(',')[1];
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            resolve({ bytes, width: w, height: h });
+          };
+          img.onerror = reject;
+          img.src = dataUrl;
+        });
+      }
+
+      async function extractExportBlocks(richHtml, plainContent) {
+        if (!richHtml || (!noteHasImages(richHtml) && !/<(strong|b|span)\b|text-align|font-size/i.test(richHtml))) {
+          return String(plainContent || '').replace(/\r\n/g, '\n').split('\n').map((t) => ({
+            type: 'text',
+            align: 'left',
+            fontSize: 14,
+            runs: [{ text: t, bold: false, fontSize: 14 }]
+          }));
+        }
+        const tmp = document.createElement('div');
+        tmp.innerHTML = richHtml;
+        const blocks = [];
+
+        const parsePx = (s, fallback) => {
+          const n = parseFloat(String(s || ''));
+          return Number.isFinite(n) && n >= 10 && n <= 36 ? n : fallback;
+        };
+
+        const collectRuns = (node, bold, fontSize, out) => {
+          if (node.nodeType === 3) {
+            if (node.nodeValue) out.push({ text: node.nodeValue, bold, fontSize });
+            return;
+          }
+          if (node.nodeType !== 1) return;
+          const tag = node.tagName.toUpperCase();
+          if (tag === 'BR') {
+            out.push({ text: '\n', bold, fontSize });
+            return;
+          }
+          const nextBold = bold || tag === 'B' || tag === 'STRONG';
+          const nextSize = node.style && node.style.fontSize ? parsePx(node.style.fontSize, fontSize) : fontSize;
+          for (const child of Array.from(node.childNodes)) {
+            collectRuns(child, nextBold, nextSize, out);
+          }
+        };
+
+        const pushRunsAsLines = (runs, align, blockFontSize) => {
+          let current = [];
+          for (const r of runs) {
+            const parts = String(r.text || '').replace(/\r\n/g, '\n').split('\n');
+            parts.forEach((part, idx) => {
+              if (idx > 0) {
+                blocks.push({ type: 'text', align, fontSize: blockFontSize, runs: current.length ? current : [{ text: '', bold: false, fontSize: blockFontSize }] });
+                current = [];
+              }
+              if (part) current.push({ text: part, bold: r.bold, fontSize: r.fontSize || blockFontSize });
+            });
+          }
+          blocks.push({ type: 'text', align, fontSize: blockFontSize, runs: current.length ? current : [{ text: '', bold: false, fontSize: blockFontSize }] });
+        };
+
+        for (const node of Array.from(tmp.childNodes)) {
+          if (node.nodeType === 1 && (node.tagName === 'IMG' || (node.querySelector && node.querySelector('img')))) {
+            const align = (node.dataset && node.dataset.align) || 'center';
+            const itemEls = node.classList && node.classList.contains('note-img-row')
+              ? Array.from(node.querySelectorAll('.note-img-item'))
+              : [];
+            if (itemEls.length > 0) {
+              const rowItems = [];
+              for (const it of itemEls) {
+                const imgEl = it.querySelector('img');
+                if (!imgEl) continue;
+                const rawPct = parseFloat((it.dataset && it.dataset.widthPct) || '');
+                const widthPct = Number.isFinite(rawPct) ? Math.max(15, Math.min(100, rawPct)) : 100;
+                try {
+                  const info = await dataUrlToJpegInfo(imgEl.src);
+                  rowItems.push({ ...info, widthPct });
+                } catch (_) {}
+              }
+              if (rowItems.length === 1) {
+                blocks.push({ type: 'image', ...rowItems[0], align });
+              } else if (rowItems.length > 1) {
+                blocks.push({ type: 'imageRow', align, items: rowItems });
+              }
+            } else {
+              const imgs = node.tagName === 'IMG' ? [node] : Array.from(node.querySelectorAll('img'));
+              const rawPct = parseFloat((node.dataset && node.dataset.widthPct) || '');
+              const widthPct = Number.isFinite(rawPct) ? Math.max(15, Math.min(100, rawPct)) : 100;
+              for (const imgEl of imgs) {
+                try {
+                  const info = await dataUrlToJpegInfo(imgEl.src);
+                  blocks.push({ type: 'image', ...info, widthPct, align });
+                } catch (_) {}
+              }
+            }
+          } else {
+            const align = (node.nodeType === 1 && node.style && node.style.textAlign) ? node.style.textAlign : 'left';
+            const blockSize = (node.nodeType === 1 && node.style && node.style.fontSize) ? parsePx(node.style.fontSize, 14) : 15;
+            const runs = [];
+            collectRuns(node, false, blockSize, runs);
+            pushRunsAsLines(runs, align, blockSize);
+          }
+        }
+        return blocks.length ? blocks : [{ type: 'text', runs: [{ text: '', bold: false }] }];
+      }
+
+      function buildHtmlContent(title, content, richHtml = '') {
         const trimmed = String(content || '').trim();
-        if (/^<!doctype\s+html/i.test(trimmed) || /^<html[\s>]/i.test(trimmed)) {
+        if (!noteHasImages(richHtml) && (/^<!doctype\s+html/i.test(trimmed) || /^<html[\s>]/i.test(trimmed))) {
           return content;
         }
         const safeTitle = escapeXml(title || 'Note');
+        if (richHtml && (noteHasImages(richHtml) || /<(strong|b|span)\b|text-align|font-size/i.test(richHtml))) {
+          return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${safeTitle}</title>\n<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#111}.note-body{white-space:pre-wrap;word-wrap:break-word}.note-img-row,.note-img-block{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;justify-content:flex-start;margin:10px 0}.note-img-row[data-align="center"],.note-img-block[data-align="center"]{justify-content:center}.note-img-row[data-align="right"],.note-img-block[data-align="right"]{justify-content:flex-end}.note-img-item{flex:0 0 auto;max-width:100%}.note-body img{display:block;width:100%;max-width:100%;height:auto;border-radius:8px}</style>\n</head>\n<body>\n<div class="note-body">${richHtml}</div>\n</body>\n</html>`;
+        }
         const safeBody = escapeXml(content || '');
         return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${safeTitle}</title>\n<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#111}pre{white-space:pre-wrap;word-wrap:break-word;font-family:inherit;margin:0}</style>\n</head>\n<body>\n<pre>${safeBody}</pre>\n</body>\n</html>`;
       }
 
-      function buildPdfBytes(title, content) {
-        const wrapLines = (text, maxChars) => {
+      function buildPdfBytes(title, content, blocks = null) {
+        const enc = new TextEncoder();
+
+        const charEmWidth = (ch) => {
+          if (ch === ' ') return 0.278;
+          if ("ilI|!'.,:;`".includes(ch)) return 0.278;
+          if ("fjrt()[]{}-/\"".includes(ch)) return 0.34;
+          if ("mwMW@%".includes(ch)) return 0.84;
+          if ("•➢✔★".includes(ch)) return 0.72;
+          if (ch >= 'A' && ch <= 'Z') return 0.67;
+          if (ch >= '0' && ch <= '9') return 0.56;
+          return 0.54;
+        };
+
+        const measureStrWidth = (str, fontSizePt, bold) => {
+          const factor = bold ? 1.05 : 1.0;
+          let w = 0;
+          for (let i = 0; i < str.length; i++) w += charEmWidth(str[i]);
+          return w * fontSizePt * factor;
+        };
+
+        const wrapLinesByWidth = (text, maxWidthPt, fontSizePt, bold) => {
           const out = [];
           for (const raw of String(text || '').replace(/\r\n/g, '\n').split('\n')) {
             if (!raw.length) { out.push(''); continue; }
-            let rest = raw;
-            while (rest.length > maxChars) {
-              let cut = rest.lastIndexOf(' ', maxChars);
-              if (cut < Math.floor(maxChars * 0.4)) cut = maxChars;
-              out.push(rest.slice(0, cut));
-              rest = rest.slice(cut).replace(/^\s+/, '');
+            const words = raw.split(/( +)/);
+            let cur = '';
+            for (const token of words) {
+              if (!cur) {
+                cur = token;
+              } else if (measureStrWidth(cur + token, fontSizePt, bold) <= maxWidthPt) {
+                cur += token;
+              } else {
+                out.push(cur.replace(/ +$/, ''));
+                cur = token.replace(/^ +/, '');
+              }
+              while (measureStrWidth(cur, fontSizePt, bold) > maxWidthPt && cur.length > 1) {
+                let cut = Math.max(1, Math.floor(cur.length * (maxWidthPt / measureStrWidth(cur, fontSizePt, bold))));
+                while (cut > 1 && measureStrWidth(cur.slice(0, cut), fontSizePt, bold) > maxWidthPt) cut--;
+                out.push(cur.slice(0, cut));
+                cur = cur.slice(cut);
+              }
             }
-            out.push(rest);
+            if (cur || !out.length) out.push(cur);
           }
           return out;
         };
-        const pdfEsc = (s) => s.replace(/[^\x20-\x7E]/g, '?').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-        const allLines = wrapLines(content, 85);
 
-        const linesPerPage = 48;
-        const pages = [];
-        for (let i = 0; i < Math.max(1, allLines.length); i += linesPerPage) {
-          pages.push(allLines.slice(i, i + linesPerPage));
+        const pdfEscWinAnsi = (s) => {
+          let out = '';
+          for (let i = 0; i < s.length; i++) {
+            const ch = s[i];
+            const code = ch.charCodeAt(0);
+            if (ch === '\\') out += '\\\\';
+            else if (ch === '(') out += '\\(';
+            else if (ch === ')') out += '\\)';
+            else if (ch === '•') out += '\\225';
+            else if (ch === '–') out += '\\226';
+            else if (ch === '—') out += '\\227';
+            else if (ch === '‘') out += '\\221';
+            else if (ch === '’') out += '\\222';
+            else if (ch === '“') out += '\\223';
+            else if (ch === '”') out += '\\224';
+            else if (code >= 0x20 && code <= 0x7E) out += ch;
+            else out += '?';
+          }
+          return out;
+        };
+
+        const ZAPD_MAP = {
+          '➢': '\\342',
+          '✔': '4',
+          '✓': '3',
+          '★': 'H'
+        };
+
+        const renderPdfLineOps = (lineStr, xStart, yPos, fontKey, fontSizePt) => {
+          const segments = [];
+          let buf = '';
+          for (let i = 0; i < lineStr.length; i++) {
+            const ch = lineStr[i];
+            if (ZAPD_MAP[ch]) {
+              if (buf) { segments.push({ zap: false, text: buf }); buf = ''; }
+              segments.push({ zap: true, code: ZAPD_MAP[ch] });
+            } else {
+              buf += ch;
+            }
+          }
+          if (buf) segments.push({ zap: false, text: buf });
+          if (!segments.length) return '';
+
+          let op = `BT 1 0 0 1 ${xStart} ${yPos} Tm `;
+          for (const seg of segments) {
+            if (seg.zap) {
+              op += `/F3 ${fontSizePt} Tf (${seg.code}) Tj `;
+            } else {
+              op += `${fontKey} ${fontSizePt} Tf (${pdfEscWinAnsi(seg.text)}) Tj `;
+            }
+          }
+          op += 'ET';
+          return op;
+        };
+
+        const srcBlocks = blocks || String(content || '').replace(/\r\n/g, '\n').split('\n').map((t) => ({
+          type: 'text',
+          align: 'left',
+          fontSize: 14,
+          runs: [{ text: t, bold: false, fontSize: 14 }]
+        }));
+
+        const marginX = 50;
+        const pageTop = 755;
+        const pageBottom = 50;
+        const maxImgW = 512;
+        const maxImgH = 660;
+
+        const pages = [{ ops: [], imgRefs: [] }];
+        let curPage = pages[0];
+        let y = pageTop;
+        const images = [];
+
+        const newPage = () => {
+          curPage = { ops: [], imgRefs: [] };
+          pages.push(curPage);
+          y = pageTop;
+        };
+
+        for (const blk of srcBlocks) {
+          if (blk.type === 'imageRow' && Array.isArray(blk.items) && blk.items.length) {
+            const gap = 8;
+            const subRows = [];
+            let curSub = [];
+            let curW = 0;
+            for (const it of blk.items) {
+              const pct = (it.widthPct || 100) / 100;
+              const targetW = maxImgW * pct;
+              const scale = Math.min(targetW / it.width, maxImgH / it.height);
+              const drawW = Math.max(1, Math.round(it.width * scale));
+              const drawH = Math.max(1, Math.round(it.height * scale));
+              const addW = curSub.length ? (gap + drawW) : drawW;
+              if (curSub.length && curW + addW > maxImgW + 2) {
+                subRows.push({ items: curSub, totalW: curW });
+                curSub = [{ it, drawW, drawH }];
+                curW = drawW;
+              } else {
+                curSub.push({ it, drawW, drawH });
+                curW += addW;
+              }
+            }
+            if (curSub.length) subRows.push({ items: curSub, totalW: curW });
+
+            for (const sr of subRows) {
+              const rowH = Math.max(...sr.items.map((x) => x.drawH));
+              if (y - rowH < pageBottom) newPage();
+              let curX = marginX;
+              if (blk.align === 'center') curX = marginX + Math.max(0, Math.round((maxImgW - sr.totalW) / 2));
+              else if (blk.align === 'right') curX = marginX + Math.max(0, maxImgW - sr.totalW);
+              for (const entry of sr.items) {
+                const imgIdx = images.length + 1;
+                const imgName = `Im${imgIdx}`;
+                images.push({ name: imgName, bytes: entry.it.bytes, width: entry.it.width, height: entry.it.height });
+                curPage.imgRefs.push(imgName);
+                const drawY = y - entry.drawH;
+                curPage.ops.push(`q ${entry.drawW} 0 0 ${entry.drawH} ${curX} ${drawY} cm /${imgName} Do Q`);
+                curX += entry.drawW + gap;
+              }
+              y -= (rowH + 22);
+            }
+          } else if (blk.type === 'image') {
+            const pct = (blk.widthPct || 100) / 100;
+            const targetW = maxImgW * pct;
+            const scale = Math.min(targetW / blk.width, maxImgH / blk.height);
+            const drawW = Math.max(1, Math.round(blk.width * scale));
+            const drawH = Math.max(1, Math.round(blk.height * scale));
+            if (y - drawH < pageBottom) newPage();
+            let drawX = marginX;
+            if (blk.align === 'center') drawX = marginX + Math.round((maxImgW - drawW) / 2);
+            else if (blk.align === 'right') drawX = marginX + (maxImgW - drawW);
+            const imgIdx = images.length + 1;
+            const imgName = `Im${imgIdx}`;
+            images.push({ name: imgName, bytes: blk.bytes, width: blk.width, height: blk.height });
+            curPage.imgRefs.push(imgName);
+            const drawY = y - drawH;
+            curPage.ops.push(`q ${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm /${imgName} Do Q`);
+            y = drawY - 22;
+          } else {
+            const lineText = (blk.runs || []).map((r) => r.text).join('');
+            const isBoldLine = (blk.runs || []).some((r) => r.bold && r.text.trim());
+            const pxSize = blk.fontSize || (blk.runs && blk.runs[0] && blk.runs[0].fontSize) || 15;
+            const fontSizePt = Math.max(9, Math.min(22, Math.round(pxSize * 0.74)));
+            const lineH = Math.round(fontSizePt * 1.42);
+            const wrapped = wrapLinesByWidth(lineText, maxImgW, fontSizePt, isBoldLine);
+            const fontKey = isBoldLine ? '/F2' : '/F1';
+            for (const ln of wrapped) {
+              if (y - lineH < pageBottom) newPage();
+              if (ln) {
+                const lnW = measureStrWidth(ln, fontSizePt, isBoldLine);
+                let tx = marginX;
+                if (blk.align === 'center') tx = marginX + Math.max(0, Math.round((maxImgW - lnW) / 2));
+                else if (blk.align === 'right') tx = marginX + Math.max(0, Math.round(maxImgW - lnW));
+                curPage.ops.push(renderPdfLineOps(ln, tx, y, fontKey, fontSizePt));
+              }
+              y -= lineH;
+            }
+          }
         }
 
-        const enc = new TextEncoder();
         const chunks = [enc.encode('%PDF-1.4\n')];
         const offsets = [0];
         let bytePos = chunks[0].length;
-        const addObj = (body) => {
+
+        const addObjParts = (parts) => {
           offsets.push(bytePos);
-          const bytes = enc.encode(`${offsets.length - 1} 0 obj\n${body}\nendobj\n`);
-          chunks.push(bytes);
-          bytePos += bytes.length;
-          return offsets.length - 1;
+          const id = offsets.length - 1;
+          const head = enc.encode(`${id} 0 obj\n`);
+          const tail = enc.encode('\nendobj\n');
+          chunks.push(head);
+          bytePos += head.length;
+          for (const p of parts) {
+            const b = p instanceof Uint8Array ? p : enc.encode(p);
+            chunks.push(b);
+            bytePos += b.length;
+          }
+          chunks.push(tail);
+          bytePos += tail.length;
+          return id;
         };
 
-        const catalogId = 1, pagesId = 2, fontId = 3;
+        const catalogId = 1;
+        const pagesId = 2;
+        const fontRegId = 3;
+        const fontBoldId = 4;
+        const fontZapfId = 5;
+        const imgObjIds = {};
+        let nextId = 6;
+        for (const im of images) {
+          imgObjIds[im.name] = nextId++;
+        }
         const pageObjIds = [];
         const contentObjIds = [];
         for (let i = 0; i < pages.length; i++) {
-          pageObjIds.push(4 + i * 2);
-          contentObjIds.push(5 + i * 2);
+          pageObjIds.push(nextId++);
+          contentObjIds.push(nextId++);
         }
 
-        addObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
-        addObj(`<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`);
-        addObj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`);
+        addObjParts([`<< /Type /Catalog /Pages ${pagesId} 0 R >>`]);
+        addObjParts([`<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`]);
+        addObjParts([`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>`]);
+        addObjParts([`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>`]);
+        addObjParts([`<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>`]);
 
-        pages.forEach((pageLines, idx) => {
-          const ops = ['BT', '/F1 11 Tf', '15 TL', '50 760 Td'];
-          pageLines.forEach((ln, li) => {
-            ops.push(li === 0 ? `(${pdfEsc(ln)}) Tj` : `T* (${pdfEsc(ln)}) Tj`);
-          });
-          ops.push('ET');
-          const stream = ops.join('\n');
-          addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${contentObjIds[idx]} 0 R >>`);
-          addObj(`<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}\nendstream`);
+        for (const im of images) {
+          addObjParts([
+            `<< /Type /XObject /Subtype /Image /Width ${im.width} /Height ${im.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`,
+            im.bytes,
+            `\nendstream`
+          ]);
+        }
+
+        pages.forEach((pg, idx) => {
+          const xObjStr = pg.imgRefs.length
+            ? ` /XObject << ${pg.imgRefs.map((n) => `/${n} ${imgObjIds[n]} 0 R`).join(' ')} >>`
+            : '';
+          const stream = pg.ops.join('\n');
+          const streamBytes = enc.encode(stream);
+          addObjParts([`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontRegId} 0 R /F2 ${fontBoldId} 0 R /F3 ${fontZapfId} 0 R >>${xObjStr} >> /Contents ${contentObjIds[idx]} 0 R >>`]);
+          addObjParts([`<< /Length ${streamBytes.length} >>\nstream\n`, streamBytes, `\nendstream`]);
         });
 
         const xrefStart = bytePos;
@@ -4008,7 +6498,7 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
         return result;
       }
 
-      function buildDocxBytes(title, content) {
+      function buildDocxBytes(title, content, blocks = null) {
         const crcTable = new Uint32Array(256);
         for (let n = 0; n < 256; n++) {
           let c = n;
@@ -4021,24 +6511,82 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
           return (c ^ 0xFFFFFFFF) >>> 0;
         };
 
-        const paragraphs = String(content || '').replace(/\r\n/g, '\n').split('\n').map(
-          (line) => `<w:p><w:r><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`
-        );
+        const srcBlocks = blocks || String(content || '').replace(/\r\n/g, '\n').split('\n').map((t) => ({
+          type: 'text',
+          runs: [{ text: t, bold: false }]
+        }));
+
+        const mediaFiles = [];
+        const docRels = [];
+        const paragraphs = [];
+        let imgCounter = 0;
+        const maxCx = 5486400; // 6.0 inches in EMUs
+
+        const makeDrawingRun = (im, cx, cy) => {
+          imgCounter++;
+          const rId = `rIdImg${imgCounter}`;
+          const fileName = `image${imgCounter}.jpg`;
+          mediaFiles.push({ name: `word/media/${fileName}`, data: im.bytes });
+          docRels.push(`<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${fileName}"/>`);
+          return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${imgCounter}" name="Picture ${imgCounter}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${imgCounter}" name="${fileName}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+        };
+
+        for (const blk of srcBlocks) {
+          if (blk.type === 'imageRow' && Array.isArray(blk.items) && blk.items.length) {
+            const totalPct = blk.items.reduce((s, it) => s + (it.widthPct || 100), 0);
+            const normScale = totalPct > 100 ? (96 / totalPct) : 1;
+            const totalTwips = 8640; // 6.0 inches
+            const cells = blk.items.map((it) => {
+              const effPct = ((it.widthPct || 100) * normScale) / 100;
+              const cx = Math.max(9525, Math.round(maxCx * effPct));
+              const cy = Math.max(9525, Math.round(cx * (it.height / Math.max(1, it.width))));
+              const cellW = Math.max(720, Math.round(totalTwips * effPct));
+              return `<w:tc><w:tcPr><w:tcW w:w="${cellW}" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr>${makeDrawingRun(it, cx, cy)}</w:p></w:tc>`;
+            }).join('');
+            const tblJc = blk.align === 'center' ? 'center' : (blk.align === 'right' ? 'right' : 'left');
+            paragraphs.push(
+              `<w:tbl><w:tblPr><w:jc w:val="${tblJc}"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr><w:tr>${cells}</w:tr></w:tbl>`
+            );
+          } else if (blk.type === 'image') {
+            const pct = (blk.widthPct || 100) / 100;
+            const cx = Math.max(9525, Math.round(maxCx * pct));
+            const cy = Math.max(9525, Math.round(cx * (blk.height / Math.max(1, blk.width))));
+            const jcVal = blk.align === 'center' ? 'center' : (blk.align === 'right' ? 'right' : 'left');
+            paragraphs.push(`<w:p><w:pPr><w:jc w:val="${jcVal}"/></w:pPr>${makeDrawingRun(blk, cx, cy)}</w:p>`);
+          } else {
+            const jcVal = blk.align === 'center' ? 'center' : (blk.align === 'right' ? 'right' : 'left');
+            const pPr = jcVal !== 'left' ? `<w:pPr><w:jc w:val="${jcVal}"/></w:pPr>` : '';
+            const runsXml = (blk.runs || [{ text: '', bold: false }]).map((r) => {
+              const szHalf = r.fontSize ? Math.round(r.fontSize * 0.75 * 2) : 0;
+              const rPrParts = [];
+              if (r.bold) rPrParts.push('<w:b/>');
+              if (szHalf && szHalf !== 22) rPrParts.push(`<w:sz w:val="${szHalf}"/><w:szCs w:val="${szHalf}"/>`);
+              const rPr = rPrParts.length ? `<w:rPr>${rPrParts.join('')}</w:rPr>` : '';
+              return `<w:r>${rPr}<w:t xml:space="preserve">${escapeXml(r.text)}</w:t></w:r>`;
+            }).join('');
+            paragraphs.push(`<w:p>${pPr}${runsXml}</w:p>`);
+          }
+        }
 
         const enc = new TextEncoder();
         const files = [
           {
             name: '[Content_Types].xml',
-            data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+            data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
           },
           {
             name: '_rels/.rels',
             data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
           },
           {
+            name: 'word/_rels/document.xml.rels',
+            data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${docRels.join('')}</Relationships>`)
+          },
+          {
             name: 'word/document.xml',
-            data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs.join('')}</w:body></w:document>`)
-          }
+            data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${paragraphs.join('')}</w:body></w:document>`)
+          },
+          ...mediaFiles
         ];
 
         const localParts = [];
@@ -4097,14 +6645,14 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
       });
       exportFormatsGrid.addEventListener('change', updateExportModalUI);
       exportToggleAllBtn.addEventListener('click', () => {
-        const boxes = getExportCheckboxes();
+        const boxes = getExportCheckboxes().filter((b) => !b.disabled);
         const selectAll = boxes.some((b) => !b.checked);
         boxes.forEach((b) => { b.checked = selectAll; });
         updateExportModalUI();
       });
 
       confirmExportBtn.addEventListener('click', async () => {
-        const selectedFormats = getExportCheckboxes().filter((b) => b.checked).map((b) => b.value);
+        const selectedFormats = getExportCheckboxes().filter((b) => b.checked && !b.disabled).map((b) => b.value);
         if (!selectedFormats.length) return;
 
         const isBatch = exportMode === 'selection';
@@ -4115,14 +6663,18 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
             .map((n) => ({
               note: n,
               rawTitle: (n.title || '').trim(),
-              content: n.content || ''
+              content: n.content || '',
+              richHtml: n.richHtml || ''
             }));
         } else {
           const activeNote = notes.find((n) => n.id === activeNoteId) || null;
+          const liveRichHtml = isRichMode() ? richEditor.innerHTML : ((activeNote && activeNote.richHtml) || '');
+          const liveContent = isRichMode() ? getRichPlainText() : (noteContentTextarea.value || '');
           targets = [{
             note: activeNote,
             rawTitle: (noteTitleInput.value || '').trim(),
-            content: noteContentTextarea.value || ''
+            content: liveContent,
+            richHtml: liveRichHtml
           }];
         }
 
@@ -4136,18 +6688,20 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
           const count = (usedNames.get(base) || 0) + 1;
           usedNames.set(base, count);
           const uniqueBase = count === 1 ? base : `${base} (${count})`;
+          const needsBlocks = selectedFormats.includes('pdf') || selectedFormats.includes('docx');
+          const blocks = needsBlocks ? await extractExportBlocks(item.richHtml, item.content) : null;
 
           for (const fmt of selectedFormats) {
             let payload = item.content;
             let mime = 'text/plain;charset=utf-8';
             if (fmt === 'pdf') {
-              payload = buildPdfBytes(item.rawTitle, item.content);
+              payload = buildPdfBytes(item.rawTitle, item.content, blocks);
               mime = 'application/pdf';
             } else if (fmt === 'docx') {
-              payload = buildDocxBytes(item.rawTitle, item.content);
+              payload = buildDocxBytes(item.rawTitle, item.content, blocks);
               mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
             } else if (fmt === 'html') {
-              payload = buildHtmlContent(item.rawTitle, item.content);
+              payload = buildHtmlContent(item.rawTitle, item.content, item.richHtml);
               mime = 'text/html;charset=utf-8';
             }
             jobs.push({ filename: `${uniqueBase}.${fmt}`, payload, mime });
