@@ -899,10 +899,10 @@
         <button id="codeWrapBtn" type="button" class="code-chip-btn" aria-pressed="false">Wrap: Off</button>
       </div>
       <div class="flex items-center gap-1.5">
-        <input id="codeGotoLineInput" type="number" min="1" inputmode="numeric" placeholder="Line #"
-          class="w-20 rounded-lg px-2 py-1 text-xs outline-none"
-          style="background: var(--bg-app); color: var(--text-primary); border: 1px solid var(--border-subtle);"
-          aria-label="Go to line number" />
+        <input id="codeGotoLineInput" type="text" inputmode="tel" autocomplete="off" spellcheck="false" placeholder="Line #"
+  class="w-24 rounded-lg px-2 py-1 text-xs outline-none"
+  style="background: var(--bg-app); color: var(--text-primary); border: 1px solid var(--border-subtle);"
+  aria-label="Go to line number or range" />
         <button id="codeGotoLineBtn" type="button" class="code-chip-btn">Go</button>
       </div>
     </div>
@@ -1188,18 +1188,23 @@
         return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       }
 
-      function computeDerivedTitle(title, content) {
-        const cleanTitle = (title || '').trim();
-        if (cleanTitle) return cleanTitle;
-        const lines = (content || '').split(/\r?\n/);
-        for (let i = 0; i < lines.length; i++) {
-          const t = lines[i].trim();
-          if (t.length > 0) {
-            return t.length > 80 ? t.slice(0, 80) : t;
-          }
-        }
-        return '';
-      }
+function computeDerivedTitle(title, content) {
+  const cleanTitle = (title || '').trim();
+  if (cleanTitle) return cleanTitle;
+  if (!content) return '';
+  let start = 0;
+  const len = content.length;
+  while (start < len) {
+    let end = content.indexOf('\n', start);
+    if (end === -1) end = len;
+    const line = content.slice(start, end).trim();
+    if (line.length > 0) {
+      return line.length > 80 ? line.slice(0, 80) : line;
+    }
+    start = end + 1;
+  }
+  return '';
+}
 
       function normalizeNote(raw) {
         const now = Date.now();
@@ -1615,22 +1620,24 @@
         }
 
         pushSnapshot(snap, groupType) {
-          if (this.index < this.history.length - 1) {
-            this.history = this.history.slice(0, this.index + 1);
-          }
-          this.history.push(snap);
-          this.index = this.history.length - 1;
+  if (this.index < this.history.length - 1) {
+    this.history = this.history.slice(0, this.index + 1);
+  }
+  this.history.push(snap);
+  this.index = this.history.length - 1;
 
-          if (this.history.length > MAX_HISTORY) {
-            const overflow = this.history.length - MAX_HISTORY;
-            this.history.splice(0, overflow);
-            this.index = Math.max(0, this.index - overflow);
-          }
+  const len = snap.value.length;
+  const maxEntries = len > 50000 ? 15 : (len > 15000 ? 40 : MAX_HISTORY);
+  if (this.history.length > maxEntries) {
+    const overflow = this.history.length - maxEntries;
+    this.history.splice(0, overflow);
+    this.index = Math.max(0, this.index - overflow);
+  }
 
-          this.lastGroupType = groupType;
-          this.lastInputTime = Date.now();
-          this.syncButtons();
-        }
+  this.lastGroupType = groupType;
+  this.lastInputTime = Date.now();
+  this.syncButtons();
+}
 
         isAutocorrectOrSuggestion(prev, curr, inputData) {
           if (!prev) return false;
@@ -1773,9 +1780,14 @@
             if (this.onStateChange) this.onStateChange();
           });
 
-          this.ta.addEventListener('paste', () => {
-            this.pendingSpecialEvent = 'insertFromPaste';
-          });
+this.ta.addEventListener('paste', (e) => {
+  this.pendingSpecialEvent = 'insertFromPaste';
+  const pastedLen = e.clipboardData ? e.clipboardData.getData('text/plain').length : 0;
+  if (this.ta.value.length + pastedLen > 20000) {
+    this.ta.spellcheck = false;
+    this.ta.setAttribute('spellcheck', 'false');
+  }
+});
 
           this.ta.addEventListener('cut', () => {
             this.pendingSpecialEvent = 'deleteByCut';
@@ -2751,68 +2763,105 @@
           noteContentTextarea.setAttribute('autocapitalize', 'off');
           noteContentTextarea.setAttribute('autocomplete', 'off');
           updateCodeGutter();
-        } else {
-          codeToolbar.classList.add('hidden');
-          codeToolbar.classList.remove('flex');
-          closeCodeSectionsPanel();
-          noteContentTextarea.removeAttribute('spellcheck');
-          noteContentTextarea.removeAttribute('autocapitalize');
-        }
-        updateWordCharCount();
-      }
+} else {
+  codeToolbar.classList.add('hidden');
+  codeToolbar.classList.remove('flex');
+  closeCodeSectionsPanel();
+  if ((noteContentTextarea.value || '').length > 20000) {
+    noteContentTextarea.spellcheck = false;
+    noteContentTextarea.setAttribute('spellcheck', 'false');
+  } else {
+    noteContentTextarea.spellcheck = true;
+    noteContentTextarea.removeAttribute('spellcheck');
+  }
+  noteContentTextarea.removeAttribute('autocapitalize');
+}
+    updateWordCharCount();
+}
+      function jumpToLine(startLine, endLine = startLine) {
+  const text = noteContentTextarea.value || '';
+  const lines = text.split('\n');
+  const total = lines.length;
 
-      function jumpToLine(lineNum) {
-        const text = noteContentTextarea.value || '';
-        const lines = text.split(/\r?\n/);
-        const total = Math.max(1, lines.length);
-        const target = Math.max(1, Math.min(Number(lineNum) || 1, total));
+  if (
+    !Number.isInteger(startLine) ||
+    !Number.isInteger(endLine) ||
+    startLine < 1 || endLine < 1 ||
+    startLine > total || endLine > total
+  ) {
+    showToast(`Line must be between 1 and ${total}`, { duration: 2000 });
+    return false;
+  }
 
-        let charIdx = 0;
-        for (let i = 0; i < target - 1; i++) {
-          charIdx += lines[i].length + 1;
-        }
-        const lineEnd = Math.min(text.length, charIdx + (lines[target - 1] ? lines[target - 1].length : 0));
-        scrollTextareaToRange(charIdx, lineEnd);
-        updateWordCharCount();
-      }
+  const from = Math.min(startLine, endLine);
+  const to = Math.max(startLine, endLine);
 
-      function updateWordCharCount() {
-        const text = noteContentTextarea.value || '';
-        const chars = text.length;
-        const trimmed = text.trim();
-        const words = trimmed ? trimmed.split(/\s+/).length : 0;
-        const lines = text.length === 0 ? 0 : text.split(/\r?\n/).length;
-        if (editorScreen.classList.contains('code-mode')) {
-          const curLine = getLineNumberAtPos(text, noteContentTextarea.selectionStart || 0);
-          wordCharCount.textContent = `Ln ${curLine}/${Math.max(1, lines)} · ${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'} · ${lines} ${lines === 1 ? 'line' : 'lines'}`;
-          updateCodeGutter();
-        } else {
-          wordCharCount.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'} · ${lines} ${lines === 1 ? 'line' : 'lines'}`;
-        }
-      }
+  let startCharIdx = 0;
+  for (let i = 0; i < from - 1; i++) {
+    startCharIdx += lines[i].length + 1;
+  }
 
-      function syncActiveNoteFromEditor(deferred = false) {
-        if (!activeNoteId) return;
-        const note = notes.find((n) => n.id === activeNoteId);
-        if (!note) return;
-        const now = Date.now();
-        note.title = noteTitleInput.value;
-        note.content = noteContentTextarea.value;
-        note.derivedTitle = computeDerivedTitle(note.title, note.content);
-        note.updatedAt = now;
-        note.lastVisitedAt = now;
-        if (deferred) {
-          clearTimeout(editorSaveTimer);
-          editorSaveTimer = setTimeout(() => {
-            editorSaveTimer = null;
-            saveNotes();
-          }, 300);
-        } else {
-          clearTimeout(editorSaveTimer);
-          editorSaveTimer = null;
-          saveNotes();
-        }
-      }
+  let endCharIdx = startCharIdx;
+  for (let i = from - 1; i < to; i++) {
+    endCharIdx += lines[i].length + (i < to - 1 ? 1 : 0);
+  }
+
+  scrollTextareaToRange(startCharIdx, endCharIdx);
+  updateWordCharCount();
+  return true;
+}
+
+function updateWordCharCount() {
+  const text = noteContentTextarea.value || '';
+  const chars = text.length;
+  let words = 0;
+  let lines = chars === 0 ? 0 : 1;
+  let inWord = false;
+
+  for (let i = 0; i < chars; i++) {
+    const code = text.charCodeAt(i);
+    if (code === 10) lines++;
+    const isSpace = code === 32 || code === 10 || code === 13 || code === 9 || code === 160;
+    if (isSpace) {
+      inWord = false;
+    } else if (!inWord) {
+      inWord = true;
+      words++;
+    }
+  }
+
+  if (editorScreen.classList.contains('code-mode')) {
+    const curLine = getLineNumberAtPos(text, noteContentTextarea.selectionStart || 0);
+    wordCharCount.textContent = `Ln ${curLine}/${Math.max(1, lines)} · ${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'} · ${lines} ${lines === 1 ? 'line' : 'lines'}`;
+    updateCodeGutter();
+  } else {
+    wordCharCount.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${chars} ${chars === 1 ? 'char' : 'chars'} · ${lines} ${lines === 1 ? 'line' : 'lines'}`;
+  }
+}
+
+function syncActiveNoteFromEditor(deferred = false) {
+  if (!activeNoteId) return;
+  const note = notes.find((n) => n.id === activeNoteId);
+  if (!note) return;
+  const now = Date.now();
+  note.title = noteTitleInput.value;
+  note.content = noteContentTextarea.value;
+  note.derivedTitle = computeDerivedTitle(note.title, note.content);
+  note.updatedAt = now;
+  note.lastVisitedAt = now;
+  if (deferred) {
+    clearTimeout(editorSaveTimer);
+    const saveDelay = note.content.length > 50000 ? 1500 : 300;
+    editorSaveTimer = setTimeout(() => {
+      editorSaveTimer = null;
+      saveNotes();
+    }, saveDelay);
+  } else {
+    clearTimeout(editorSaveTimer);
+    editorSaveTimer = null;
+    saveNotes();
+  }
+}
 
       function createNewNote() {
         if (selectionMode) exitSelectionMode(true);
@@ -3768,12 +3817,22 @@
       });
 
       const handleGotoLine = () => {
-        const val = parseInt(codeGotoLineInput.value, 10);
-        if (!isNaN(val) && val >= 1) {
-          jumpToLine(val);
-          codeGotoLineInput.value = '';
-        }
-      };
+  const raw = codeGotoLineInput.value.trim();
+  if (!raw) return;
+
+  const match = raw.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+  if (!match) {
+    showToast('Enter a line (e.g. 50) or range (e.g. 150-378)', { duration: 2000 });
+    return;
+  }
+
+  const startLine = parseInt(match[1], 10);
+  const endLine = match[2] !== undefined ? parseInt(match[2], 10) : startLine;
+
+  if (jumpToLine(startLine, endLine)) {
+    codeGotoLineInput.value = '';
+  }
+};
       codeGotoLineBtn.addEventListener('click', handleGotoLine);
       codeGotoLineInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -3788,17 +3847,19 @@
         }
       });
 
-      noteContentTextarea.addEventListener('click', () => {
-        if (editorScreen.classList.contains('code-mode')) {
-          updateWordCharCount();
-        }
-      });
+const scheduleCodeStatsUpdate = () => {
+  if (!editorScreen.classList.contains('code-mode')) return;
+  clearTimeout(editorStatsTimer);
+  const delay = (noteContentTextarea.value || '').length > 20000 ? 150 : 0;
+  if (delay === 0) {
+    updateWordCharCount();
+  } else {
+    editorStatsTimer = setTimeout(updateWordCharCount, delay);
+  }
+};
 
-      noteContentTextarea.addEventListener('keyup', () => {
-        if (editorScreen.classList.contains('code-mode')) {
-          updateWordCharCount();
-        }
-      });
+noteContentTextarea.addEventListener('click', scheduleCodeStatsUpdate);
+noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
 
       noteContentTextarea.addEventListener('keydown', (e) => {
         if (e.key === 'Tab' && editorScreen.classList.contains('code-mode')) {
