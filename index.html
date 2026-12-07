@@ -10,7 +10,175 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self';" />
+  <style id="tw-static">
+    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: currentColor; }
+    h1, h2, h3, p { margin: 0; font-size: inherit; font-weight: inherit; }
+    button, input, select, textarea { font-family: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; color: inherit; margin: 0; padding: 0; }
+    button, select { text-transform: none; }
+    button, [type="button"] { -webkit-appearance: button; background-color: transparent; background-image: none; }
+    button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+    svg, img, canvas { display: block; vertical-align: middle; }
+    .fixed { position: fixed; }
+    .absolute { position: absolute; }
+    .relative { position: relative; }
+    .inset-0 { inset: 0px; }
+    .top-12 { top: 3rem; }
+    .right-0 { right: 0px; }
+    .right-6 { right: 1.5rem; }
+    .bottom-6 { bottom: 1.5rem; }
+    .bottom-24 { bottom: 6rem; }
+    .left-1\/2 { left: 50%; }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-5 { margin-bottom: 1.25rem; }
+    .ml-1 { margin-left: 0.25rem; }
+    .ml-1\.5 { margin-left: 0.375rem; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .hidden { display: none; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-4 { height: 1rem; }
+    .h-5 { height: 1.25rem; }
+    .h-7 { height: 1.75rem; }
+    .h-8 { height: 2rem; }
+    .h-9 { height: 2.25rem; }
+    .h-10 { height: 2.5rem; }
+    .h-12 { height: 3rem; }
+    .h-14 { height: 3.5rem; }
+    .h-full { height: 100%; }
+    .max-h-\[82vh\] { max-height: 82vh; }
+    .min-h-0 { min-height: 0px; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .w-5 { width: 1.25rem; }
+    .w-7 { width: 1.75rem; }
+    .w-8 { width: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .w-10 { width: 2.5rem; }
+    .w-12 { width: 3rem; }
+    .w-14 { width: 3.5rem; }
+    .w-24 { width: 6rem; }
+    .w-48 { width: 12rem; }
+    .w-56 { width: 14rem; }
+    .w-64 { width: 16rem; }
+    .w-full { width: 100%; }
+    .min-w-0 { min-width: 0px; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-3xl { max-width: 48rem; }
+    .max-w-\[92vw\] { max-width: 92vw; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .cursor-pointer { cursor: pointer; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-end { justify-content: flex-end; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .whitespace-pre-wrap { white-space: pre-wrap; }
+    .break-words { overflow-wrap: break-word; word-wrap: break-word; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-none { border-style: none; border-width: 0; }
+    .border-white\/10 { border-color: rgba(255, 255, 255, 0.1); }
+    .bg-transparent { background-color: transparent; }
+    .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-24 { padding-top: 6rem; padding-bottom: 6rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pb-10 { padding-bottom: 2.5rem; }
+    .pb-24 { padding-bottom: 6rem; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-\[13px\] { font-size: 13px; }
+    .text-\[14\.5px\] { font-size: 14.5px; }
+    .text-\[15px\] { font-size: 15px; }
+    .text-\[16px\] { font-size: 16px; }
+    .text-\[17px\] { font-size: 17px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .uppercase { text-transform: uppercase; }
+    .leading-none { line-height: 1; }
+    .leading-snug { line-height: 1.375; }
+    .leading-relaxed { line-height: 1.625; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .text-white { color: #ffffff; }
+    .underline { text-decoration-line: underline; }
+    .accent-sky-400 { accent-color: #38bdf8; }
+    .opacity-35 { opacity: 0.35; }
+    .opacity-40 { opacity: 0.4; }
+    .opacity-60 { opacity: 0.6; }
+    .opacity-80 { opacity: 0.8; }
+    .opacity-100 { opacity: 1; }
+    .outline-none { outline: 2px solid transparent; outline-offset: 2px; }
+    .transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+    .hover\:bg-white\/20:hover { background-color: rgba(255, 255, 255, 0.2); }
+    .hover\:opacity-90:hover { opacity: 0.9; }
+    .hover\:opacity-100:hover { opacity: 1; }
+    .active\:scale-\[0\.99\]:active { transform: scale(0.99); }
+    @media (min-width: 640px) {
+      .sm\:right-\[max\(1\.5rem\,calc\(50\%-22rem\)\)\] { right: max(1.5rem, calc(50% - 22rem)); }
+    }
+  </style>
   <style>
     :root {
       --bg-app: #f7f7f5;
@@ -1495,7 +1663,7 @@
     <footer class="px-3 py-1.5 text-left text-xs shrink-0 select-none border-t flex items-center justify-between gap-1.5" style="color: var(--text-muted); border-color: var(--border-subtle);">
       <span id="wordCharCount" class="truncate">Ln: 1/1 · W: 0 · C: 0</span>
       <div id="richToolbar" class="flex items-center gap-1 shrink-0">
-        <input id="insertImageInput" type="file" accept="image/*" class="hidden" />
+        <input id="insertImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
         <button id="richImgBtn" type="button" class="rich-tool-btn" aria-label="Insert picture" title="Insert picture">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
         </button>
@@ -1730,6 +1898,19 @@
       <div class="flex items-center justify-end gap-2">
         <button id="binConfirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium" style="color: var(--text-secondary); border: 1px solid var(--border-subtle);">Cancel</button>
         <button id="binConfirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold" style="background: var(--danger); color: #ffffff;">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- File Overwrite Permission Modal (Android / Play Store Folder Saver) -->
+  <div id="fileOverwriteModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="fileOverwriteTitle">
+    <div class="modal-card w-full max-w-sm rounded-2xl p-5 flex flex-col gap-3">
+      <h3 id="fileOverwriteTitle" class="text-base font-semibold" style="color: var(--text-primary);">File already exists</h3>
+      <p id="fileOverwriteMessage" class="text-sm leading-relaxed" style="color: var(--text-secondary);"></p>
+      <div class="flex flex-col gap-2 mt-1">
+        <button id="fileOverwriteCopyBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold transition" style="background: var(--toggle-thumb-active); color: #121212;">Save as New Copy</button>
+        <button id="fileOverwriteReplaceBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-sm font-medium border transition" style="border-color: var(--danger); color: var(--danger);">Overwrite Existing File</button>
+        <button id="fileOverwriteCancelBtn" type="button" class="w-full py-2 px-4 rounded-xl text-sm font-medium" style="color: var(--text-secondary); border: 1px solid var(--border-subtle);">Cancel</button>
       </div>
     </div>
   </div>
@@ -1971,6 +2152,111 @@
         return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       }
 
+      const SAFE_IMG_DATA_URL_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i;
+      const DROP_HTML_TAGS = new Set([
+        'SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH',
+        'LINK', 'META', 'BASE', 'FORM', 'INPUT', 'BUTTON', 'SELECT',
+        'TEXTAREA', 'TEMPLATE', 'NOSCRIPT', 'AUDIO', 'VIDEO', 'SOURCE', 'CANVAS'
+      ]);
+
+      function sanitizeRichHtml(rawHtml) {
+        if (!rawHtml || typeof rawHtml !== 'string') return '';
+        try {
+          const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+          const outDoc = document.implementation.createHTMLDocument('');
+          const root = outDoc.createElement('div');
+
+          const cleanNode = (node, parent) => {
+            if (node.nodeType === 3) {
+              parent.appendChild(outDoc.createTextNode(node.nodeValue || ''));
+              return;
+            }
+            if (node.nodeType !== 1) return;
+            const tag = node.tagName.toUpperCase();
+            if (DROP_HTML_TAGS.has(tag)) return;
+
+            if (tag === 'BR') {
+              parent.appendChild(outDoc.createElement('br'));
+              return;
+            }
+
+            if (tag === 'IMG') {
+              const src = (node.getAttribute('src') || '').trim();
+              if (!SAFE_IMG_DATA_URL_RE.test(src)) return;
+              const img = outDoc.createElement('img');
+              img.setAttribute('src', src);
+              const alt = (node.getAttribute('alt') || 'Image').slice(0, 120);
+              img.setAttribute('alt', alt);
+              img.setAttribute('draggable', 'false');
+              parent.appendChild(img);
+              return;
+            }
+
+            if (tag === 'B' || tag === 'STRONG') {
+              const el = outDoc.createElement('b');
+              for (const ch of Array.from(node.childNodes)) cleanNode(ch, el);
+              parent.appendChild(el);
+              return;
+            }
+
+            if (tag === 'SPAN') {
+              const rawSize = node.style && node.style.fontSize ? parseFloat(node.style.fontSize) : NaN;
+              if (Number.isFinite(rawSize) && rawSize >= 10 && rawSize <= 36) {
+                const el = outDoc.createElement('span');
+                el.style.fontSize = `${Math.round(rawSize)}px`;
+                for (const ch of Array.from(node.childNodes)) cleanNode(ch, el);
+                parent.appendChild(el);
+              } else {
+                for (const ch of Array.from(node.childNodes)) cleanNode(ch, parent);
+              }
+              return;
+            }
+
+            if (tag === 'DIV' || tag === 'P') {
+              const el = outDoc.createElement('div');
+              const cls = node.classList;
+              if (cls && (cls.contains('note-img-row') || cls.contains('note-img-block'))) {
+                el.className = cls.contains('note-img-row') ? 'note-img-row' : 'note-img-block';
+                el.setAttribute('contenteditable', 'false');
+                const align = (node.getAttribute('data-align') || '').toLowerCase();
+                el.setAttribute('data-align', (align === 'left' || align === 'right' || align === 'center') ? align : 'center');
+                const rawPct = parseFloat(node.getAttribute('data-width-pct') || '');
+                if (Number.isFinite(rawPct)) {
+                  const pct = Math.max(15, Math.min(100, Math.round(rawPct)));
+                  el.setAttribute('data-width-pct', String(pct));
+                }
+              } else if (cls && cls.contains('note-img-item')) {
+                el.className = 'note-img-item';
+                const rawPct = parseFloat(node.getAttribute('data-width-pct') || (node.style && node.style.width) || '100');
+                const pct = Number.isFinite(rawPct) ? Math.max(15, Math.min(100, Math.round(rawPct))) : 100;
+                el.setAttribute('data-width-pct', String(pct));
+                el.style.width = `${pct}%`;
+              } else {
+                const ta = (node.style && node.style.textAlign || '').toLowerCase();
+                if (ta === 'left' || ta === 'center' || ta === 'right') {
+                  el.style.textAlign = ta;
+                }
+                const fs = node.style && node.style.fontSize ? parseFloat(node.style.fontSize) : NaN;
+                if (Number.isFinite(fs) && fs >= 10 && fs <= 36) {
+                  el.style.fontSize = `${Math.round(fs)}px`;
+                }
+              }
+              for (const ch of Array.from(node.childNodes)) cleanNode(ch, el);
+              parent.appendChild(el);
+              return;
+            }
+
+            // Unwrap any other benign container tags (e.g. li, h1-h6, a, font) preserving safe text
+            for (const ch of Array.from(node.childNodes)) cleanNode(ch, parent);
+          };
+
+          for (const ch of Array.from(doc.body.childNodes)) cleanNode(ch, root);
+          return root.innerHTML;
+        } catch (_) {
+          return '';
+        }
+      }
+
 function computeDerivedTitle(title, content) {
   const cleanTitle = (title || '').trim();
   if (cleanTitle) return cleanTitle;
@@ -2000,7 +2286,7 @@ function computeDerivedTitle(title, content) {
           title,
           derivedTitle,
           content,
-          richHtml: typeof raw.richHtml === 'string' ? raw.richHtml : '',
+          richHtml: typeof raw.richHtml === 'string' ? sanitizeRichHtml(raw.richHtml) : '',
           pinned: Boolean(raw.pinned),
           zone: raw.zone === 'code' ? 'code' : (raw.zone === 'notes' ? 'notes' : (raw.isCode ? 'code' : 'notes')),
           codeView: typeof raw.codeView === 'boolean' ? raw.codeView : Boolean(raw.isCode),
@@ -2051,8 +2337,52 @@ function computeDerivedTitle(title, content) {
         return base || 'note';
       }
 
-      /* ================= FILE EXPORT (AUTO SUBFOLDER HOOK + DIRECT DOWNLOAD) ================= */
-      async function bytesToBase64(data) {
+      /* ================= FILE EXPORT (PLAY STORE ANDROID FOLDER SAVER + PWA FALLBACK) ================= */
+      const fileOverwriteModal = $('fileOverwriteModal');
+      const fileOverwriteMessage = $('fileOverwriteMessage');
+      const fileOverwriteCopyBtn = $('fileOverwriteCopyBtn');
+      const fileOverwriteReplaceBtn = $('fileOverwriteReplaceBtn');
+      const fileOverwriteCancelBtn = $('fileOverwriteCancelBtn');
+      let fileOverwriteResolver = null;
+
+      function closeFileOverwriteModal(choice = 'cancel', popHistory = true) {
+        if (!fileOverwriteModal || fileOverwriteModal.classList.contains('hidden')) return;
+        fileOverwriteModal.classList.add('hidden');
+        if (popHistory) popHistoryLayerSilently();
+        const resolve = fileOverwriteResolver;
+        fileOverwriteResolver = null;
+        if (resolve) resolve(choice);
+      }
+
+      function promptFileOverwrite(folderDisplay, filename) {
+        if (!fileOverwriteModal) return Promise.resolve('copy');
+        return new Promise((resolve) => {
+          fileOverwriteResolver = resolve;
+          fileOverwriteMessage.textContent = `"${filename}" already exists in ${folderDisplay}. Would you like to save a new copy or overwrite it?`;
+          fileOverwriteModal.classList.remove('hidden');
+          pushHistoryLayer('overwrite-modal');
+          fileOverwriteCopyBtn.focus();
+        });
+      }
+
+      if (fileOverwriteCopyBtn) fileOverwriteCopyBtn.addEventListener('click', () => closeFileOverwriteModal('copy', true));
+      if (fileOverwriteReplaceBtn) fileOverwriteReplaceBtn.addEventListener('click', () => closeFileOverwriteModal('overwrite', true));
+      if (fileOverwriteCancelBtn) fileOverwriteCancelBtn.addEventListener('click', () => closeFileOverwriteModal('cancel', true));
+      if (fileOverwriteModal) {
+        fileOverwriteModal.addEventListener('click', (e) => {
+          if (e.target === fileOverwriteModal) closeFileOverwriteModal('cancel', true);
+        });
+      }
+
+      function splitFilenameExt(filename) {
+        const dot = filename.lastIndexOf('.');
+        if (dot > 0 && dot < filename.length - 1) {
+          return { stem: filename.slice(0, dot), ext: filename.slice(dot) };
+        }
+        return { stem: filename, ext: '' };
+      }
+
+      function bytesToBase64(data) {
         const bytes = data instanceof Uint8Array ? data : new TextEncoder().encode(String(data));
         let binary = '';
         const chunk = 0x8000;
@@ -2062,31 +2392,90 @@ function computeDerivedTitle(title, content) {
         return btoa(binary);
       }
 
+      async function capFileExists(capFs, fullPath) {
+        try {
+          if (typeof capFs.stat === 'function') {
+            await capFs.stat({ path: fullPath, directory: 'EXTERNAL_STORAGE' });
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
       async function downloadFile(filename, content, mimeType, category = 'downloads') {
         const subFolder = category === 'backups' ? 'Backups' : 'Downloads';
         const targetFolder = `Notepad/${subFolder}`;
+        const fullFolderPath = `Download/${targetFolder}`;
+        const displayFolder = `Internal Storage/${fullFolderPath}`;
 
-        // Native wrapper hook (if packaged with Capacitor / Android WebView bridge)
-        try {
-          if (window.AndroidNotepad && typeof window.AndroidNotepad.saveToDownloads === 'function') {
-            const b64 = await bytesToBase64(content);
-            const ok = window.AndroidNotepad.saveToDownloads(targetFolder, filename, mimeType, b64);
-            if (ok) return { savedToFolder: true, folderName: `Download/${targetFolder}` };
+        // 1. Custom Android WebView bridge (Play Store TWA / WebView wrapper)
+        if (window.AndroidNotepad && typeof window.AndroidNotepad.saveToDownloads === 'function') {
+          try {
+            if (typeof window.AndroidNotepad.ensureFolder === 'function') {
+              window.AndroidNotepad.ensureFolder(targetFolder);
+            }
+            let finalName = filename;
+            let allowOverwrite = false;
+            if (typeof window.AndroidNotepad.fileExists === 'function' && window.AndroidNotepad.fileExists(targetFolder, finalName)) {
+              const decision = await promptFileOverwrite(displayFolder, finalName);
+              if (decision === 'cancel') {
+                return { savedToFolder: false, folderName: '', filename: finalName, cancelled: true };
+              }
+              if (decision === 'overwrite') {
+                allowOverwrite = true;
+              } else {
+                const { stem, ext } = splitFilenameExt(filename);
+                let n = 1;
+                while (n < 1000 && window.AndroidNotepad.fileExists(targetFolder, `${stem} (${n})${ext}`)) n++;
+                finalName = `${stem} (${n})${ext}`;
+              }
+            }
+            const b64 = bytesToBase64(content);
+            const ok = window.AndroidNotepad.saveToDownloads(targetFolder, finalName, mimeType, b64, allowOverwrite);
+            if (ok) return { savedToFolder: true, folderName: fullFolderPath, filename: finalName, cancelled: false };
+          } catch (err) {
+            console.error('AndroidNotepad save failed:', err);
           }
-          const capFs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
-          if (capFs && typeof capFs.writeFile === 'function') {
-            const b64 = await bytesToBase64(content);
+        }
+
+        // 2. Capacitor Filesystem bridge (Play Store Capacitor Android wrapper)
+        const capFs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+        if (capFs && typeof capFs.writeFile === 'function') {
+          try {
+            // Ensure Internal Storage/Download/Notepad/{Downloads|Backups} exists
+            if (typeof capFs.mkdir === 'function') {
+              try {
+                await capFs.mkdir({ path: fullFolderPath, directory: 'EXTERNAL_STORAGE', recursive: true });
+              } catch (_) {}
+            }
+            let finalName = filename;
+            const exists = await capFileExists(capFs, `${fullFolderPath}/${finalName}`);
+            if (exists) {
+              const decision = await promptFileOverwrite(displayFolder, finalName);
+              if (decision === 'cancel') {
+                return { savedToFolder: false, folderName: '', filename: finalName, cancelled: true };
+              }
+              if (decision === 'copy') {
+                const { stem, ext } = splitFilenameExt(filename);
+                let n = 1;
+                while (n < 1000 && (await capFileExists(capFs, `${fullFolderPath}/${stem} (${n})${ext}`))) n++;
+                finalName = `${stem} (${n})${ext}`;
+              }
+            }
+            const b64 = bytesToBase64(content);
             await capFs.writeFile({
-              path: `Download/${targetFolder}/${filename}`,
+              path: `${fullFolderPath}/${finalName}`,
               data: b64,
               directory: 'EXTERNAL_STORAGE',
               recursive: true
             });
-            return { savedToFolder: true, folderName: `Download/${targetFolder}` };
+            return { savedToFolder: true, folderName: fullFolderPath, filename: finalName, cancelled: false };
+          } catch (err) {
+            console.error('Capacitor Filesystem save failed:', err);
           }
-        } catch (_) {}
+        }
 
-        // Standard browser / PWA direct download (saves straight to Downloads without prompting)
+        // 3. Standard browser / PWA direct download fallback
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2096,29 +2485,7 @@ function computeDerivedTitle(title, content) {
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        return { savedToFolder: false, folderName: '' };
-      }
-
-      async function copyTextSafe(text) {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-            return true;
-          }
-        } catch (_) {}
-        try {
-          const helper = document.createElement('textarea');
-          helper.value = text;
-          helper.style.position = 'fixed';
-          helper.style.opacity = '0';
-          document.body.appendChild(helper);
-          helper.select();
-          const ok = document.execCommand('copy');
-          document.body.removeChild(helper);
-          return ok;
-        } catch (_) {
-          return false;
-        }
+        return { savedToFolder: false, folderName: '', filename, cancelled: false };
       }
 
       function announceSR(text) {
@@ -2152,6 +2519,8 @@ function computeDerivedTitle(title, content) {
         document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         darkModeSwitch.setAttribute('aria-checked', String(isDark));
         darkModeMenuBtn.setAttribute('aria-checked', String(isDark));
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute('content', isDark ? '#1e1e1e' : '#ffffff');
       }
 
       function initTheme() {
@@ -2177,39 +2546,152 @@ function computeDerivedTitle(title, content) {
         } catch (_) {}
       }
 
-      /* ================= STORAGE ================= */
-      function loadNotes() {
-        let raw = null;
+      /* ================= STORAGE (INDEXEDDB + AUTOMATIC LOCALSTORAGE MIGRATION) ================= */
+      const IDB_NAME = 'notepad_pwa_db';
+      const IDB_VERSION = 1;
+      const IDB_STORE = 'kv';
+      let idbInstance = null;
+      let idbAvailable = typeof indexedDB !== 'undefined';
+
+      function openNotepadDB() {
+        if (!idbAvailable) return Promise.resolve(null);
+        if (idbInstance) return Promise.resolve(idbInstance);
+        return new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = () => {
+              idbInstance = req.result;
+              idbInstance.onclose = () => { idbInstance = null; };
+              resolve(idbInstance);
+            };
+            req.onerror = () => {
+              idbAvailable = false;
+              resolve(null);
+            };
+          } catch (_) {
+            idbAvailable = false;
+            resolve(null);
+          }
+        });
+      }
+
+      function idbGet(key) {
+        return openNotepadDB().then((db) => {
+          if (!db) return undefined;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(IDB_STORE, 'readonly');
+              const req = tx.objectStore(IDB_STORE).get(key);
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = () => resolve(undefined);
+            } catch (_) {
+              resolve(undefined);
+            }
+          });
+        });
+      }
+
+      function idbSet(key, value) {
+        return openNotepadDB().then((db) => {
+          if (!db) return false;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).put(value, key);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+              tx.onabort = () => resolve(false);
+            } catch (_) {
+              resolve(false);
+            }
+          });
+        });
+      }
+
+      function loadNotesFromLocalStorage() {
         try {
-          raw = localStorage.getItem(STORAGE_KEY_NOTES);
+          let raw = localStorage.getItem(STORAGE_KEY_NOTES);
           if (!raw) {
             for (const key of LEGACY_STORAGE_KEYS) {
               const legacy = localStorage.getItem(key);
-              if (legacy) {
-                raw = legacy;
-                break;
-              }
+              if (legacy) { raw = legacy; break; }
             }
           }
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              notes = parsed.map(normalizeNote);
-              return;
-            }
+            if (Array.isArray(parsed)) return parsed.map(normalizeNote);
           }
         } catch (err) {
-          console.error('Failed to load notes:', err);
+          console.error('Failed to load notes from localStorage:', err);
+        }
+        return null;
+      }
+
+      async function loadNotes() {
+        try {
+          const fromDb = await idbGet(STORAGE_KEY_NOTES);
+          if (Array.isArray(fromDb)) {
+            notes = fromDb.map(normalizeNote);
+            return;
+          }
+        } catch (err) {
+          console.error('Failed to load notes from IndexedDB:', err);
+        }
+        const fromLs = loadNotesFromLocalStorage();
+        if (fromLs) {
+          notes = fromLs;
+          // One-time automatic migration into IndexedDB
+          const migrated = await idbSet(STORAGE_KEY_NOTES, notes);
+          if (migrated) {
+            try {
+              localStorage.removeItem(STORAGE_KEY_NOTES);
+              LEGACY_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
+            } catch (_) {}
+          }
+          return;
         }
         notes = [];
       }
 
+      let idbSaveNotesQueued = false;
       function saveNotes() {
-        try {
-          localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(notes));
-          if (toastPersistent) {
-            hideToast(true);
+        const snapshot = notes;
+        if (idbAvailable) {
+          if (!idbSaveNotesQueued) {
+            idbSaveNotesQueued = true;
+            idbSet(STORAGE_KEY_NOTES, snapshot).then((ok) => {
+              idbSaveNotesQueued = false;
+              if (ok) {
+                if (toastPersistent) hideToast(true);
+              } else {
+                // Fallback to localStorage if IDB write fails
+                try {
+                  localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(snapshot));
+                  if (toastPersistent) hideToast(true);
+                } catch (err) {
+                  console.error('Storage quota error:', err);
+                  showToast('Storage full — export a backup now', {
+                    actionLabel: 'Export',
+                    persistent: true,
+                    onAction: () => openBackupModal(document.activeElement)
+                  });
+                }
+              }
+            });
+          } else {
+            idbSet(STORAGE_KEY_NOTES, snapshot);
           }
+          return true;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(snapshot));
+          if (toastPersistent) hideToast(true);
           return true;
         } catch (err) {
           console.error('Storage quota error:', err);
@@ -2224,7 +2706,22 @@ function computeDerivedTitle(title, content) {
 
 
       /* ================= BIN (30-DAY TRASH) ================= */
-      function loadBinNotes() {
+      async function loadBinNotes() {
+        try {
+          const fromDb = await idbGet(STORAGE_KEY_BIN);
+          if (Array.isArray(fromDb)) {
+            binNotes = fromDb.map((item) => {
+              const n = normalizeNote(item);
+              n.deletedAt = Number(item.deletedAt) || Date.now();
+              return n;
+            });
+            purgeExpiredBinNotes(false);
+            updateBinMenuBadge();
+            return;
+          }
+        } catch (err) {
+          console.error('Failed to load bin notes from IndexedDB:', err);
+        }
         try {
           const raw = localStorage.getItem(STORAGE_KEY_BIN);
           if (raw) {
@@ -2236,6 +2733,10 @@ function computeDerivedTitle(title, content) {
                 return n;
               });
               purgeExpiredBinNotes(false);
+              const migrated = await idbSet(STORAGE_KEY_BIN, binNotes);
+              if (migrated) {
+                try { localStorage.removeItem(STORAGE_KEY_BIN); } catch (_) {}
+              }
               updateBinMenuBadge();
               return;
             }
@@ -2248,12 +2749,27 @@ function computeDerivedTitle(title, content) {
       }
 
       function saveBinNotes() {
+        updateBinMenuBadge();
+        const snapshot = binNotes;
+        if (idbAvailable) {
+          idbSet(STORAGE_KEY_BIN, snapshot).then((ok) => {
+            if (!ok) {
+              try {
+                localStorage.setItem(STORAGE_KEY_BIN, JSON.stringify(snapshot));
+              } catch (err) {
+                console.error('Failed to save bin notes:', err);
+                showToast('Storage full — could not save Bin changes', { duration: 4000 });
+              }
+            }
+          });
+          return true;
+        }
         try {
-          localStorage.setItem(STORAGE_KEY_BIN, JSON.stringify(binNotes));
-          updateBinMenuBadge();
+          localStorage.setItem(STORAGE_KEY_BIN, JSON.stringify(snapshot));
           return true;
         } catch (err) {
           console.error('Failed to save bin notes:', err);
+          showToast('Storage full — could not save Bin changes', { duration: 4000 });
           return false;
         }
       }
@@ -2828,6 +3344,7 @@ function computeDerivedTitle(title, content) {
           this.pendingSpecialEvent = null;
           this.deferredTimer = null;
           this.deferredGroupType = null;
+          this.richDeferredTimer = null;
           this.bindEvents();
         }
 
@@ -2857,11 +3374,17 @@ function computeDerivedTitle(title, content) {
           this.pendingInputData = null;
           this.pendingSpecialEvent = null;
           if (this.deferredTimer) { clearTimeout(this.deferredTimer); this.deferredTimer = null; }
+          if (this.richDeferredTimer) { clearTimeout(this.richDeferredTimer); this.richDeferredTimer = null; }
           this.deferredGroupType = null;
           this.syncButtons();
         }
 
         flushDeferred() {
+          if (this.richDeferredTimer) {
+            clearTimeout(this.richDeferredTimer);
+            this.richDeferredTimer = null;
+            this.recordRichChangeImmediate();
+          }
           if (!this.deferredTimer) return;
           clearTimeout(this.deferredTimer);
           this.deferredTimer = null;
@@ -2890,8 +3413,8 @@ function computeDerivedTitle(title, content) {
   this.history.push(snap);
   this.index = this.history.length - 1;
 
-  const len = snap.value.length;
-  const maxEntries = len > 50000 ? 15 : (len > 15000 ? 40 : MAX_HISTORY);
+  const totalSize = (snap.value ? snap.value.length : 0) + (snap.html ? snap.html.length : 0);
+  const maxEntries = totalSize > 500000 ? 8 : (totalSize > 50000 ? 15 : (totalSize > 15000 ? 40 : MAX_HISTORY));
   if (this.history.length > maxEntries) {
     const overflow = this.history.length - maxEntries;
     this.history.splice(0, overflow);
@@ -2914,7 +3437,8 @@ function computeDerivedTitle(title, content) {
           return false;
         }
 
-        recordRichChange() {
+        recordRichChangeImmediate() {
+          if (!isRichMode()) return;
           const htmlSnap = richEditor.innerHTML;
           const textSnap = getRichPlainText();
           const currentSaved = this.history[this.index];
@@ -2926,6 +3450,23 @@ function computeDerivedTitle(title, content) {
             selectionStart: textSnap.length,
             selectionEnd: textSnap.length
           }, 'atomic');
+        }
+
+        recordRichChange(immediate = true) {
+          if (immediate) {
+            if (this.richDeferredTimer) {
+              clearTimeout(this.richDeferredTimer);
+              this.richDeferredTimer = null;
+            }
+            this.recordRichChangeImmediate();
+            return;
+          }
+          clearTimeout(this.richDeferredTimer);
+          this.richDeferredTimer = setTimeout(() => {
+            this.richDeferredTimer = null;
+            this.recordRichChangeImmediate();
+          }, 350);
+          if (undoBtn.disabled) undoBtn.disabled = false;
         }
 
         recordInputImmediate(groupType) {
@@ -2983,7 +3524,7 @@ function computeDerivedTitle(title, content) {
         }
 
         undo() {
-          if (this.deferredTimer) this.flushDeferred();
+          if (this.deferredTimer || this.richDeferredTimer) this.flushDeferred();
           if (!this.canUndo()) return false;
           this.consecutiveUndos += 1;
 
@@ -3030,7 +3571,7 @@ function computeDerivedTitle(title, content) {
         }
 
         redo() {
-          if (this.deferredTimer) this.flushDeferred();
+          if (this.deferredTimer || this.richDeferredTimer) this.flushDeferred();
           if (!this.canRedo()) return false;
           this.consecutiveUndos = 0;
           this.index += 1;
@@ -3224,24 +3765,6 @@ this.ta.addEventListener('paste', (e) => {
       });
 
       /* ================= SMART SEARCH & RANKING ================= */
-      function scoreTokenInText(textLower, token, baseStart, baseWord, baseContains) {
-        if (!textLower) return null;
-        if (textLower.startsWith(token)) {
-          return { score: baseStart, idx: 0 };
-        }
-        const wordRegex = new RegExp(`(?:^|[\\s\\p{P}])${escapeRegex(token)}`, 'u');
-        const wordMatch = wordRegex.exec(textLower);
-        if (wordMatch) {
-          const exactIdx = textLower.indexOf(token, wordMatch.index);
-          return { score: baseWord, idx: exactIdx };
-        }
-        const containsIdx = textLower.indexOf(token);
-        if (containsIdx !== -1) {
-          return { score: baseContains, idx: containsIdx };
-        }
-        return null;
-      }
-
       function findPhraseMatch(text, query) {
         if (!text || !query) return null;
         const lower = text.toLowerCase();
@@ -3476,28 +3999,46 @@ this.ta.addEventListener('paste', (e) => {
       }
 
       /* ================= SWIPE-TO-DELETE (4s FADE + UNDO) ================= */
+      const pendingSwipeDeletes = new Map();
+
+      function commitSwipeDelete(noteId) {
+        const entry = pendingSwipeDeletes.get(noteId);
+        if (entry) {
+          clearTimeout(entry.timer);
+          pendingSwipeDeletes.delete(noteId);
+        }
+        const idx = notes.findIndex((n) => n.id === noteId);
+        if (idx !== -1) {
+          const [removed] = notes.splice(idx, 1);
+          moveNotesToBin([removed]);
+          saveNotes();
+          renderList();
+        }
+      }
+
       function swipeDeleteNote(row, noteId) {
+        // Commit any earlier pending swipe so its Undo isn't silently orphaned
+        for (const existingId of Array.from(pendingSwipeDeletes.keys())) {
+          if (existingId !== noteId) commitSwipeDelete(existingId);
+        }
+
         row.style.transform = '';
         row.classList.add('swiping-delete');
-        let undone = false;
 
         const deleteTimer = setTimeout(() => {
-          if (undone) return;
-          const idx = notes.findIndex((n) => n.id === noteId);
-          if (idx !== -1) {
-            const [removed] = notes.splice(idx, 1);
-            moveNotesToBin([removed]);
-            saveNotes();
-            renderList();
-          }
+          commitSwipeDelete(noteId);
         }, 4000);
+        pendingSwipeDeletes.set(noteId, { timer: deleteTimer, row });
 
         showToast('Note deleting…', {
           actionLabel: 'Undo',
           duration: 4000,
           onAction: () => {
-            undone = true;
-            clearTimeout(deleteTimer);
+            const entry = pendingSwipeDeletes.get(noteId);
+            if (entry) {
+              clearTimeout(entry.timer);
+              pendingSwipeDeletes.delete(noteId);
+            }
             row.classList.remove('swiping-delete');
             row.style.opacity = '1';
           }
@@ -3643,8 +4184,10 @@ this.ta.addEventListener('paste', (e) => {
           showToast('Switch sort to Manual to reorder');
           return;
         }
-        const pinned = notes.filter((n) => n.pinned);
-        const unpinned = notes.filter((n) => !n.pinned);
+        const zoneNotes = getZoneNotes();
+        const otherZoneNotes = notes.filter((n) => (activeZone === 'code' ? n.zone !== 'code' : n.zone === 'code'));
+        const pinned = zoneNotes.filter((n) => n.pinned);
+        const unpinned = zoneNotes.filter((n) => !n.pinned);
         const ordered = [...pinned, ...unpinned];
         const idx = ordered.findIndex((n) => n.id === noteId);
         if (idx === -1) return;
@@ -3655,7 +4198,7 @@ this.ta.addEventListener('paste', (e) => {
 
         const [moved] = ordered.splice(idx, 1);
         ordered.splice(targetIdx, 0, moved);
-        notes = ordered;
+        notes = [...ordered, ...otherZoneNotes];
         saveNotes();
         renderList();
 
@@ -4011,7 +4554,12 @@ this.ta.addEventListener('paste', (e) => {
           renderList();
         };
         clearTimeout(searchDebounceTimer);
-        if (notes.length > 500) {
+        let totalChars = 0;
+        for (let i = 0; i < notes.length; i++) {
+          totalChars += (notes[i].content ? notes[i].content.length : 0);
+          if (totalChars > 50000) break;
+        }
+        if (notes.length > 100 || totalChars > 50000) {
           searchDebounceTimer = setTimeout(run, 120);
         } else {
           run();
@@ -4192,14 +4740,6 @@ this.ta.addEventListener('paste', (e) => {
         codeCharWidthCacheSize = codeFontSize;
         codeCharWidthPx = w > 1 ? w : codeFontSize * 0.61;
         return codeCharWidthPx;
-      }
-
-      function computeLineCols(line) {
-        let cols = 0;
-        for (let i = 0; i < line.length; i++) {
-          cols += line.charCodeAt(i) === 9 ? 2 : 1;
-        }
-        return cols;
       }
 
       let codeCachedLineOffsets = null;
@@ -4670,6 +5210,19 @@ this.ta.addEventListener('paste', (e) => {
         }
 
         if (isWrap) {
+          // Guard against DOM freeze when wrapping very large files (>2000 lines)
+          if (totalLines > 2000) {
+            editorScreen.classList.add('code-plain');
+            if (codeHighlightContent.firstChild) codeHighlightContent.textContent = '';
+            codeScrollInner.style.width = '100%';
+            codeScrollInner.style.height = '100%';
+            codeScrollInner.style.minHeight = '100%';
+            codeAppliedInnerW = 0;
+            codeAppliedInnerH = 0;
+            codeLastRenderKey = '';
+            return;
+          }
+          editorScreen.classList.toggle('code-plain', !codeColorEnabled);
           codeScrollInner.style.width = '100%';
           codeScrollInner.style.height = 'auto';
           codeScrollInner.style.minHeight = '100%';
@@ -5373,7 +5926,7 @@ function syncActiveNoteFromEditor(deferred = false) {
         if (note.codeView) {
           richEditor.innerHTML = '';
         } else {
-          richEditor.innerHTML = note.richHtml || plainTextToRichHtml(note.content || '');
+          richEditor.innerHTML = (note.richHtml ? sanitizeRichHtml(note.richHtml) : '') || plainTextToRichHtml(note.content || '');
           if (typeof normalizeImageBlocks === 'function') normalizeImageBlocks();
         }
         resetFormattingToggles();
@@ -5416,6 +5969,8 @@ function syncActiveNoteFromEditor(deferred = false) {
 
       function closeEditor(popHistory = true) {
         if (!activeNoteId) return;
+        clearTimeout(editorSaveTimer);
+        editorSaveTimer = null;
         if (undoManager && typeof undoManager.flushDeferred === 'function') undoManager.flushDeferred();
         closeAllMenus();
         closeEditorSearch();
@@ -5457,6 +6012,8 @@ function syncActiveNoteFromEditor(deferred = false) {
 
       function deleteActiveNote() {
         if (!activeNoteId) return;
+        clearTimeout(editorSaveTimer);
+        editorSaveTimer = null;
         cleanupDrag();
         closeAllMenus();
         closeEditorSearch();
@@ -5493,12 +6050,6 @@ function syncActiveNoteFromEditor(deferred = false) {
             }
           });
         }
-      }
-
-      function getActiveNoteFormattedText() {
-        const title = (noteTitleInput.value || '').trim() || computeDerivedTitle('', noteContentTextarea.value) || 'Untitled note';
-        const body = noteContentTextarea.value || '';
-        return `${title}\n\n${body}`;
       }
 
       noteTitleInput.addEventListener('input', () => {
@@ -5758,12 +6309,12 @@ function syncActiveNoteFromEditor(deferred = false) {
         editorTouchMoved = false;
         editorSuppressNextContextMenu = false;
 
-        // If user long-presses on written words, let phone's native menu handle it completely
-        if (isPointOnWrittenWord(noteContentTextarea, touch.clientX, touch.clientY)) {
+        // Skip custom mirror hit-test on very large notes (>40K chars) to prevent main-thread layout stalls
+        if ((noteContentTextarea.textLength || 0) > 40000) {
           return;
         }
 
-        // Empty space long-press: snapshot current cursor position before browser moves it
+        // Snapshot current cursor position before browser moves it; defer expensive hit-test until hold completes
         if (document.activeElement === noteContentTextarea) {
           editorSavedCaretStart = noteContentTextarea.selectionStart || 0;
           editorSavedCaretEnd = noteContentTextarea.selectionEnd || 0;
@@ -5778,6 +6329,9 @@ function syncActiveNoteFromEditor(deferred = false) {
         editorLpTimer = setTimeout(() => {
           editorLpTimer = null;
           editorEmptySpaceHold = false;
+          if (isPointOnWrittenWord(noteContentTextarea, editorLpStartX, editorLpStartY)) {
+            return;
+          }
           editorLpTriggered = true;
           editorSuppressNextContextMenu = true;
           editorPopupOpenedAt = Date.now();
@@ -6098,8 +6652,16 @@ function syncActiveNoteFromEditor(deferred = false) {
         }
       });
 
-      // Keep cursor in search bar while typing; only update match count
-      editorSearchInput.addEventListener('input', () => updateEditorSearchMatches(false));
+      // Keep cursor in search bar while typing; debounce on large notes (>20K chars)
+      let editorSearchDebounceTimer = null;
+      editorSearchInput.addEventListener('input', () => {
+        clearTimeout(editorSearchDebounceTimer);
+        if ((noteContentTextarea.textLength || 0) > 20000) {
+          editorSearchDebounceTimer = setTimeout(() => updateEditorSearchMatches(false), 180);
+        } else {
+          updateEditorSearchMatches(false);
+        }
+      });
 
       editorSearchGoBtn.addEventListener('click', runEditorSearch);
 
@@ -6289,7 +6851,13 @@ function syncActiveNoteFromEditor(deferred = false) {
         if (!note) return;
 
         if (isRichMode()) {
-          note.richHtml = richEditor.innerHTML;
+          const curRich = richEditor.innerHTML;
+          if (noteHasImages(curRich)) {
+            closeAllMenus();
+            showToast('Remove images to switch to Code View', { duration: 2400 });
+            return;
+          }
+          note.richHtml = curRich;
           note.content = getRichPlainText();
           noteContentTextarea.value = note.content;
         } else {
@@ -6467,13 +7035,51 @@ function syncActiveNoteFromEditor(deferred = false) {
         insertImageInput.click();
       });
 
+      function compressImageDataUrl(rawDataUrl, maxDim = 1600, quality = 0.84) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const w = img.naturalWidth || 1;
+            const h = img.naturalHeight || 1;
+            const scale = Math.min(1, maxDim / Math.max(w, h));
+            const outW = Math.max(1, Math.round(w * scale));
+            const outH = Math.max(1, Math.round(h * scale));
+            // Keep small non-photo PNGs/GIFs if already compact (<350KB and within bounds)
+            if (scale === 1 && rawDataUrl.length < 350000 && /^data:image\/(?:png|gif|webp);/i.test(rawDataUrl)) {
+              resolve(rawDataUrl);
+              return;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, outW, outH);
+            ctx.drawImage(img, 0, 0, outW, outH);
+            try {
+              const compressed = canvas.toDataURL('image/jpeg', quality);
+              resolve(compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+            } catch (_) {
+              resolve(rawDataUrl);
+            }
+          };
+          img.onerror = () => resolve(rawDataUrl);
+          img.src = rawDataUrl;
+        });
+      }
+
       insertImageInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        if (!/^image\/(?:png|jpeg|jpg|webp|gif)$/i.test(file.type || '')) {
+          showToast('Only PNG, JPEG, WebP, or GIF images are supported', { duration: 2400 });
+          return;
+        }
         const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = String(reader.result || '');
-          if (!dataUrl.startsWith('data:image/')) return;
+        reader.onload = async () => {
+          const rawDataUrl = String(reader.result || '');
+          if (!SAFE_IMG_DATA_URL_RE.test(rawDataUrl)) return;
+          const dataUrl = await compressImageDataUrl(rawDataUrl);
 
           richEditor.focus();
           const sel = window.getSelection();
@@ -7196,16 +7802,52 @@ richEditor.addEventListener('beforeinput', (e) => {
         requestAnimationFrame(() => flashDomRangeOverlay(range));
       }
 
+      richEditor.addEventListener('paste', (e) => {
+        if (!isRichMode()) return;
+        const text = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
+        if (typeof text !== 'string') return;
+        e.preventDefault();
+        const normalized = text.replace(/\r\n/g, '\n');
+        const sel = window.getSelection();
+        if (!sel || !sel.rangeCount || !richEditor.contains(sel.getRangeAt(0).commonAncestorContainer)) return;
+        const range = sel.getRangeAt(0);
+        range.deleteContents();
+        const lines = normalized.split('\n');
+        const frag = document.createDocumentFragment();
+        let lastNode = null;
+        lines.forEach((line, idx) => {
+          if (idx > 0) frag.appendChild(document.createElement('br'));
+          const tn = document.createTextNode(line);
+          frag.appendChild(tn);
+          lastNode = tn;
+        });
+        range.insertNode(frag);
+        if (lastNode) {
+          const caret = document.createRange();
+          caret.setStart(lastNode, lastNode.nodeValue.length);
+          caret.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(caret);
+        }
+        noteContentTextarea.value = getRichPlainText();
+        undoManager.recordRichChange(true);
+        syncActiveNoteFromEditor(true);
+        updateWordCharCount();
+      });
+
       richEditor.addEventListener('input', () => {
         if (undoManager.isApplying || isRenumberingLists) return;
         clearDiffHighlights();
         renumberNumberedListsIfNeeded();
-        noteContentTextarea.value = getRichPlainText();
-        undoManager.recordRichChange();
+        undoManager.recordRichChange(false);
         syncActiveNoteFromEditor(true);
         clearTimeout(editorStatsTimer);
-        const delay = noteContentTextarea.value.length > 20000 ? 220 : 80;
-        editorStatsTimer = setTimeout(updateWordCharCount, delay);
+        const approxLen = noteContentTextarea.textLength || 0;
+        const delay = approxLen > 20000 ? 280 : 100;
+        editorStatsTimer = setTimeout(() => {
+          noteContentTextarea.value = getRichPlainText();
+          updateWordCharCount();
+        }, delay);
       });
 
       richEditor.addEventListener('keyup', syncBoldButtonState);
@@ -7635,6 +8277,7 @@ richEditor.addEventListener('beforeinput', (e) => {
         const srcImg = new Image();
         srcImg.onload = () => {
           cropModal.classList.remove('hidden');
+          pushHistoryLayer('crop-modal');
           const stageRect = cropStage.getBoundingClientRect();
           const maxW = Math.max(180, stageRect.width - 32);
           const maxH = Math.max(180, stageRect.height - 32);
@@ -7664,9 +8307,11 @@ richEditor.addEventListener('beforeinput', (e) => {
         srcImg.src = imgEl.src;
       }
 
-      function closeCropModal() {
+      function closeCropModal(popHistory = true) {
+        if (cropModal.classList.contains('hidden')) return;
         cropModal.classList.add('hidden');
         cropState = null;
+        if (popHistory) popHistoryLayerSilently();
       }
 
       imgCropBtn.addEventListener('pointerdown', (e) => {
@@ -7679,7 +8324,7 @@ richEditor.addEventListener('beforeinput', (e) => {
         openCropModal();
       });
 
-      cropCancelBtn.addEventListener('click', closeCropModal);
+      cropCancelBtn.addEventListener('click', () => closeCropModal(true));
       cropRotateBtn.addEventListener('click', () => {
         if (!cropState) return;
         const prev = cropState.srcImg;
@@ -7687,6 +8332,8 @@ richEditor.addEventListener('beforeinput', (e) => {
         rotCanvas.width = prev.naturalHeight;
         rotCanvas.height = prev.naturalWidth;
         const rctx = rotCanvas.getContext('2d');
+        rctx.fillStyle = '#ffffff';
+        rctx.fillRect(0, 0, rotCanvas.width, rotCanvas.height);
         rctx.translate(rotCanvas.width / 2, rotCanvas.height / 2);
         rctx.rotate(Math.PI / 2);
         rctx.drawImage(prev, -prev.naturalWidth / 2, -prev.naturalHeight / 2);
@@ -7976,8 +8623,9 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
             runs: [{ text: t, bold: false, fontSize: 14 }]
           }));
         }
-        const tmp = document.createElement('div');
-        tmp.innerHTML = richHtml;
+        const safeHtml = sanitizeRichHtml(richHtml);
+        const parsedDoc = new DOMParser().parseFromString(safeHtml, 'text/html');
+        const tmp = parsedDoc.body;
         const blocks = [];
 
         const parsePx = (s, fallback) => {
@@ -8070,7 +8718,8 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
         }
         const safeTitle = escapeXml(title || 'Note');
         if (richHtml && (noteHasImages(richHtml) || /<(strong|b|span)\b|text-align|font-size/i.test(richHtml))) {
-          return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${safeTitle}</title>\n<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#111}.note-body{white-space:pre-wrap;word-wrap:break-word}.note-img-row,.note-img-block{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;justify-content:flex-start;margin:10px 0}.note-img-row[data-align="center"],.note-img-block[data-align="center"]{justify-content:center}.note-img-row[data-align="right"],.note-img-block[data-align="right"]{justify-content:flex-end}.note-img-item{flex:0 0 auto;max-width:100%}.note-body img{display:block;width:100%;max-width:100%;height:auto;border-radius:8px}</style>\n</head>\n<body>\n<div class="note-body">${richHtml}</div>\n</body>\n</html>`;
+          const safeRich = sanitizeRichHtml(richHtml);
+          return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${safeTitle}</title>\n<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#111}.note-body{white-space:pre-wrap;word-wrap:break-word}.note-img-row,.note-img-block{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;justify-content:flex-start;margin:10px 0}.note-img-row[data-align="center"],.note-img-block[data-align="center"]{justify-content:center}.note-img-row[data-align="right"],.note-img-block[data-align="right"]{justify-content:flex-end}.note-img-item{flex:0 0 auto;max-width:100%}.note-body img{display:block;width:100%;max-width:100%;height:auto;border-radius:8px}</style>\n</head>\n<body>\n<div class="note-body">${safeRich}</div>\n</body>\n</html>`;
         }
         const safeBody = escapeXml(content || '');
         return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${safeTitle}</title>\n<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#111}pre{white-space:pre-wrap;word-wrap:break-word;font-family:inherit;margin:0}</style>\n</head>\n<body>\n<pre>${safeBody}</pre>\n</body>\n</html>`;
@@ -8595,9 +9244,14 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
         }
 
         let savedToFolderName = null;
+        let savedCount = 0;
+        let lastSavedName = '';
         for (let i = 0; i < jobs.length; i++) {
           const job = jobs[i];
           const res = await downloadFile(job.filename, job.payload, job.mime, 'downloads');
+          if (res.cancelled) continue;
+          savedCount++;
+          lastSavedName = res.filename || job.filename;
           if (res.savedToFolder) savedToFolderName = res.folderName;
           if (!res.savedToFolder && i < jobs.length - 1) {
             await new Promise((r) => setTimeout(r, 200));
@@ -8605,7 +9259,11 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
         }
 
         if (isBatch) exitSelectionMode(true);
-        const label = jobs.length === 1 ? jobs[0].filename : `${jobs.length} files`;
+        if (savedCount === 0) {
+          showToast('Export cancelled', { duration: 1800 });
+          return;
+        }
+        const label = savedCount === 1 ? lastSavedName : `${savedCount} files`;
         showToast(savedToFolderName ? `Saved ${label} to ${savedToFolderName}` : `Exported ${label}`);
       });
 
@@ -8665,7 +9323,12 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
       exportJsonBtn.addEventListener('click', async () => {
         const filename = `notepad-backup-${formatDateTimeStamp()}.json`;
         const res = await downloadFile(filename, JSON.stringify(notes, null, 2), 'application/json;charset=utf-8', 'backups');
-        showToast(res.savedToFolder ? `Backup saved to ${res.folderName}` : `Saved ${filename}`);
+        if (res.cancelled) {
+          showToast('Backup cancelled', { duration: 1800 });
+          return;
+        }
+        const finalName = res.filename || filename;
+        showToast(res.savedToFolder ? `Backup saved to ${res.folderName}/${finalName}` : `Saved ${finalName}`);
       });
 
       chooseRestoreFileBtn.addEventListener('click', () => {
@@ -8705,6 +9368,14 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
 
       /* ================= LAYER CLOSING (ESCAPE & BACK) ================= */
       function closeTopLayer(popHistory) {
+        if (fileOverwriteModal && !fileOverwriteModal.classList.contains('hidden')) {
+          closeFileOverwriteModal('cancel', popHistory);
+          return true;
+        }
+        if (cropModal && !cropModal.classList.contains('hidden')) {
+          closeCropModal(popHistory);
+          return true;
+        }
         if (binConfirmModal && !binConfirmModal.classList.contains('hidden')) {
           closeBinConfirmModal();
           return true;
@@ -8875,15 +9546,6 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
         } catch (_) {
           return null;
         }
-      }
-
-      function bytesToBase64(uint8) {
-        let bin = '';
-        const chunk = 0x8000;
-        for (let i = 0; i < uint8.length; i += chunk) {
-          bin += String.fromCharCode.apply(null, uint8.subarray(i, i + chunk));
-        }
-        return btoa(bin);
       }
 
       function buildImportedImgRowHtml(items, align = 'center') {
@@ -9508,9 +10170,10 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
 
       /* ================= INIT ================= */
       initTheme();
-      loadNotes();
-      loadBinNotes();
-      renderList();
+      (async () => {
+        await Promise.all([loadNotes(), loadBinNotes()]);
+        renderList();
+      })();
     })();
 
     if ('serviceWorker' in navigator) {

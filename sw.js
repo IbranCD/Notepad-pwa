@@ -1,49 +1,68 @@
-const CACHE_NAME = 'notepad-pwa-v4';
+const CACHE_NAME = 'notepad-pwa-v5';
 
-const ASSETS_TO_CACHE = [
+const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.json'
+];
+
+const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png'
 ];
 
-// External CDNs used by index.html so the app keeps full styling & fonts offline
-const OFFLINE_CDN_HOSTS = new Set([
-  'cdn.tailwindcss.com',
+const OPTIONAL_FONT_HOSTS = new Set([
   'fonts.googleapis.com',
   'fonts.gstatic.com'
 ]);
 
-/**
- * Install: Precache core app shell files using `{ cache: 'reload' }`
- * so the browser bypasses GitHub Pages' HTTP cache and fetches fresh copies.
- */
+const HTML_NETWORK_TIMEOUT_MS = 2500;
+
+async function fetchWithTimeout(request, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
+
+      // Core app shell must precache cleanly before activating
       await Promise.all(
-        ASSETS_TO_CACHE.map(async (asset) => {
+        CORE_ASSETS.map(async (asset) => {
+          const response = await fetch(new Request(asset, { cache: 'reload' }));
+          if (!response || !response.ok) {
+            throw new Error(`Failed to precache core asset: ${asset}`);
+          }
+          await cache.put(asset, response);
+        })
+      );
+
+      // Optional icons warn without blocking install
+      await Promise.all(
+        OPTIONAL_ASSETS.map(async (asset) => {
           try {
             const response = await fetch(new Request(asset, { cache: 'reload' }));
             if (response && response.ok) {
               await cache.put(asset, response);
             }
           } catch (err) {
-            console.warn('[SW] Precache skipped for', asset, err);
+            console.warn('[SW] Optional precache skipped for', asset, err);
           }
         })
       );
+
       await self.skipWaiting();
     })()
   );
 });
 
-/**
- * Activate: Delete older caches, disable navigation preload (so GitHub Pages'
- * 10-minute HTTP cache never bypasses our no-cache revalidation), and claim clients.
- */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
@@ -65,22 +84,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/**
- * Message: Allow the page to trigger activation of a waiting worker if needed.
- */
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});
-
-/**
- * Fetch:
- * 1. Allowlisted CDNs (Tailwind + Google Fonts): Stale-while-revalidate for full offline styling.
- * 2. Same-origin HTML / navigations: Network-first with `{ cache: 'no-cache' }` so newly
- *    uploaded index.html files appear automatically without bumping sw.js.
- * 3. Other same-origin static assets: Stale-while-revalidate.
- */
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -93,31 +96,24 @@ self.addEventListener('fetch', (event) => {
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // 1. Stale-while-revalidate for Tailwind CDN & Google Fonts (offline UI support)
-  if (OFFLINE_CDN_HOSTS.has(url.hostname)) {
-    event.respondWith(
-      (async () => {
-        const cached = await caches.match(event.request);
-        const networkPromise = fetch(event.request)
-          .then((networkResponse) => {
-            if (networkResponse && (networkResponse.ok || networkResponse.type === 'opaque')) {
-              const copy = networkResponse.clone();
-              event.waitUntil(
-                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy))
-              );
-            }
-            return networkResponse;
-          })
-          .catch(() => null);
-
-        if (cached) {
-          event.waitUntil(networkPromise);
-          return cached;
+  // Optional Google Fonts: stale-while-revalidate (graceful fallback to system fonts offline)
+  if (OPTIONAL_FONT_HOSTS.has(url.hostname)) {
+    const bgUpdate = fetch(event.request)
+      .then(async (networkResponse) => {
+        if (networkResponse && (networkResponse.ok || networkResponse.type === 'opaque')) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(event.request, networkResponse.clone());
         }
+        return networkResponse;
+      })
+      .catch(() => null);
 
-        const networkResponse = await networkPromise;
-        return networkResponse || new Response('', { status: 503, statusText: 'Offline' });
-      })()
+    event.waitUntil(bgUpdate);
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return bgUpdate.then((res) => res || new Response('', { status: 503, statusText: 'Offline' }));
+      })
     );
     return;
   }
@@ -130,17 +126,19 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('/') ||
     url.pathname.endsWith('/index.html');
 
-  // 2. Network-first for index.html (always revalidates ETag with GitHub Pages)
+  // Network-first with 2.5s lie-fi timeout for HTML so updates pull automatically without hanging offline
   if (isHtmlRequest) {
     event.respondWith(
       (async () => {
         try {
-          const networkResponse = await fetch(new Request(event.request.url, { cache: 'no-cache' }));
+          const networkResponse = await fetchWithTimeout(
+            new Request(event.request.url, { cache: 'no-cache' }),
+            HTML_NETWORK_TIMEOUT_MS
+          );
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
             const copy = networkResponse.clone();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy))
-            );
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put('./index.html', copy);
           }
           return networkResponse;
         } catch (_) {
@@ -155,29 +153,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Stale-while-revalidate for icons, manifest, and other same-origin static files
-  event.respondWith(
-    (async () => {
-      const cached = await caches.match(event.request);
-      const networkPromise = fetch(new Request(event.request.url, { cache: 'no-cache' }))
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-            const copy = networkResponse.clone();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy))
-            );
-          }
-          return networkResponse;
-        })
-        .catch(() => null);
-
-      if (cached) {
-        event.waitUntil(networkPromise);
-        return cached;
+  // Same-origin static assets: stale-while-revalidate
+  const bgAssetUpdate = fetch(new Request(event.request.url, { cache: 'no-cache' }))
+    .then(async (networkResponse) => {
+      if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(event.request, networkResponse.clone());
       }
+      return networkResponse;
+    })
+    .catch(() => null);
 
-      const networkResponse = await networkPromise;
-      return networkResponse || new Response('Offline', { status: 503, statusText: 'Offline' });
-    })()
+  event.waitUntil(bgAssetUpdate);
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return bgAssetUpdate.then((res) => res || new Response('Offline', { status: 503, statusText: 'Offline' }));
+    })
   );
 });
