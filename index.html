@@ -37,6 +37,20 @@
       --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.22);
       --toast-bg: #27272a;
       --toast-fg: #fafafa;
+      --code-font-size: 13px;
+      --code-line-height: 1.5;
+      --syn-base: #1f2328;
+      --syn-comment: #6e7781;
+      --syn-keyword: #cf222e;
+      --syn-string: #0a3069;
+      --syn-number: #0550ae;
+      --syn-fn: #8250df;
+      --syn-tag: #116329;
+      --syn-attr: #0550ae;
+      --syn-prop: #0550ae;
+      --syn-const: #0550ae;
+      --syn-punct: #57606a;
+      --code-selection: rgba(9, 105, 218, 0.24);
     }
 
     html[data-theme="dark"] {
@@ -64,6 +78,18 @@
       --shadow-fab: 0 8px 24px rgba(0, 0, 0, 0.5);
       --toast-bg: #2c2d2a;
       --toast-fg: #f4f4f2;
+      --syn-base: #e6edf3;
+      --syn-comment: #8b949e;
+      --syn-keyword: #ff7b72;
+      --syn-string: #a5d6ff;
+      --syn-number: #79c0ff;
+      --syn-fn: #d2a8ff;
+      --syn-tag: #7ee787;
+      --syn-attr: #79c0ff;
+      --syn-prop: #79c0ff;
+      --syn-const: #79c0ff;
+      --syn-punct: #c9d1d9;
+      --code-selection: rgba(56, 139, 253, 0.36);
     }
 
     * {
@@ -553,21 +579,50 @@
       overflow: hidden;
     }
 
+    .code-editor-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: flex-start;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    #editorScreen.code-mode.code-wrap .code-editor-stage {
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
     .code-line-gutter {
       display: none;
+      position: sticky;
+      left: 0;
+      z-index: 3;
       flex-shrink: 0;
       width: 44px;
       padding-right: 8px;
       text-align: right;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 0.8125rem;
-      line-height: 1.5;
+      font-size: var(--code-font-size);
+      line-height: var(--code-line-height);
       color: var(--text-muted);
+      background-color: var(--bg-app);
       border-right: 1px solid var(--border-subtle);
       margin-right: 10px;
-      overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
+      white-space: pre;
+      font-variant-ligatures: none;
+      min-height: 100%;
+      overflow: hidden;
+      contain: layout style;
+    }
+
+    .code-gutter-inner {
+      will-change: transform;
       white-space: pre;
     }
 
@@ -579,22 +634,165 @@
       display: none;
     }
 
-    #editorScreen.code-mode .editor-textarea {
+    .code-scroll-inner {
+      position: relative;
+      flex: 1 0 auto;
+      min-height: 100%;
+    }
+
+    #editorScreen.code-mode.code-wrap .code-scroll-inner {
+      width: 100%;
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+
+    .code-highlight-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 0.8125rem;
-      line-height: 1.5;
+      font-size: var(--code-font-size);
+      line-height: var(--code-line-height);
       tab-size: 2;
+      -moz-tab-size: 2;
+      letter-spacing: 0;
+      font-variant-ligatures: none;
       white-space: pre;
-      overflow-x: auto;
       overflow-wrap: normal;
       word-wrap: normal;
+      color: var(--syn-base);
+      contain: layout style;
+    }
+
+    .code-highlight-content .cl {
+      white-space: pre;
+      min-height: 1.5em;
+    }
+
+    #editorScreen.code-mode.code-wrap .code-highlight-content .cl {
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    #editorScreen.code-mode.code-wrap .code-highlight-content {
+      position: relative;
+      width: 100%;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    #editorScreen.code-mode .editor-textarea {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      resize: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: var(--code-font-size);
+      line-height: var(--code-line-height);
+      tab-size: 2;
+      -moz-tab-size: 2;
+      letter-spacing: 0;
+      font-variant-ligatures: none;
+      white-space: pre;
+      overflow-wrap: normal;
+      word-wrap: normal;
+      background: transparent;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      caret-color: var(--text-primary);
+    }
+
+    #editorScreen.code-mode .editor-textarea::selection {
+      background-color: var(--code-selection);
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #editorScreen.code-mode .editor-textarea::placeholder {
+      color: var(--text-muted);
+      -webkit-text-fill-color: var(--text-muted);
     }
 
     #editorScreen.code-mode.code-wrap .editor-textarea {
       white-space: pre-wrap;
-      overflow-x: hidden;
       overflow-wrap: break-word;
       word-wrap: break-word;
+    }
+
+    /* Plain (uncolored) Code View when "Colored Text" is unticked */
+    #editorScreen.code-mode.code-plain .code-highlight-content {
+      display: none;
+    }
+
+    #editorScreen.code-mode.code-plain .editor-textarea {
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+    }
+
+    #editorScreen.code-mode.code-plain .editor-textarea::selection {
+      background-color: var(--code-selection);
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+    }
+
+    #editorScreen.code-mode.code-plain.code-wrap .code-scroll-inner {
+      height: 100%;
+    }
+
+    #editorScreen.code-mode.code-plain.code-wrap .editor-textarea {
+      position: relative;
+      overflow-y: auto;
+    }
+
+    /* Syntax highlight token classes (GitHub Light / Dark) */
+    .syn-cm { color: var(--syn-comment); }
+    .syn-kw { color: var(--syn-keyword); }
+    .syn-str { color: var(--syn-string); }
+    .syn-num { color: var(--syn-number); }
+    .syn-fn { color: var(--syn-fn); }
+    .syn-tag { color: var(--syn-tag); }
+    .syn-attr { color: var(--syn-attr); }
+    .syn-prop { color: var(--syn-prop); }
+    .syn-const { color: var(--syn-const); }
+    .syn-p { color: var(--syn-punct); }
+
+    /* Code View Fullscreen (editable, headers & footers remain visible and working) */
+    #editorScreen.code-mode.code-fullscreen {
+      max-width: none;
+      width: 100vw;
+      left: 0;
+      right: 0;
+    }
+
+    #editorScreen.code-mode.code-fullscreen .editor-body-container {
+      padding-left: 4px;
+      padding-right: 4px;
+    }
+
+    #editorScreen.code-mode.code-fullscreen .code-line-gutter {
+      padding-right: 6px;
+      margin-right: 6px;
+    }
+
+    #codeFullscreenBtn.active {
+      color: var(--pin-active);
+      background-color: var(--surface-row-hover);
     }
 
     .code-badge {
@@ -936,6 +1134,7 @@
       display: none;
     }
 
+    #editorScreen:not(.code-mode) #codeEditorStage,
     #editorScreen:not(.code-mode) #noteContentTextarea {
       display: none;
     }
@@ -1094,10 +1293,15 @@
 
           <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
 
-          <button id="menuSearchBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Search</button>
+          <button id="menuSelectBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Select</button>
           <button id="backupMenuBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Backup / Restore</button>
           <button id="importTxtMenuBtn" type="button" class="menu-item w-full px-4 py-3 text-left text-[15px]" role="menuitem">Import files</button>
           <input id="importTxtInput" type="file" accept=".txt,.pdf,.docx,.html,.htm,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/html" multiple class="hidden" />
+          <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
+          <button id="binMenuBtn" type="button" class="menu-item w-full px-4 py-3 flex items-center justify-between text-left text-[15px]" role="menuitem">
+            <span>Bin</span>
+            <span id="binMenuCount" class="hidden text-xs px-1.5 py-0.5 rounded-full" style="background: var(--surface-row-hover); color: var(--text-muted);">0</span>
+          </button>
         </div>
       </div>
     </header>
@@ -1137,6 +1341,7 @@
           <button id="batchPinBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Pin Selected</button>
           <button id="batchMoveZoneBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Move Selected to Code</button>
           <button id="batchExportBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Export Selected</button>
+          <button id="batchDuplicateBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Duplicate Selected</button>
           <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
           <button id="batchDeleteBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" style="color: var(--danger);" role="menuitem">Delete Selected</button>
         </div>
@@ -1187,6 +1392,9 @@
       </button>
 
       <div class="flex items-center gap-1 relative">
+        <button id="codeFullscreenBtn" type="button" class="icon-btn w-10 h-10 rounded-full hidden items-center justify-center" aria-label="Full screen code view" aria-pressed="false" title="Full screen">
+          <svg id="codeFullscreenIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
         <button id="editorHeaderSearchBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Find in note" title="Find in note (Ctrl+F)">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
@@ -1209,9 +1417,12 @@
             <span>Code View</span>
             <span id="editorCodeViewTick" class="menu-tick-box" data-checked="false" aria-hidden="true"></span>
           </button>
+          <button id="editorCodeColorBtn" type="button" class="menu-item hidden w-full px-4 py-2.5 items-center justify-between text-left text-[14.5px]" role="menuitemcheckbox" aria-checked="true">
+            <span>Colored Text</span>
+            <span id="editorCodeColorTick" class="menu-tick-box" data-checked="true" aria-hidden="true"></span>
+          </button>
           <button id="editorMoveZoneBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Move to Code</button>
           <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
-          <button id="editorSearchBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Search</button>
           <button id="editorExportBtn" type="button" class="menu-item w-full px-4 py-2.5 text-left text-[14.5px]" role="menuitem">Export</button>
         </div>
       </div>
@@ -1267,11 +1478,16 @@
       </button>
     </div>
 
-    <div class="flex-1 flex flex-col px-4 pt-1 pb-2 overflow-hidden min-h-0">
+    <div class="editor-body-container flex-1 flex flex-col px-4 pt-1 pb-2 overflow-hidden min-h-0">
       <div class="editor-body-wrap">
-        <div id="codeLineGutter" class="code-line-gutter" aria-hidden="true">1</div>
         <div id="undoFlashOverlay" class="undo-flash-indicator" aria-hidden="true"></div>
-        <textarea id="noteContentTextarea" class="editor-textarea" placeholder="Start typing..." aria-label="Note content"></textarea>
+        <div id="codeEditorStage" class="code-editor-stage">
+          <div id="codeLineGutter" class="code-line-gutter" aria-hidden="true"><div id="codeGutterInner" class="code-gutter-inner">1</div></div>
+          <div id="codeScrollInner" class="code-scroll-inner">
+            <div id="codeHighlightContent" class="code-highlight-content" aria-hidden="true"></div>
+            <textarea id="noteContentTextarea" class="editor-textarea" placeholder="Start typing..." aria-label="Note content"></textarea>
+          </div>
+        </div>
         <div id="richEditor" class="rich-editor" contenteditable="true" data-placeholder="Start typing..." aria-label="Note content"></div>
       </div>
     </div>
@@ -1443,6 +1659,81 @@
     </div>
   </div>
 
+  <!-- ================= BIN SCREEN (30-DAY TRASH) ================= -->
+  <div id="binScreen" class="hidden fixed inset-0 z-30 flex flex-col w-full max-w-3xl mx-auto" style="background-color: var(--bg-app);">
+    <!-- Bin Default Header -->
+    <header id="binDefaultBar" class="app-bar h-14 px-2 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-1 min-w-0">
+        <button id="binBackBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center shrink-0" aria-label="Back to notes">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h2 class="text-lg font-semibold truncate ml-1" style="color: var(--text-primary);">Bin</h2>
+        <span id="binHeaderCount" class="text-xs ml-1.5 px-2 py-0.5 rounded-full shrink-0" style="background: var(--surface-row-hover); color: var(--text-muted);">0</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="binSelectModeBtn" type="button" class="code-chip-btn" title="Select deleted notes">Select</button>
+        <button id="binEmptyBtn" type="button" class="code-chip-btn" style="color: var(--danger);" title="Empty bin">Empty</button>
+      </div>
+    </header>
+
+    <!-- Bin Multi-Select Header -->
+    <header id="binSelectionBar" class="app-bar hidden h-14 px-2 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button id="binSelCancelBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center shrink-0" aria-label="Exit bin selection">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <span id="binSelCountLabel" class="text-base font-medium truncate" style="color: var(--text-primary);">0 selected</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="binSelAllBtn" type="button" class="code-chip-btn">Select All</button>
+        <button id="binSelRestoreBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Restore selected" title="Restore selected">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button id="binSelDeleteBtn" type="button" class="icon-btn w-10 h-10 rounded-full flex items-center justify-center" style="color: var(--danger);" aria-label="Delete selected permanently" title="Delete permanently">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 30-Day Retention Notice -->
+    <div class="px-4 py-2 text-xs border-b shrink-0 flex items-center justify-between gap-2" style="color: var(--text-muted); border-color: var(--border-subtle); background-color: var(--surface-bar);">
+      <span>Deleted notes stay in Bin for 30 days before permanent removal.</span>
+    </div>
+
+    <!-- Bin List -->
+    <main id="binListContainer" class="flex-1 overflow-y-auto pb-10" role="list" aria-label="Deleted notes in bin"></main>
+  </div>
+
+  <!-- Bin Note Preview / Quick Action Modal -->
+  <div id="binPreviewModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="binPreviewTitle">
+    <div class="modal-card w-full max-w-md rounded-2xl p-5 flex flex-col max-h-[82vh]">
+      <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+        <h3 id="binPreviewTitle" class="text-base font-semibold truncate" style="color: var(--text-primary);">Deleted Note</h3>
+        <button id="binPreviewCloseBtn" type="button" class="icon-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0" aria-label="Close preview">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="binPreviewMeta" class="text-xs mb-3 shrink-0" style="color: var(--text-muted);"></div>
+      <div id="binPreviewBody" class="flex-1 min-h-0 overflow-y-auto rounded-xl p-3 text-sm whitespace-pre-wrap break-words mb-4" style="background: var(--bg-app); color: var(--text-secondary); border: 1px solid var(--border-subtle); max-height: 45vh;"></div>
+      <div class="flex items-center justify-end gap-2 shrink-0">
+        <button id="binPreviewDeleteBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium" style="color: var(--danger); border: 1px solid var(--border-subtle);">Delete Permanently</button>
+        <button id="binPreviewRestoreBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold" style="background: var(--pin-active); color: #ffffff;">Restore</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bin Permanent Delete Confirmation Modal -->
+  <div id="binConfirmModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="binConfirmTitle">
+    <div class="modal-card w-full max-w-sm rounded-2xl p-5">
+      <h3 id="binConfirmTitle" class="text-base font-semibold mb-2" style="color: var(--text-primary);">Delete permanently?</h3>
+      <p id="binConfirmMessage" class="text-sm mb-5" style="color: var(--text-secondary);">This cannot be undone.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="binConfirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium" style="color: var(--text-secondary); border: 1px solid var(--border-subtle);">Cancel</button>
+        <button id="binConfirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold" style="background: var(--danger); color: #ffffff;">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TOAST ================= -->
   <div id="toast" class="toast-bar toast-hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-3 rounded-xl flex items-center gap-3 text-sm max-w-[92vw]" role="status" aria-live="polite">
     <span id="toastMessage" class="truncate"></span>
@@ -1455,11 +1746,14 @@
 
       /* ================= CONSTANTS & STORAGE KEYS ================= */
       const STORAGE_KEY_NOTES = 'minimal_notepad_notes_v2';
+      const STORAGE_KEY_BIN = 'minimal_notepad_bin_v1';
+      const BIN_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
       const LEGACY_STORAGE_KEYS = ['minimal_notepad_notes_v1', 'notepad_notes'];
       const STORAGE_KEY_THEME = 'minimal_notepad_theme';
       const STORAGE_KEY_SORT = 'minimal_notepad_sort';
       const STORAGE_KEY_ZONE = 'minimal_notepad_zone';
       const STORAGE_KEY_TITLE_HIDDEN = 'minimal_notepad_title_hidden';
+      const STORAGE_KEY_CODE_COLOR = 'minimal_notepad_code_color';
       const MAX_HISTORY = 200;
       const LONG_PRESS_MS = 400;
       const EDITOR_LONG_PRESS_MS = 450;
@@ -1475,10 +1769,17 @@
 
       /* ================= STATE ================= */
       let notes = [];
+      let binNotes = [];
+      let binOpen = false;
+      let binSelectionMode = false;
+      let binSelectedIds = new Set();
+      let binPreviewNoteId = null;
+      let binConfirmAction = null;
       const savedSortMode = safeGetStorage(STORAGE_KEY_SORT);
       let sortMode = VALID_SORT_MODES.has(savedSortMode) ? savedSortMode : 'manual';
       let activeZone = safeGetStorage(STORAGE_KEY_ZONE) === 'code' ? 'code' : 'notes';
       let codeWrapEnabled = false;
+      let codeColorEnabled = safeGetStorage(STORAGE_KEY_CODE_COLOR) !== '0';
       let titleHidden = safeGetStorage(STORAGE_KEY_TITLE_HIDDEN) === '1';
       let searchOpen = false;
       let searchQuery = '';
@@ -1524,10 +1825,37 @@
       const darkModeMenuBtn = $('darkModeMenuBtn');
       const darkModeSwitch = $('darkModeSwitch');
       const sortSelect = $('sortSelect');
-      const menuSearchBtn = $('menuSearchBtn');
+      const menuSelectBtn = $('menuSelectBtn');
       const backupMenuBtn = $('backupMenuBtn');
       const importTxtMenuBtn = $('importTxtMenuBtn');
       const importTxtInput = $('importTxtInput');
+      const binMenuBtn = $('binMenuBtn');
+      const binMenuCount = $('binMenuCount');
+      const binScreen = $('binScreen');
+      const binDefaultBar = $('binDefaultBar');
+      const binBackBtn = $('binBackBtn');
+      const binHeaderCount = $('binHeaderCount');
+      const binSelectModeBtn = $('binSelectModeBtn');
+      const binEmptyBtn = $('binEmptyBtn');
+      const binSelectionBar = $('binSelectionBar');
+      const binSelCancelBtn = $('binSelCancelBtn');
+      const binSelCountLabel = $('binSelCountLabel');
+      const binSelAllBtn = $('binSelAllBtn');
+      const binSelRestoreBtn = $('binSelRestoreBtn');
+      const binSelDeleteBtn = $('binSelDeleteBtn');
+      const binListContainer = $('binListContainer');
+      const binPreviewModal = $('binPreviewModal');
+      const binPreviewTitle = $('binPreviewTitle');
+      const binPreviewMeta = $('binPreviewMeta');
+      const binPreviewBody = $('binPreviewBody');
+      const binPreviewCloseBtn = $('binPreviewCloseBtn');
+      const binPreviewRestoreBtn = $('binPreviewRestoreBtn');
+      const binPreviewDeleteBtn = $('binPreviewDeleteBtn');
+      const binConfirmModal = $('binConfirmModal');
+      const binConfirmTitle = $('binConfirmTitle');
+      const binConfirmMessage = $('binConfirmMessage');
+      const binConfirmCancelBtn = $('binConfirmCancelBtn');
+      const binConfirmOkBtn = $('binConfirmOkBtn');
 
       const searchBackBtn = $('searchBackBtn');
       const searchInput = $('searchInput');
@@ -1543,6 +1871,7 @@
       const batchPinBtn = $('batchPinBtn');
       const batchMoveZoneBtn = $('batchMoveZoneBtn');
       const batchExportBtn = $('batchExportBtn');
+      const batchDuplicateBtn = $('batchDuplicateBtn');
       const batchDeleteBtn = $('batchDeleteBtn');
 
       const editorScreen = $('editorScreen');
@@ -1559,6 +1888,8 @@
       const editorMenu = $('editorMenu');
       const editorCodeViewBtn = $('editorCodeViewBtn');
       const editorCodeViewTick = $('editorCodeViewTick');
+      const editorCodeColorBtn = $('editorCodeColorBtn');
+      const editorCodeColorTick = $('editorCodeColorTick');
       const editorMoveZoneBtn = $('editorMoveZoneBtn');
       const codeToolbar = $('codeToolbar');
       const codeSectionsBtn = $('codeSectionsBtn');
@@ -1568,7 +1899,12 @@
       const codeSectionsPanel = $('codeSectionsPanel');
       const codeSectionsList = $('codeSectionsList');
       const codeLineGutter = $('codeLineGutter');
-      const editorSearchBtn = $('editorSearchBtn');
+      const codeGutterInner = $('codeGutterInner');
+      const codeFullscreenBtn = $('codeFullscreenBtn');
+      const codeFullscreenIcon = $('codeFullscreenIcon');
+      const codeEditorStage = $('codeEditorStage');
+      const codeScrollInner = $('codeScrollInner');
+      const codeHighlightContent = $('codeHighlightContent');
       const editorHeaderSearchBtn = $('editorHeaderSearchBtn');
       const editorSearchBar = $('editorSearchBar');
       const editorSearchInput = $('editorSearchInput');
@@ -1886,6 +2222,454 @@ function computeDerivedTitle(title, content) {
         }
       }
 
+
+      /* ================= BIN (30-DAY TRASH) ================= */
+      function loadBinNotes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_BIN);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              binNotes = parsed.map((item) => {
+                const n = normalizeNote(item);
+                n.deletedAt = Number(item.deletedAt) || Date.now();
+                return n;
+              });
+              purgeExpiredBinNotes(false);
+              updateBinMenuBadge();
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load bin notes:', err);
+        }
+        binNotes = [];
+        updateBinMenuBadge();
+      }
+
+      function saveBinNotes() {
+        try {
+          localStorage.setItem(STORAGE_KEY_BIN, JSON.stringify(binNotes));
+          updateBinMenuBadge();
+          return true;
+        } catch (err) {
+          console.error('Failed to save bin notes:', err);
+          return false;
+        }
+      }
+
+      function purgeExpiredBinNotes(persist = true) {
+        const now = Date.now();
+        const before = binNotes.length;
+        binNotes = binNotes.filter((n) => (now - (n.deletedAt || now)) < BIN_RETENTION_MS);
+        if (binNotes.length !== before && persist) {
+          saveBinNotes();
+        }
+        updateBinMenuBadge();
+      }
+
+      function updateBinMenuBadge() {
+        if (!binMenuCount) return;
+        const count = binNotes.length;
+        binMenuCount.textContent = String(count);
+        binMenuCount.classList.toggle('hidden', count === 0);
+      }
+
+      // Always prepend newly deleted notes at the top so latest deleted stays at index 0
+      // and previously deleted notes keep their relative order below.
+      function moveNotesToBin(noteList) {
+        if (!Array.isArray(noteList) || !noteList.length) return;
+        const baseNow = Date.now();
+        const toPrepend = [];
+        noteList.forEach((n, idx) => {
+          if (!n) return;
+          const empty = !(n.title || '').trim() && !(n.content || '').trim() && !noteHasImages(n.richHtml);
+          if (empty) return;
+          const copy = Object.assign({}, n, {
+            pinned: false,
+            deletedAt: baseNow + (noteList.length - idx)
+          });
+          toPrepend.push(copy);
+        });
+        if (!toPrepend.length) return;
+        const existingIds = new Set(toPrepend.map((x) => x.id));
+        binNotes = toPrepend.concat(binNotes.filter((x) => !existingIds.has(x.id)));
+        saveBinNotes();
+      }
+
+      function removeIdsFromBin(idsSet) {
+        if (!idsSet || !idsSet.size) return;
+        const before = binNotes.length;
+        binNotes = binNotes.filter((n) => !idsSet.has(n.id));
+        if (binNotes.length !== before) saveBinNotes();
+      }
+
+      function formatBinMeta(deletedAt) {
+        const ts = Number(deletedAt) || Date.now();
+        const d = new Date(ts);
+        const dateStr = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        const timeStr = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        const msLeft = Math.max(0, BIN_RETENTION_MS - (Date.now() - ts));
+        const daysLeft = Math.max(1, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
+        return `Deleted ${dateStr}, ${timeStr} · ${daysLeft}d left`;
+      }
+
+      function openBinScreen() {
+        closeAllMenus();
+        if (selectionMode) exitSelectionMode(true);
+        purgeExpiredBinNotes(true);
+        binOpen = true;
+        binSelectionMode = false;
+        binSelectedIds.clear();
+        binScreen.classList.remove('hidden');
+        pushHistoryLayer('bin');
+        updateBinHeaderUI();
+        renderBinList();
+      }
+
+      function closeBinScreen(popHistory = true) {
+        if (!binOpen) return;
+        closeBinPreviewModal();
+        closeBinConfirmModal();
+        binOpen = false;
+        binSelectionMode = false;
+        binSelectedIds.clear();
+        binScreen.classList.add('hidden');
+        if (popHistory) popHistoryLayerSilently();
+      }
+
+      function enterBinSelectionMode(initialId = null) {
+        if (binNotes.length === 0) return;
+        binSelectionMode = true;
+        binSelectedIds = new Set(initialId ? [initialId] : []);
+        updateBinHeaderUI();
+        renderBinList();
+      }
+
+      function exitBinSelectionMode() {
+        binSelectionMode = false;
+        binSelectedIds.clear();
+        updateBinHeaderUI();
+        renderBinList();
+      }
+
+      function toggleBinSelectNote(noteId) {
+        if (binSelectedIds.has(noteId)) binSelectedIds.delete(noteId);
+        else binSelectedIds.add(noteId);
+        updateBinHeaderUI();
+        renderBinList();
+      }
+
+      function updateBinHeaderUI() {
+        const total = binNotes.length;
+        if (binHeaderCount) binHeaderCount.textContent = String(total);
+        if (binSelectModeBtn) {
+          binSelectModeBtn.disabled = total === 0;
+          binSelectModeBtn.style.opacity = total === 0 ? '0.45' : '1';
+        }
+        if (binEmptyBtn) {
+          binEmptyBtn.disabled = total === 0;
+          binEmptyBtn.style.opacity = total === 0 ? '0.45' : '1';
+        }
+
+        binDefaultBar.classList.toggle('hidden', binSelectionMode);
+        binSelectionBar.classList.toggle('hidden', !binSelectionMode);
+
+        if (binSelectionMode) {
+          const selCount = binSelectedIds.size;
+          binSelCountLabel.textContent = `${selCount} selected`;
+          const allSelected = total > 0 && selCount === total;
+          binSelAllBtn.textContent = allSelected ? 'Deselect All' : 'Select All';
+          binSelRestoreBtn.disabled = selCount === 0;
+          binSelRestoreBtn.style.opacity = selCount === 0 ? '0.4' : '1';
+          binSelDeleteBtn.disabled = selCount === 0;
+          binSelDeleteBtn.style.opacity = selCount === 0 ? '0.4' : '1';
+        }
+      }
+
+      function renderBinList() {
+        if (!binListContainer) return;
+        binListContainer.innerHTML = '';
+
+        if (binNotes.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'flex flex-col items-center justify-center px-6 py-24 text-center select-none';
+          empty.innerHTML = `
+            <svg class="w-12 h-12 mb-3 opacity-35" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <p class="text-base font-medium mb-1" style="color: var(--text-secondary);">Bin is empty</p>
+            <p class="text-sm" style="color: var(--text-muted);">Deleted notes will appear here for 30 days.</p>
+          `;
+          binListContainer.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const note of binNotes) {
+          const isSelected = binSelectedIds.has(note.id);
+          const row = document.createElement('div');
+          row.className = 'note-row px-4 py-3 flex items-center gap-3 cursor-pointer select-none' + (isSelected ? ' selected' : '');
+          row.setAttribute('role', 'listitem');
+
+          const displayTitle = (note.title || '').trim() || note.derivedTitle || computeDerivedTitle('', note.content || '') || 'Untitled note';
+          const previewText = (note.content || '').replace(/\s+/g, ' ').trim().slice(0, 110);
+          const metaStr = formatBinMeta(note.deletedAt);
+
+          if (binSelectionMode) {
+            const box = document.createElement('span');
+            box.className = 'menu-tick-box shrink-0';
+            box.setAttribute('data-checked', String(isSelected));
+            box.setAttribute('aria-hidden', 'true');
+            box.innerHTML = isSelected
+              ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+              : '';
+            row.appendChild(box);
+          }
+
+          const body = document.createElement('div');
+          body.className = 'flex-1 min-w-0';
+
+          const titleRow = document.createElement('div');
+          titleRow.className = 'flex items-center gap-2 min-w-0';
+          const titleEl = document.createElement('div');
+          titleEl.className = 'text-[15px] font-semibold truncate';
+          titleEl.style.color = 'var(--text-primary)';
+          titleEl.textContent = displayTitle;
+          titleRow.appendChild(titleEl);
+
+          if (note.zone === 'code' || note.codeView) {
+            const badge = document.createElement('span');
+            badge.className = 'code-badge';
+            badge.textContent = 'CODE';
+            titleRow.appendChild(badge);
+          }
+          body.appendChild(titleRow);
+
+          if (previewText) {
+            const prevEl = document.createElement('div');
+            prevEl.className = 'text-xs truncate mt-0.5';
+            prevEl.style.color = 'var(--text-secondary)';
+            prevEl.textContent = previewText;
+            body.appendChild(prevEl);
+          }
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'text-[11px] mt-1';
+          metaEl.style.color = 'var(--text-muted)';
+          metaEl.textContent = metaStr;
+          body.appendChild(metaEl);
+
+          row.appendChild(body);
+
+          // Long-press enters multi-select in Bin; tap toggles selection or opens preview/actions
+          let lpTimer = null;
+          let lpFired = false;
+          let sx = 0, sy = 0;
+
+          row.addEventListener('pointerdown', (e) => {
+            if (e.button && e.button !== 0) return;
+            lpFired = false;
+            sx = e.clientX;
+            sy = e.clientY;
+            clearTimeout(lpTimer);
+            lpTimer = setTimeout(() => {
+              lpFired = true;
+              if (navigator.vibrate) navigator.vibrate(20);
+              if (!binSelectionMode) enterBinSelectionMode(note.id);
+              else toggleBinSelectNote(note.id);
+            }, LONG_PRESS_MS);
+          });
+
+          row.addEventListener('pointermove', (e) => {
+            if (lpTimer && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) {
+              clearTimeout(lpTimer);
+              lpTimer = null;
+            }
+          });
+
+          const cancelLp = () => {
+            if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+          };
+          row.addEventListener('pointerup', cancelLp);
+          row.addEventListener('pointercancel', cancelLp);
+
+          row.addEventListener('click', (e) => {
+            if (lpFired) {
+              lpFired = false;
+              e.preventDefault();
+              return;
+            }
+            if (binSelectionMode) {
+              toggleBinSelectNote(note.id);
+            } else {
+              openBinPreviewModal(note.id);
+            }
+          });
+
+          frag.appendChild(row);
+        }
+        binListContainer.appendChild(frag);
+      }
+
+      function restoreNotesFromBin(idsArray) {
+        const idSet = new Set(idsArray);
+        if (!idSet.size) return;
+        const toRestore = binNotes.filter((n) => idSet.has(n.id));
+        if (!toRestore.length) return;
+        binNotes = binNotes.filter((n) => !idSet.has(n.id));
+
+        const now = Date.now();
+        for (let i = toRestore.length - 1; i >= 0; i--) {
+          const item = Object.assign({}, toRestore[i]);
+          delete item.deletedAt;
+          item.updatedAt = now;
+          item.lastVisitedAt = now;
+          notes.unshift(item);
+        }
+
+        saveBinNotes();
+        saveNotes();
+        renderList();
+        if (binSelectionMode) exitBinSelectionMode();
+        else {
+          updateBinHeaderUI();
+          renderBinList();
+        }
+        const c = toRestore.length;
+        showToast(`Restored ${c} ${c === 1 ? 'note' : 'notes'}`);
+      }
+
+      function permanentlyDeleteFromBin(idsArray) {
+        const idSet = new Set(idsArray);
+        if (!idSet.size) return;
+        const before = binNotes.length;
+        binNotes = binNotes.filter((n) => !idSet.has(n.id));
+        const removed = before - binNotes.length;
+        saveBinNotes();
+        if (binSelectionMode) exitBinSelectionMode();
+        else {
+          updateBinHeaderUI();
+          renderBinList();
+        }
+        if (removed > 0) {
+          showToast(`Permanently deleted ${removed} ${removed === 1 ? 'note' : 'notes'}`);
+        }
+      }
+
+      function openBinPreviewModal(noteId) {
+        const note = binNotes.find((n) => n.id === noteId);
+        if (!note) return;
+        binPreviewNoteId = note.id;
+        binPreviewTitle.textContent = (note.title || '').trim() || note.derivedTitle || 'Untitled note';
+        binPreviewMeta.textContent = formatBinMeta(note.deletedAt);
+        binPreviewBody.textContent = (note.content || '').slice(0, 8000) || '(Empty note)';
+        binPreviewModal.classList.remove('hidden');
+      }
+
+      function closeBinPreviewModal() {
+        binPreviewNoteId = null;
+        if (binPreviewModal) binPreviewModal.classList.add('hidden');
+      }
+
+      function openBinConfirmModal(title, message, onConfirm) {
+        binConfirmTitle.textContent = title;
+        binConfirmMessage.textContent = message;
+        binConfirmAction = onConfirm;
+        binConfirmModal.classList.remove('hidden');
+      }
+
+      function closeBinConfirmModal() {
+        binConfirmAction = null;
+        if (binConfirmModal) binConfirmModal.classList.add('hidden');
+      }
+
+      if (binMenuBtn) binMenuBtn.addEventListener('click', openBinScreen);
+      if (binBackBtn) binBackBtn.addEventListener('click', () => closeBinScreen(true));
+      if (binSelectModeBtn) binSelectModeBtn.addEventListener('click', () => enterBinSelectionMode(null));
+      if (binSelCancelBtn) binSelCancelBtn.addEventListener('click', exitBinSelectionMode);
+      if (binSelAllBtn) {
+        binSelAllBtn.addEventListener('click', () => {
+          if (binSelectedIds.size === binNotes.length) {
+            binSelectedIds.clear();
+          } else {
+            binNotes.forEach((n) => binSelectedIds.add(n.id));
+          }
+          updateBinHeaderUI();
+          renderBinList();
+        });
+      }
+      if (binSelRestoreBtn) {
+        binSelRestoreBtn.addEventListener('click', () => {
+          if (binSelectedIds.size === 0) return;
+          restoreNotesFromBin(Array.from(binSelectedIds));
+        });
+      }
+      if (binSelDeleteBtn) {
+        binSelDeleteBtn.addEventListener('click', () => {
+          const count = binSelectedIds.size;
+          if (count === 0) return;
+          const ids = Array.from(binSelectedIds);
+          openBinConfirmModal(
+            `Delete ${count} ${count === 1 ? 'note' : 'notes'} permanently?`,
+            'These notes will be removed forever and cannot be recovered.',
+            () => permanentlyDeleteFromBin(ids)
+          );
+        });
+      }
+      if (binEmptyBtn) {
+        binEmptyBtn.addEventListener('click', () => {
+          if (binNotes.length === 0) return;
+          const count = binNotes.length;
+          openBinConfirmModal(
+            'Empty Bin?',
+            `Permanently delete all ${count} ${count === 1 ? 'note' : 'notes'} in Bin? This cannot be undone.`,
+            () => {
+              binNotes = [];
+              saveBinNotes();
+              exitBinSelectionMode();
+              showToast('Bin emptied');
+            }
+          );
+        });
+      }
+      if (binPreviewCloseBtn) binPreviewCloseBtn.addEventListener('click', closeBinPreviewModal);
+      if (binPreviewModal) {
+        binPreviewModal.addEventListener('click', (e) => {
+          if (e.target === binPreviewModal) closeBinPreviewModal();
+        });
+      }
+      if (binPreviewRestoreBtn) {
+        binPreviewRestoreBtn.addEventListener('click', () => {
+          const id = binPreviewNoteId;
+          closeBinPreviewModal();
+          if (id) restoreNotesFromBin([id]);
+        });
+      }
+      if (binPreviewDeleteBtn) {
+        binPreviewDeleteBtn.addEventListener('click', () => {
+          const id = binPreviewNoteId;
+          closeBinPreviewModal();
+          if (!id) return;
+          openBinConfirmModal(
+            'Delete note permanently?',
+            'This note will be removed forever and cannot be recovered.',
+            () => permanentlyDeleteFromBin([id])
+          );
+        });
+      }
+      if (binConfirmCancelBtn) binConfirmCancelBtn.addEventListener('click', closeBinConfirmModal);
+      if (binConfirmModal) {
+        binConfirmModal.addEventListener('click', (e) => {
+          if (e.target === binConfirmModal) closeBinConfirmModal();
+        });
+      }
+      if (binConfirmOkBtn) {
+        binConfirmOkBtn.addEventListener('click', () => {
+          const fn = binConfirmAction;
+          closeBinConfirmModal();
+          if (fn) fn();
+        });
+      }
+
       /* ================= TOAST ================= */
       function showToast(message, opts = {}) {
         const { actionLabel = '', onAction = null, duration = 4500, persistent = false } = opts;
@@ -2042,6 +2826,8 @@ function computeDerivedTitle(title, content) {
           this.pendingInputType = null;
           this.pendingInputData = null;
           this.pendingSpecialEvent = null;
+          this.deferredTimer = null;
+          this.deferredGroupType = null;
           this.bindEvents();
         }
 
@@ -2070,7 +2856,18 @@ function computeDerivedTitle(title, content) {
           this.pendingInputType = null;
           this.pendingInputData = null;
           this.pendingSpecialEvent = null;
+          if (this.deferredTimer) { clearTimeout(this.deferredTimer); this.deferredTimer = null; }
+          this.deferredGroupType = null;
           this.syncButtons();
+        }
+
+        flushDeferred() {
+          if (!this.deferredTimer) return;
+          clearTimeout(this.deferredTimer);
+          this.deferredTimer = null;
+          const gt = this.deferredGroupType || 'insert';
+          this.deferredGroupType = null;
+          this.recordInputImmediate(gt);
         }
 
         canUndo() {
@@ -2131,30 +2928,62 @@ function computeDerivedTitle(title, content) {
           }, 'atomic');
         }
 
-        recordInput(inputType, inputData) {
+        recordInputImmediate(groupType) {
           const curr = this.snapshot();
           const currentSaved = this.history[this.index];
           if (currentSaved && currentSaved.value === curr.value) {
             return;
           }
+          this.consecutiveUndos = 0;
+          this.pushSnapshot(curr, groupType);
+        }
 
+        recordInput(inputType, inputData) {
+          const isLarge = (this.ta.textLength || 0) > 40000;
           let groupType = 'atomic';
           if (ATOMIC_INPUT_TYPES.has(inputType)) {
             groupType = 'atomic';
           } else if (inputType === 'insertText') {
-            groupType = this.isAutocorrectOrSuggestion(this.preInputState, curr, inputData) ? 'atomic' : 'insert';
+            groupType = (typeof inputData === 'string' && inputData.length > 1) ? 'atomic' : 'insert';
           } else if (inputType === 'deleteContentBackward') {
             groupType = 'deleteBackward';
           } else if (inputType === 'deleteContentForward') {
             groupType = 'deleteForward';
           }
 
-          // Store every character/special character as its own step so undo is granular
+          // On large files (> 40k chars), defer copying the 300KB+ textarea.value during rapid typing/backspacing
+          // so every single keystroke has ZERO 300KB string allocations or comparisons!
+          if (isLarge && groupType !== 'atomic') {
+            if (this.deferredTimer && this.deferredGroupType && this.deferredGroupType !== groupType) {
+              this.flushDeferred();
+            }
+            this.deferredGroupType = groupType;
+            clearTimeout(this.deferredTimer);
+            this.deferredTimer = setTimeout(() => {
+              this.deferredTimer = null;
+              const gt = this.deferredGroupType || groupType;
+              this.deferredGroupType = null;
+              this.recordInputImmediate(gt);
+            }, 350);
+            if (undoBtn.disabled) undoBtn.disabled = false;
+            return;
+          }
+
+          if (this.deferredTimer) this.flushDeferred();
+          const curr = this.snapshot();
+          const currentSaved = this.history[this.index];
+          if (currentSaved && currentSaved.value === curr.value) {
+            return;
+          }
+          if (inputType === 'insertText' && this.isAutocorrectOrSuggestion(this.preInputState, curr, inputData)) {
+            groupType = 'atomic';
+          }
           this.consecutiveUndos = 0;
           this.pushSnapshot(curr, groupType);
         }
 
         undo() {
+          if (this.deferredTimer) this.flushDeferred();
           if (!this.canUndo()) return false;
           this.consecutiveUndos += 1;
 
@@ -2201,6 +3030,7 @@ function computeDerivedTitle(title, content) {
         }
 
         redo() {
+          if (this.deferredTimer) this.flushDeferred();
           if (!this.canRedo()) return false;
           this.consecutiveUndos = 0;
           this.index += 1;
@@ -2340,7 +3170,8 @@ this.ta.addEventListener('paste', (e) => {
               this.redo();
               return;
             }
-            this.preInputState = this.snapshot();
+            // Avoid copying a 300KB+ string on every beforeinput for large code notes
+            this.preInputState = (this.ta.textLength > 40000) ? null : this.snapshot();
             this.pendingInputType = e.inputType || '';
             this.pendingInputData = typeof e.data === 'string' ? e.data : null;
           });
@@ -2374,14 +3205,16 @@ this.ta.addEventListener('paste', (e) => {
         if (editorSaveTimer) {
           clearTimeout(editorSaveTimer);
           editorSaveTimer = null;
-          saveNotes();
+          syncActiveNoteFromEditor(false);
         }
       }
 
       const undoManager = new UndoManager(noteContentTextarea, () => {
         syncActiveNoteFromEditor(true);
+        if (typeof scheduleCodeHighlight === 'function') scheduleCodeHighlight(true);
         clearTimeout(editorStatsTimer);
-        const delay = (noteContentTextarea.value || '').length > 20000 ? 220 : 60;
+        const len = noteContentTextarea.textLength || 0;
+        const delay = len > 40000 ? 450 : (len > 20000 ? 220 : 60);
         editorStatsTimer = setTimeout(updateWordCharCount, delay);
       });
 
@@ -2652,7 +3485,8 @@ this.ta.addEventListener('paste', (e) => {
           if (undone) return;
           const idx = notes.findIndex((n) => n.id === noteId);
           if (idx !== -1) {
-            notes.splice(idx, 1);
+            const [removed] = notes.splice(idx, 1);
+            moveNotesToBin([removed]);
             saveNotes();
             renderList();
           }
@@ -3033,6 +3867,7 @@ this.ta.addEventListener('paste', (e) => {
       batchPinBtn.addEventListener('click', () => {
         closeAllMenus();
         const selectedNotes = notes.filter((n) => selectedIds.has(n.id));
+        if (selectedNotes.length === 0) return;
         const allPinned = selectedNotes.every((n) => n.pinned);
         selectedNotes.forEach((n) => { n.pinned = !allPinned; });
         saveNotes();
@@ -3062,6 +3897,41 @@ this.ta.addEventListener('paste', (e) => {
         openExportModal('selection');
       });
 
+      batchDuplicateBtn.addEventListener('click', () => {
+        closeAllMenus();
+        const selectedIndices = [];
+        notes.forEach((n, idx) => {
+          if (selectedIds.has(n.id)) selectedIndices.push(idx);
+        });
+        if (selectedIndices.length === 0) return;
+
+        const now = Date.now();
+        // Insert each duplicate right after its original note (iterate backwards so indices stay valid)
+        for (let k = selectedIndices.length - 1; k >= 0; k--) {
+          const orig = notes[selectedIndices[k]];
+          const copyTitle = orig.title ? `${orig.title} (Copy)` : '';
+          const copyNote = {
+            id: generateId(),
+            title: copyTitle,
+            derivedTitle: computeDerivedTitle(copyTitle, orig.content || ''),
+            content: orig.content || '',
+            richHtml: orig.richHtml || '',
+            pinned: false,
+            zone: orig.zone === 'code' ? 'code' : 'notes',
+            codeView: Boolean(orig.codeView),
+            createdAt: now + k,
+            updatedAt: now + k,
+            lastVisitedAt: now + k
+          };
+          notes.splice(selectedIndices[k] + 1, 0, copyNote);
+        }
+
+        const count = selectedIndices.length;
+        saveNotes();
+        exitSelectionMode(true);
+        showToast(`Duplicated ${count} ${count === 1 ? 'note' : 'notes'}`);
+      });
+
       selectionDeleteBtn.addEventListener('click', () => batchDeleteBtn.click());
 
       batchDeleteBtn.addEventListener('click', () => {
@@ -3076,16 +3946,19 @@ this.ta.addEventListener('paste', (e) => {
         });
 
         notes = notes.filter((n) => !idsToDelete.has(n.id));
+        moveNotesToBin(backupEntries.map((b) => b.note));
         saveNotes();
         exitSelectionMode(true);
 
         const count = backupEntries.length;
         pendingUndoBatch = backupEntries;
-        showToast(`Deleted ${count} ${count === 1 ? 'note' : 'notes'}`, {
+        showToast(`Moved ${count} ${count === 1 ? 'note' : 'notes'} to Bin`, {
           actionLabel: 'Undo',
           duration: 6000,
           onAction: () => {
             if (!pendingUndoBatch) return;
+            const undoIds = new Set(pendingUndoBatch.map((b) => b.note.id));
+            removeIdsFromBin(undoIds);
             const toRestore = pendingUndoBatch.slice().sort((a, b) => a.index - b.index);
             for (const item of toRestore) {
               const insertAt = Math.min(item.index, notes.length);
@@ -3155,7 +4028,10 @@ this.ta.addEventListener('paste', (e) => {
       });
       searchBackBtn.addEventListener('click', () => closeSearch(true));
       quickSearchBtn.addEventListener('click', openSearch);
-      menuSearchBtn.addEventListener('click', openSearch);
+      menuSelectBtn.addEventListener('click', () => {
+        closeAllMenus();
+        enterSelectionMode(null);
+      });
 
       /* ================= EDITOR ================= */
       function autoResizeTitle() {
@@ -3166,6 +4042,19 @@ this.ta.addEventListener('paste', (e) => {
       function getLineNumberAtPos(text, pos) {
         if (!text) return 1;
         const safePos = Math.max(0, Math.min(pos, text.length));
+        if (codeCachedLineOffsets && text === codeCachedText && codeCachedLineOffsets.length > 0) {
+          let lo = 0, hi = codeCachedLineOffsets.length - 1, ans = 0;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (codeCachedLineOffsets[mid] <= safePos) {
+              ans = mid;
+              lo = mid + 1;
+            } else {
+              hi = mid - 1;
+            }
+          }
+          return ans + 1;
+        }
         let line = 1;
         for (let i = 0; i < safePos; i++) {
           if (text.charCodeAt(i) === 10) line++;
@@ -3174,22 +4063,857 @@ this.ta.addEventListener('paste', (e) => {
       }
 
       let lastGutterLineCount = 0;
+      let lastGutterWindowKey = '';
+
+      function updateCodeGutterWindow(qStart, qEnd, totalLines, linePx) {
+        if (!codeLineGutter || !codeGutterInner) return;
+        if (totalLines !== lastGutterLineCount) {
+          lastGutterLineCount = totalLines;
+          const digits = Math.max(2, String(Math.max(1, totalLines)).length);
+          const gutterW = Math.max(26, Math.ceil(digits * codeFontSize * 0.68 + (codeFullscreenActive ? 10 : 14)));
+          codeLineGutter.style.width = `${gutterW}px`;
+        }
+        const gKey = `${qStart}:${qEnd}:${linePx.toFixed(2)}`;
+        if (gKey === lastGutterWindowKey) return;
+        lastGutterWindowKey = gKey;
+        codeGutterInner.style.transform = `translate3d(0, ${(qStart * linePx).toFixed(2)}px, 0)`;
+        const count = Math.max(1, qEnd - qStart);
+        const nums = new Array(count);
+        for (let i = 0; i < count; i++) nums[i] = qStart + i + 1;
+        codeGutterInner.textContent = nums.join('\n');
+      }
 
       function updateCodeGutter() {
         if (!editorScreen.classList.contains('code-mode')) return;
-        const text = noteContentTextarea.value || '';
-        let lineCount = 1;
-        for (let i = 0; i < text.length; i++) {
-          if (text.charCodeAt(i) === 10) lineCount++;
+        const total = codeCachedLines ? codeCachedLines.length : 1;
+        if (total !== lastGutterLineCount) {
+          lastGutterLineCount = total;
+          const digits = Math.max(2, String(Math.max(1, total)).length);
+          const gutterW = Math.max(26, Math.ceil(digits * codeFontSize * 0.68 + (codeFullscreenActive ? 10 : 14)));
+          codeLineGutter.style.width = `${gutterW}px`;
         }
-        if (lineCount !== lastGutterLineCount) {
-          lastGutterLineCount = lineCount;
-          const nums = new Array(lineCount);
-          for (let i = 0; i < lineCount; i++) nums[i] = i + 1;
-          codeLineGutter.textContent = nums.join('\n');
-        }
-        codeLineGutter.scrollTop = noteContentTextarea.scrollTop;
       }
+      /* ================= CODE SYNTAX HIGHLIGHTING + FULLSCREEN ZOOM ================= */
+      const CODE_DEFAULT_FONT_SIZE = 13;
+      const CODE_MIN_FONT_SIZE = 5.5;
+      const CODE_MAX_FONT_SIZE = 24;
+      let codeFullscreenActive = false;
+      let codeFontSize = CODE_DEFAULT_FONT_SIZE;
+      let codeHighlightRaf = null;
+      let codeCachedText = null;
+      let codeCachedLines = [''];
+      let codeCachedStates = ['js'];
+      let codeCachedLineHtml = [];
+      let codeCachedMaxCols = 0;
+      let codeCachedLang = 'js';
+      let codeCachedWrapHtml = null;
+      let codeWrapRebuildTimer = null;
+      let codeCharWidthCacheSize = 0;
+      let codeCharWidthPx = 7.8;
+      let codeLastRenderKey = '';
+      let codeLastDirtyLine = -1;
+      let codeRenderedWinStart = -1;
+      let codeRenderedWinEnd = -1;
+      let codeCachedLinePx = 19.5;
+      let codeCachedStageH = 500;
+      let codeCachedStageW = 320;
+      let codeCachedGutterW = 54;
+      let codeAppliedInnerW = 0;
+      let codeAppliedInnerH = 0;
+
+      function refreshCodeLayoutMetrics() {
+        if (!editorScreen.classList.contains('code-mode')) return;
+        const cs = window.getComputedStyle(noteContentTextarea);
+        codeCachedLinePx = parseFloat(cs.lineHeight) || (codeFontSize * 1.5);
+        codeCachedStageH = codeEditorStage.clientHeight || 500;
+        codeCachedStageW = codeEditorStage.clientWidth || 320;
+        codeCachedGutterW = codeLineGutter.offsetWidth ? (codeLineGutter.offsetWidth + 10) : 0;
+      }
+
+      const SYN_JS_KEYWORDS = new Set([
+        'break','case','catch','class','const','continue','debugger','default','delete','do',
+        'else','export','extends','finally','for','from','function','if','import','in',
+        'instanceof','let','new','of','return','static','super','switch','this','throw',
+        'try','typeof','var','void','while','with','yield','async','await','as','get','set',
+        'def','elif','except','global','lambda','nonlocal','not','or','and','pass','raise',
+        'public','private','protected','interface','implements','enum','struct','fn','mut',
+        'pub','impl','match','use','mod','select','where','insert','update','into','values',
+        'create','table','join','left','right','inner','outer','group','order','by','limit',
+        'int','float','double','char','bool','boolean','string','long','short','unsigned',
+        'auto','extern','register','sizeof','typedef','union','virtual','override','final',
+        'package','namespace','using','include','define','ifdef','endif'
+      ]);
+
+      const SYN_CONST_WORDS = new Set([
+        'true','false','null','undefined','NaN','Infinity','True','False','None',
+        'window','document','console','Math','Date','JSON','Object','Array','String',
+        'Number','Boolean','Promise','Set','Map','RegExp','Error','URL','Blob','FileReader'
+      ]);
+
+      function escapeCodeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function detectCodeLanguage(text) {
+        const sample = (text || '').slice(0, 4000);
+        if (/<!DOCTYPE\s+html|<html[\s>]|<head[\s>]|<body[\s>]|<div[\s>]|<script[\s>]|<style[\s>]/i.test(sample)) {
+          return 'html';
+        }
+        const trimmed = sample.trim();
+        if ((trimmed.startsWith('{') || trimmed.startsWith('[')) && /"[^"]+"\s*:/.test(sample)) {
+          return 'json';
+        }
+        if (/^\s*(def\s+\w+\s*\(|from\s+[\w.]+\s+import|import\s+\w+\s*$|if\s+__name__\s*==)/m.test(sample)) {
+          return 'python';
+        }
+        if (/^\s*([.#]?[\w-]+\s*\{[^}]*:[^}]*\}|@media|@keyframes|:root\s*\{)/m.test(sample) && !/\bfunction\b|\bconst\b|\blet\b/.test(sample)) {
+          return 'css';
+        }
+        return 'js';
+      }
+
+      function measureCodeCharWidth() {
+        if (Math.abs(codeCharWidthCacheSize - codeFontSize) < 0.01) return codeCharWidthPx;
+        const probe = document.createElement('span');
+        probe.style.position = 'fixed';
+        probe.style.visibility = 'hidden';
+        probe.style.top = '-9999px';
+        probe.style.whiteSpace = 'pre';
+        probe.style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
+        probe.style.fontSize = `${codeFontSize}px`;
+        probe.style.fontVariantLigatures = 'none';
+        probe.textContent = '0123456789abcdef0123456789abcdef';
+        document.body.appendChild(probe);
+        const w = probe.getBoundingClientRect().width / 32;
+        probe.remove();
+        codeCharWidthCacheSize = codeFontSize;
+        codeCharWidthPx = w > 1 ? w : codeFontSize * 0.61;
+        return codeCharWidthPx;
+      }
+
+      function computeLineCols(line) {
+        let cols = 0;
+        for (let i = 0; i < line.length; i++) {
+          cols += line.charCodeAt(i) === 9 ? 2 : 1;
+        }
+        return cols;
+      }
+
+      let codeCachedLineOffsets = null;
+
+      function buildCodeLineCache(text) {
+        // O(1) fast incremental path for single-line edits (typing / backspacing in 9,000+ line files)
+        if (
+          codeCachedText !== null &&
+          codeCachedLineOffsets !== null &&
+          codeCachedLines.length > 200 &&
+          Math.abs(text.length - codeCachedText.length) < 64
+        ) {
+          const caretPos = noteContentTextarea.selectionStart || 0;
+          const lineStart = caretPos > 0 ? (text.lastIndexOf('\n', caretPos - 1) + 1) : 0;
+          // Binary search cached line start offset to find exact line index in O(log N)
+          let lo = 0, hi = codeCachedLineOffsets.length - 1, curLineIdx = -1;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            const off = codeCachedLineOffsets[mid];
+            if (off === lineStart) { curLineIdx = mid; break; }
+            if (off < lineStart) lo = mid + 1; else hi = mid - 1;
+          }
+          if (curLineIdx !== -1) {
+            const nlAfter = text.indexOf('\n', caretPos);
+            const lineEnd = nlAfter === -1 ? text.length : nlAfter;
+            const newLine = text.slice(lineStart, lineEnd);
+            const oldLine = codeCachedLines[curLineIdx] || '';
+            const delta = text.length - codeCachedText.length;
+            const boundaryRe = /\/\*|\*\/|<!--|-->|<\/?(?:script|style)/i;
+            // Verify single-line edit (delta matches line delta & suffix matches) with zero full-file scan
+            if (
+              delta === (newLine.length - oldLine.length) &&
+              !boundaryRe.test(oldLine) &&
+              !boundaryRe.test(newLine) &&
+              (lineEnd === text.length || text.slice(lineEnd, lineEnd + 16) === codeCachedText.slice(lineStart + oldLine.length, lineStart + oldLine.length + 16))
+            ) {
+              codeCachedText = text;
+              codeCachedLines[curLineIdx] = newLine;
+              codeCachedLineHtml[curLineIdx] = undefined;
+              codeCachedWrapHtml = null;
+              codeLastDirtyLine = curLineIdx;
+              if (delta !== 0) {
+                for (let k = curLineIdx + 1; k < codeCachedLineOffsets.length; k++) {
+                  codeCachedLineOffsets[k] += delta;
+                }
+              }
+              if (newLine.length > codeCachedMaxCols) codeCachedMaxCols = newLine.length;
+              return;
+            }
+          }
+        }
+
+        codeLastDirtyLine = -1;
+        codeCachedText = text;
+        codeCachedWrapHtml = null;
+        codeCachedLines = text.split('\n');
+        codeCachedLang = detectCodeLanguage(text);
+        const n = codeCachedLines.length;
+        const states = new Array(n);
+        const offsets = new Int32Array(n);
+        codeCachedLineHtml = new Array(n);
+        let maxCols = 0;
+        let runningOffset = 0;
+        let ctx = codeCachedLang === 'html' ? 'html' : (codeCachedLang === 'css' ? 'css' : 'js');
+        let inBlockComment = false;
+        let inHtmlComment = false;
+
+        for (let i = 0; i < n; i++) {
+          offsets[i] = runningOffset;
+          states[i] = inHtmlComment ? 'html-cm' : (inBlockComment ? `${ctx}-cm` : ctx);
+          const line = codeCachedLines[i];
+          const lLen = line.length;
+          runningOffset += lLen + 1;
+          if (!lLen) continue;
+          if (lLen > maxCols) maxCols = lLen;
+
+          if (inHtmlComment) {
+            if (line.indexOf('-->') !== -1) inHtmlComment = false;
+            continue;
+          }
+          if (inBlockComment) {
+            if (line.indexOf('*/') !== -1) inBlockComment = false;
+            continue;
+          }
+
+          if (ctx === 'html') {
+            if (/<script\b[^>]*>/i.test(line) && !(new RegExp('</' + 'script>', 'i').test(line))) {
+              ctx = 'js';
+            } else if (/<style\b[^>]*>/i.test(line) && !/<\/style>/i.test(line)) {
+              ctx = 'css';
+            } else if (line.indexOf('<!--') !== -1 && line.indexOf('-->') === -1) {
+              inHtmlComment = true;
+            }
+          } else if (ctx === 'js') {
+            if ((new RegExp('</' + 'script>', 'i').test(line)) && codeCachedLang === 'html') {
+              ctx = 'html';
+            } else {
+              const cmOpen = line.indexOf('/*');
+              if (cmOpen !== -1 && line.indexOf('*/', cmOpen + 2) === -1) {
+                const lineCm = line.indexOf('//');
+                if (lineCm === -1 || cmOpen < lineCm) inBlockComment = true;
+              }
+            }
+          } else if (ctx === 'css') {
+            if (/<\/style>/i.test(line) && codeCachedLang === 'html') {
+              ctx = 'html';
+            } else {
+              const cmOpen = line.indexOf('/*');
+              if (cmOpen !== -1 && line.indexOf('*/', cmOpen + 2) === -1) {
+                inBlockComment = true;
+              }
+            }
+          }
+        }
+        codeCachedStates = states;
+        codeCachedLineOffsets = offsets;
+        codeCachedMaxCols = maxCols;
+      }
+
+      function highlightJsLine(line, isPython) {
+        let out = '';
+        let i = 0;
+        const len = line.length;
+
+        while (i < len) {
+          const ch = line[i];
+
+          // Line comments // or # (Python)
+          if ((ch === '/' && line[i + 1] === '/') || (isPython && ch === '#')) {
+            out += '<span class="syn-cm">' + escapeCodeHtml(line.slice(i)) + '</span>';
+            break;
+          }
+
+          // Block comment /* ... */
+          if (ch === '/' && line[i + 1] === '*') {
+            const end = line.indexOf('*/', i + 2);
+            if (end !== -1) {
+              out += '<span class="syn-cm">' + escapeCodeHtml(line.slice(i, end + 2)) + '</span>';
+              i = end + 2;
+              continue;
+            }
+            out += '<span class="syn-cm">' + escapeCodeHtml(line.slice(i)) + '</span>';
+            break;
+          }
+
+          // Strings ', ", `
+          if (ch === '"' || ch === "'" || ch === '`') {
+            let j = i + 1;
+            while (j < len) {
+              if (line[j] === '\\') { j += 2; continue; }
+              if (line[j] === ch) { j++; break; }
+              j++;
+            }
+            out += '<span class="syn-str">' + escapeCodeHtml(line.slice(i, j)) + '</span>';
+            i = j;
+            continue;
+          }
+
+          // Numbers
+          if ((ch >= '0' && ch <= '9') && (i === 0 || !/[A-Za-z0-9_$]/.test(line[i - 1]))) {
+            let j = i + 1;
+            if (ch === '0' && (line[j] === 'x' || line[j] === 'X')) {
+              j++;
+              while (j < len && /[0-9a-fA-F_]/.test(line[j])) j++;
+            } else {
+              while (j < len && /[0-9._eE]/.test(line[j])) j++;
+            }
+            out += '<span class="syn-num">' + escapeCodeHtml(line.slice(i, j)) + '</span>';
+            i = j;
+            continue;
+          }
+
+          // Identifiers / keywords / functions / constants
+          if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch === '_' || ch === '$') {
+            let j = i + 1;
+            while (j < len && ((line[j] >= 'A' && line[j] <= 'Z') || (line[j] >= 'a' && line[j] <= 'z') || (line[j] >= '0' && line[j] <= '9') || line[j] === '_' || line[j] === '$')) {
+              j++;
+            }
+            const word = line.slice(i, j);
+            let k = j;
+            while (k < len && line[k] === ' ') k++;
+            if (SYN_JS_KEYWORDS.has(word)) {
+              out += '<span class="syn-kw">' + word + '</span>';
+            } else if (SYN_CONST_WORDS.has(word) || (word.length > 1 && /^[A-Z][A-Z0-9_]+$/.test(word))) {
+              out += '<span class="syn-const">' + word + '</span>';
+            } else if (line[k] === '(') {
+              out += '<span class="syn-fn">' + word + '</span>';
+            } else {
+              out += word;
+            }
+            i = j;
+            continue;
+          }
+
+          // HTML closing script tag inside JS
+          const closeScriptRe = new RegExp('^<\/(scr' + 'ipt)>', 'i');
+          if (ch === '<' && closeScriptRe.test(line.slice(i))) {
+            const m = line.slice(i).match(closeScriptRe);
+            out += '<span class="syn-p">&lt;/</span><span class="syn-tag">' + m[1] + '</span><span class="syn-p">&gt;</span>';
+            i += m[0].length;
+            continue;
+          }
+
+          out += escapeCodeHtml(ch);
+          i++;
+        }
+        return out;
+      }
+
+      function highlightCssLine(line) {
+        let out = '';
+        let i = 0;
+        const len = line.length;
+
+        while (i < len) {
+          const ch = line[i];
+
+          if (ch === '/' && line[i + 1] === '*') {
+            const end = line.indexOf('*/', i + 2);
+            if (end !== -1) {
+              out += '<span class="syn-cm">' + escapeCodeHtml(line.slice(i, end + 2)) + '</span>';
+              i = end + 2;
+              continue;
+            }
+            out += '<span class="syn-cm">' + escapeCodeHtml(line.slice(i)) + '</span>';
+            break;
+          }
+
+          if (ch === '<' && /^<\/style>/i.test(line.slice(i))) {
+            const m = line.slice(i).match(/^<\/(style)>/i);
+            out += '<span class="syn-p">&lt;/</span><span class="syn-tag">' + m[1] + '</span><span class="syn-p">&gt;</span>';
+            i += m[0].length;
+            continue;
+          }
+
+          if (ch === '"' || ch === "'") {
+            let j = i + 1;
+            while (j < len) {
+              if (line[j] === '\\') { j += 2; continue; }
+              if (line[j] === ch) { j++; break; }
+              j++;
+            }
+            out += '<span class="syn-str">' + escapeCodeHtml(line.slice(i, j)) + '</span>';
+            i = j;
+            continue;
+          }
+
+          if (ch === '@') {
+            let j = i + 1;
+            while (j < len && /[A-Za-z0-9_-]/.test(line[j])) j++;
+            out += '<span class="syn-kw">' + escapeCodeHtml(line.slice(i, j)) + '</span>';
+            i = j;
+            continue;
+          }
+
+          // CSS property name (word-with-dashes followed by :)
+          if (/[A-Za-z-]/.test(ch)) {
+            let j = i + 1;
+            while (j < len && /[A-Za-z0-9_-]/.test(line[j])) j++;
+            const word = line.slice(i, j);
+            let k = j;
+            while (k < len && line[k] === ' ') k++;
+            if (line[k] === ':' && line[k + 1] !== ':') {
+              out += '<span class="syn-prop">' + escapeCodeHtml(word) + '</span>';
+            } else if (line[k] === '(') {
+              out += '<span class="syn-fn">' + escapeCodeHtml(word) + '</span>';
+            } else if (word === 'important') {
+              out += '<span class="syn-kw">' + word + '</span>';
+            } else {
+              out += escapeCodeHtml(word);
+            }
+            i = j;
+            continue;
+          }
+
+          // Hex color or selector #id
+          if (ch === '#') {
+            let j = i + 1;
+            while (j < len && /[0-9A-Za-z_-]/.test(line[j])) j++;
+            const tok = line.slice(i, j);
+            if (/^#[0-9a-fA-F]{3,8}$/.test(tok)) {
+              out += '<span class="syn-num">' + tok + '</span>';
+            } else {
+              out += '<span class="syn-tag">' + escapeCodeHtml(tok) + '</span>';
+            }
+            i = j;
+            continue;
+          }
+
+          // Numbers with units
+          if (ch >= '0' && ch <= '9') {
+            let j = i + 1;
+            while (j < len && /[0-9.%a-zA-Z]/.test(line[j])) j++;
+            out += '<span class="syn-num">' + escapeCodeHtml(line.slice(i, j)) + '</span>';
+            i = j;
+            continue;
+          }
+
+          out += escapeCodeHtml(ch);
+          i++;
+        }
+        return out;
+      }
+
+      function highlightHtmlLine(line) {
+        let out = '';
+        let i = 0;
+        const len = line.length;
+
+        while (i < len) {
+          if (line[i] === '<') {
+            // HTML comment
+            if (line.startsWith('<!--', i)) {
+              const end = line.indexOf('-->', i + 4);
+              if (end !== -1) {
+                out += '<span class="syn-cm">' + escapeCodeHtml(line.slice(i, end + 3)) + '</span>';
+                i = end + 3;
+                continue;
+              }
+              out += '<span class="syn-cm">' + escapeCodeHtml(line.slice(i)) + '</span>';
+              break;
+            }
+            // DOCTYPE
+            if (/^<!DOCTYPE/i.test(line.slice(i))) {
+              const end = line.indexOf('>', i);
+              const slice = end !== -1 ? line.slice(i, end + 1) : line.slice(i);
+              out += '<span class="syn-cm">' + escapeCodeHtml(slice) + '</span>';
+              i += slice.length;
+              continue;
+            }
+            // Tag open / close
+            const tagMatch = line.slice(i).match(/^<(\/?)([A-Za-z][A-Za-z0-9:-]*)/);
+            if (tagMatch) {
+              out += '<span class="syn-p">&lt;' + tagMatch[1] + '</span><span class="syn-tag">' + escapeCodeHtml(tagMatch[2]) + '</span>';
+              i += tagMatch[0].length;
+              // Parse attributes inside tag
+              while (i < len) {
+                const c = line[i];
+                if (c === '>') {
+                  out += '<span class="syn-p">&gt;</span>';
+                  i++;
+                  break;
+                }
+                if (c === '/' && line[i + 1] === '>') {
+                  out += '<span class="syn-p">/&gt;</span>';
+                  i += 2;
+                  break;
+                }
+                if (/\s/.test(c)) {
+                  out += c;
+                  i++;
+                  continue;
+                }
+                if (c === '"' || c === "'") {
+                  let j = i + 1;
+                  while (j < len && line[j] !== c) j++;
+                  if (j < len) j++;
+                  out += '<span class="syn-str">' + escapeCodeHtml(line.slice(i, j)) + '</span>';
+                  i = j;
+                  continue;
+                }
+                if (c === '=') {
+                  out += '<span class="syn-p">=</span>';
+                  i++;
+                  continue;
+                }
+                let j = i;
+                while (j < len && !/[\s=>"'/]/.test(line[j])) j++;
+                if (j > i) {
+                  out += '<span class="syn-attr">' + escapeCodeHtml(line.slice(i, j)) + '</span>';
+                  i = j;
+                } else {
+                  out += escapeCodeHtml(c);
+                  i++;
+                }
+              }
+              continue;
+            }
+          }
+          out += escapeCodeHtml(line[i]);
+          i++;
+        }
+        return out;
+      }
+
+      function highlightSingleCodeLine(line, state) {
+        if (!line) return '';
+        if (state === 'html-cm') {
+          const end = line.indexOf('-->');
+          if (end === -1) return '<span class="syn-cm">' + escapeCodeHtml(line) + '</span>';
+          return '<span class="syn-cm">' + escapeCodeHtml(line.slice(0, end + 3)) + '</span>' + highlightHtmlLine(line.slice(end + 3));
+        }
+        if (state === 'js-cm' || state === 'css-cm') {
+          const end = line.indexOf('*/');
+          if (end === -1) return '<span class="syn-cm">' + escapeCodeHtml(line) + '</span>';
+          const rest = line.slice(end + 2);
+          return '<span class="syn-cm">' + escapeCodeHtml(line.slice(0, end + 2)) + '</span>' + (state === 'css-cm' ? highlightCssLine(rest) : highlightJsLine(rest, false));
+        }
+        if (state === 'html') return highlightHtmlLine(line);
+        if (state === 'css') return highlightCssLine(line);
+        return highlightJsLine(line, codeCachedLang === 'python');
+      }
+
+      function getCachedLineHtml(idx) {
+        let h = codeCachedLineHtml[idx];
+        if (h === undefined) {
+          h = highlightSingleCodeLine(codeCachedLines[idx], codeCachedStates[idx]);
+          codeCachedLineHtml[idx] = h;
+        }
+        return h;
+      }
+
+      function syncCodeScrollPosition() {
+        // Gutter, colored code, and textarea selection all live inside #codeEditorStage
+        // and scroll natively together on the GPU compositor thread with zero JS lag.
+        if (noteContentTextarea.scrollTop !== 0) noteContentTextarea.scrollTop = 0;
+        if (noteContentTextarea.scrollLeft !== 0) noteContentTextarea.scrollLeft = 0;
+      }
+
+      function renderCodeHighlight(forceRebuild = false) {
+        if (!editorScreen.classList.contains('code-mode') || !codeHighlightContent || !codeScrollInner) return;
+        const isWrap = editorScreen.classList.contains('code-wrap');
+        const text = noteContentTextarea.value || '';
+        const textChanged = forceRebuild || text !== codeCachedText;
+
+        if (textChanged) {
+          buildCodeLineCache(text);
+        }
+
+        const totalLines = codeCachedLines.length;
+        const linePx = codeCachedLinePx || (codeFontSize * 1.5);
+        const stageH = codeCachedStageH || 500;
+
+        if (!codeColorEnabled) {
+          if (codeHighlightContent.firstChild) codeHighlightContent.textContent = '';
+          codeLastRenderKey = '';
+          codeRenderedWinStart = -1;
+          codeRenderedWinEnd = -1;
+          if (isWrap) {
+            codeScrollInner.style.width = '100%';
+            codeScrollInner.style.height = '100%';
+            codeScrollInner.style.minHeight = '100%';
+            codeAppliedInnerW = 0;
+            codeAppliedInnerH = 0;
+            return;
+          }
+          const availW = Math.max(200, (codeCachedStageW || 320) - (codeCachedGutterW || 0));
+          const charPx = measureCodeCharWidth();
+          const contentW = Math.max(availW, Math.ceil((codeCachedMaxCols + 12) * charPx));
+          const contentH = Math.max(stageH, Math.ceil((totalLines + 4) * linePx));
+          if (contentW !== codeAppliedInnerW) {
+            codeAppliedInnerW = contentW;
+            codeScrollInner.style.width = `${contentW}px`;
+          }
+          if (contentH !== codeAppliedInnerH) {
+            codeAppliedInnerH = contentH;
+            codeScrollInner.style.height = `${contentH}px`;
+            codeLineGutter.style.height = `${contentH}px`;
+          }
+          const scrollTop = codeEditorStage.scrollTop || 0;
+          const firstVis = Math.max(0, Math.floor(scrollTop / linePx));
+          const visCount = Math.max(12, Math.ceil(stageH / linePx));
+          const qStart = Math.max(0, Math.floor(Math.max(0, firstVis - 120) / 60) * 60);
+          const qEnd = Math.min(totalLines, Math.ceil(Math.min(totalLines, firstVis + visCount + 120) / 60) * 60 + 60);
+          updateCodeGutterWindow(qStart, qEnd, totalLines, linePx);
+          syncCodeScrollPosition();
+          return;
+        }
+
+        if (isWrap) {
+          codeScrollInner.style.width = '100%';
+          codeScrollInner.style.height = 'auto';
+          codeScrollInner.style.minHeight = '100%';
+          codeAppliedInnerW = 0;
+          codeAppliedInnerH = 0;
+          codeHighlightContent.style.transform = '';
+          const renderKey = `wrap:${totalLines}:${codeCachedText ? codeCachedText.length : 0}`;
+          if (renderKey !== codeLastRenderKey || codeCachedWrapHtml === null) {
+            codeLastRenderKey = renderKey;
+            codeRenderedWinStart = -1;
+            codeRenderedWinEnd = -1;
+            if (codeCachedWrapHtml === null) {
+              const parts = new Array(totalLines);
+              for (let i = 0; i < totalLines; i++) {
+                parts[i] = getCachedLineHtml(i);
+              }
+              codeCachedWrapHtml = parts.join('\n') + '\n';
+            }
+            codeHighlightContent.innerHTML = codeCachedWrapHtml;
+          }
+          syncCodeScrollPosition();
+          return;
+        }
+
+        // Unwrapped mode: size #codeScrollInner ONLY when dimensions actually change (zero layout thrash)
+        const availW = Math.max(200, (codeCachedStageW || 320) - (codeCachedGutterW || 0));
+        const charPx = measureCodeCharWidth();
+        const contentW = Math.max(availW, Math.ceil((codeCachedMaxCols + 12) * charPx));
+        const contentH = Math.max(stageH, Math.ceil((totalLines + 4) * linePx));
+
+        if (contentW !== codeAppliedInnerW) {
+          codeAppliedInnerW = contentW;
+          codeScrollInner.style.width = `${contentW}px`;
+        }
+        if (contentH !== codeAppliedInnerH) {
+          codeAppliedInnerH = contentH;
+          codeScrollInner.style.height = `${contentH}px`;
+          codeLineGutter.style.height = `${contentH}px`;
+        }
+
+        // Fast O(1) single-line DOM patch when typing/backspacing on 1 line inside the already-rendered window!
+        if (
+          textChanged &&
+          codeLastDirtyLine >= 0 &&
+          codeLastDirtyLine >= codeRenderedWinStart &&
+          codeLastDirtyLine < codeRenderedWinEnd &&
+          codeHighlightContent.childNodes.length === (codeRenderedWinEnd - codeRenderedWinStart)
+        ) {
+          const lineEl = codeHighlightContent.childNodes[codeLastDirtyLine - codeRenderedWinStart];
+          if (lineEl) {
+            lineEl.innerHTML = getCachedLineHtml(codeLastDirtyLine) || '\u200b';
+            codeLastDirtyLine = -1;
+            syncCodeScrollPosition();
+            return;
+          }
+        }
+
+        // Windowed per-line rendering (60-line step, 120-line overscan)
+        const scrollTop = codeEditorStage.scrollTop || 0;
+        const firstVis = Math.max(0, Math.floor(scrollTop / linePx));
+        const visCount = Math.max(12, Math.ceil(stageH / linePx));
+        const start = Math.max(0, firstVis - 120);
+        const end = Math.min(totalLines, firstVis + visCount + 120);
+
+        const qStart = start > 0 ? Math.floor(start / 60) * 60 : 0;
+        const qEnd = Math.min(totalLines, Math.ceil(end / 60) * 60 + 60);
+        const renderKey = `win:${qStart}:${qEnd}:${totalLines}:${codeFontSize.toFixed(2)}`;
+
+        updateCodeGutterWindow(qStart, qEnd, totalLines, linePx);
+
+        if (textChanged || renderKey !== codeLastRenderKey) {
+          codeLastRenderKey = renderKey;
+          codeRenderedWinStart = qStart;
+          codeRenderedWinEnd = qEnd;
+          codeLastDirtyLine = -1;
+          codeHighlightContent.style.transform = `translate3d(0, ${(qStart * linePx).toFixed(2)}px, 0)`;
+          const parts = new Array(qEnd - qStart);
+          for (let i = qStart; i < qEnd; i++) {
+            parts[i - qStart] = '<div class="cl">' + (getCachedLineHtml(i) || '\u200b') + '</div>';
+          }
+          codeHighlightContent.innerHTML = parts.join('');
+        }
+        syncCodeScrollPosition();
+      }
+
+      function scheduleCodeHighlight(forceRebuild = false) {
+        if (!editorScreen.classList.contains('code-mode')) return;
+        if (forceRebuild) {
+          codeLastRenderKey = '';
+          // Debounce full wrapped DOM rebuild slightly while typing rapidly in huge files
+          if (editorScreen.classList.contains('code-wrap') && codeCachedLines.length > 1500) {
+            clearTimeout(codeWrapRebuildTimer);
+            codeWrapRebuildTimer = setTimeout(() => {
+              codeWrapRebuildTimer = null;
+              renderCodeHighlight(true);
+            }, 140);
+            return;
+          }
+        }
+        if (codeHighlightRaf) return;
+        codeHighlightRaf = requestAnimationFrame(() => {
+          codeHighlightRaf = null;
+          renderCodeHighlight(forceRebuild);
+        });
+      }
+
+      function applyCodeFontSize(nextSize, keepAnchor = false) {
+        const clamped = Math.max(CODE_MIN_FONT_SIZE, Math.min(CODE_MAX_FONT_SIZE, nextSize));
+        let anchorLine = 0;
+        if (keepAnchor && editorScreen.classList.contains('code-mode') && !editorScreen.classList.contains('code-wrap')) {
+          const oldLinePx = parseFloat(window.getComputedStyle(noteContentTextarea).lineHeight) || (codeFontSize * 1.5);
+          anchorLine = (codeEditorStage.scrollTop + codeEditorStage.clientHeight * 0.35) / oldLinePx;
+        }
+
+        codeFontSize = clamped;
+        editorScreen.style.setProperty('--code-font-size', `${clamped.toFixed(2)}px`);
+
+        // Scale gutter width proportionally to font size & total line digits
+        const digits = Math.max(2, String(Math.max(1, lastGutterLineCount || 1)).length);
+        const gutterW = Math.max(26, Math.ceil(digits * clamped * 0.68 + (codeFullscreenActive ? 10 : 14)));
+        codeLineGutter.style.width = `${gutterW}px`;
+
+        if (keepAnchor && editorScreen.classList.contains('code-mode') && !editorScreen.classList.contains('code-wrap')) {
+          const newLinePx = parseFloat(window.getComputedStyle(noteContentTextarea).lineHeight) || (clamped * 1.5);
+          codeEditorStage.scrollTop = Math.max(0, Math.round(anchorLine * newLinePx - codeEditorStage.clientHeight * 0.35));
+        }
+
+        refreshCodeLayoutMetrics();
+        codeLastRenderKey = '';
+        lastGutterWindowKey = '';
+        renderCodeHighlight(false);
+      }
+
+      function updateCodeFullscreenButtonUI() {
+        if (!codeFullscreenBtn || !codeFullscreenIcon) return;
+        const isCode = editorScreen.classList.contains('code-mode');
+        codeFullscreenBtn.classList.toggle('hidden', !isCode);
+        codeFullscreenBtn.classList.toggle('flex', isCode);
+        codeFullscreenBtn.classList.toggle('active', codeFullscreenActive);
+        codeFullscreenBtn.setAttribute('aria-pressed', String(codeFullscreenActive));
+        codeFullscreenBtn.setAttribute('aria-label', codeFullscreenActive ? 'Exit full screen' : 'Full screen code view');
+        codeFullscreenBtn.setAttribute('title', codeFullscreenActive ? 'Exit full screen' : 'Full screen');
+        codeFullscreenIcon.innerHTML = codeFullscreenActive
+          ? '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>'
+          : '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>';
+      }
+
+      function setCodeFullscreen(active) {
+        const next = Boolean(active) && editorScreen.classList.contains('code-mode');
+        if (next === codeFullscreenActive) {
+          updateCodeFullscreenButtonUI();
+          return;
+        }
+        codeFullscreenActive = next;
+        editorScreen.classList.toggle('code-fullscreen', codeFullscreenActive);
+        updateCodeFullscreenButtonUI();
+
+        if (codeFullscreenActive) {
+          // Enter crisp zoomed-out GitHub-style overview (user can pinch-zoom in/out freely)
+          const initialZoom = window.innerWidth <= 640 ? 8.5 : 10.5;
+          applyCodeFontSize(initialZoom, true);
+          try {
+            if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+              const p = document.documentElement.requestFullscreen();
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            }
+          } catch (_) {}
+        } else {
+          applyCodeFontSize(CODE_DEFAULT_FONT_SIZE, true);
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) {
+              const p = document.exitFullscreen();
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            }
+          } catch (_) {}
+        }
+        requestAnimationFrame(() => {
+          syncEditorViewport();
+          renderCodeHighlight(false);
+        });
+      }
+
+      if (codeFullscreenBtn) {
+        codeFullscreenBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setCodeFullscreen(!codeFullscreenActive);
+        });
+      }
+
+      // Two-finger pinch-to-zoom & Ctrl+wheel zoom in Code Fullscreen
+      let codePinchStartDist = 0;
+      let codePinchStartSize = CODE_DEFAULT_FONT_SIZE;
+      let codePinchActive = false;
+
+      if (codeEditorStage) {
+        codeEditorStage.addEventListener('touchstart', (e) => {
+          if (!codeFullscreenActive || !editorScreen.classList.contains('code-mode')) return;
+          if (e.touches.length === 2) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            codePinchStartDist = Math.hypot(dx, dy) || 1;
+            codePinchStartSize = codeFontSize;
+            codePinchActive = true;
+          }
+        }, { passive: true });
+
+        codeEditorStage.addEventListener('touchmove', (e) => {
+          if (!codePinchActive || e.touches.length !== 2) return;
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0 && codePinchStartDist > 0) {
+            const ratio = dist / codePinchStartDist;
+            applyCodeFontSize(codePinchStartSize * ratio, true);
+          }
+        }, { passive: false });
+
+        const endCodePinch = (e) => {
+          if (codePinchActive && (!e.touches || e.touches.length < 2)) {
+            codePinchActive = false;
+            codePinchStartDist = 0;
+          }
+        };
+        codeEditorStage.addEventListener('touchend', endCodePinch, { passive: true });
+        codeEditorStage.addEventListener('touchcancel', endCodePinch, { passive: true });
+
+        codeEditorStage.addEventListener('wheel', (e) => {
+          if (!codeFullscreenActive || !editorScreen.classList.contains('code-mode')) return;
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 1.08 : 0.92;
+            applyCodeFontSize(codeFontSize * delta, true);
+          }
+        }, { passive: false });
+      }
+
+      window.addEventListener('resize', () => {
+        if (editorScreen.classList.contains('code-mode')) {
+          refreshCodeLayoutMetrics();
+          scheduleCodeHighlight(false);
+        }
+      });
+
 
       function parseCodeSections(text) {
         const lines = (text || '').split(/\r?\n/);
@@ -3277,6 +5001,35 @@ this.ta.addEventListener('paste', (e) => {
         codeSectionsBtn.setAttribute('aria-expanded', 'false');
       }
 
+      function applyCodeColorUI() {
+        const isCode = editorScreen.classList.contains('code-mode');
+        editorScreen.classList.toggle('code-plain', isCode && !codeColorEnabled);
+        if (editorCodeColorBtn && editorCodeColorTick) {
+          editorCodeColorBtn.classList.toggle('hidden', !isCode);
+          editorCodeColorBtn.classList.toggle('flex', isCode);
+          editorCodeColorBtn.setAttribute('aria-checked', String(codeColorEnabled));
+          editorCodeColorTick.setAttribute('data-checked', String(codeColorEnabled));
+          editorCodeColorTick.innerHTML = codeColorEnabled
+            ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+            : '';
+        }
+      }
+
+      if (editorCodeColorBtn) {
+        editorCodeColorBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          codeColorEnabled = !codeColorEnabled;
+          try {
+            localStorage.setItem(STORAGE_KEY_CODE_COLOR, codeColorEnabled ? '1' : '0');
+          } catch (_) {}
+          applyCodeColorUI();
+          codeLastRenderKey = '';
+          renderCodeHighlight(true);
+          closeAllMenus();
+          showToast(codeColorEnabled ? 'Colored Text on' : 'Colored Text off', { duration: 1500 });
+        });
+      }
+
       function applyEditorCodeViewUI(isCode) {
         const enabled = Boolean(isCode);
         editorScreen.classList.toggle('code-mode', enabled);
@@ -3286,6 +5039,7 @@ this.ta.addEventListener('paste', (e) => {
         editorCodeViewTick.innerHTML = enabled
           ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
           : '';
+        applyCodeColorUI();
 
         if (enabled) {
           if (typeof hideImgControls === 'function') hideImgControls();
@@ -3294,8 +5048,18 @@ this.ta.addEventListener('paste', (e) => {
           noteContentTextarea.setAttribute('spellcheck', 'false');
           noteContentTextarea.setAttribute('autocapitalize', 'off');
           noteContentTextarea.setAttribute('autocomplete', 'off');
+          noteContentTextarea.setAttribute('autocorrect', 'off');
+          noteContentTextarea.setAttribute('data-gramm', 'false');
+          updateCodeFullscreenButtonUI();
+          refreshCodeLayoutMetrics();
+          codeAppliedInnerW = 0;
+          codeAppliedInnerH = 0;
+          lastGutterWindowKey = '';
           updateCodeGutter();
+          renderCodeHighlight(true);
         } else {
+          if (codeFullscreenActive) setCodeFullscreen(false);
+          updateCodeFullscreenButtonUI();
           codeToolbar.classList.add('hidden');
           codeToolbar.classList.remove('flex');
           closeCodeSectionsPanel();
@@ -3449,6 +5213,40 @@ function getRichCursorLineNumber(totalLines) {
 function updateWordCharCount() {
   const text = noteContentTextarea.value || '';
   const chars = text.length;
+  const isCode = editorScreen.classList.contains('code-mode');
+
+  // Fast O(log N) path for large Code View files: instant Ln & C, cached/idle W count
+  if (isCode && chars > 40000 && codeCachedLines && text === codeCachedText) {
+    const totalLines = Math.max(1, codeCachedLines.length);
+    const curLine = getLineNumberAtPos(text, noteContentTextarea.selectionStart || 0);
+    updateCodeGutter();
+    if (updateWordCharCount._lastWordText === text) {
+      wordCharCount.textContent = `Ln: ${curLine}/${totalLines} · W: ${updateWordCharCount._lastWords} · C: ${chars}`;
+      return;
+    }
+    const approxWords = updateWordCharCount._lastWords || Math.round(chars / 11);
+    wordCharCount.textContent = `Ln: ${curLine}/${totalLines} · W: ${approxWords} · C: ${chars}`;
+    clearTimeout(updateWordCharCount._wordTimer);
+    updateWordCharCount._wordTimer = setTimeout(() => {
+      const t = noteContentTextarea.value || '';
+      let w = 0, inW = false;
+      for (let i = 0; i < t.length; i++) {
+        const c = t.charCodeAt(i);
+        const sp = c === 32 || c === 10 || c === 13 || c === 9 || c === 160;
+        if (sp) inW = false;
+        else if (!inW) { inW = true; w++; }
+      }
+      updateWordCharCount._lastWordText = t;
+      updateWordCharCount._lastWords = w;
+      if (editorScreen.classList.contains('code-mode')) {
+        const tl = codeCachedLines ? Math.max(1, codeCachedLines.length) : 1;
+        const cl = getLineNumberAtPos(t, noteContentTextarea.selectionStart || 0);
+        wordCharCount.textContent = `Ln: ${cl}/${tl} · W: ${w} · C: ${t.length}`;
+      }
+    }, 800);
+    return;
+  }
+
   let words = 0;
   let lines = chars === 0 ? 0 : 1;
   let inWord = false;
@@ -3467,12 +5265,14 @@ function updateWordCharCount() {
 
   const totalLines = Math.max(1, lines);
   let curLine = 1;
-  if (editorScreen.classList.contains('code-mode')) {
+  if (isCode) {
     curLine = getLineNumberAtPos(text, noteContentTextarea.selectionStart || 0);
     updateCodeGutter();
   } else {
     curLine = getRichCursorLineNumber(totalLines);
   }
+  updateWordCharCount._lastWordText = text;
+  updateWordCharCount._lastWords = words;
   wordCharCount.textContent = `Ln: ${curLine}/${totalLines} · W: ${words} · C: ${chars}`;
 }
 
@@ -3482,27 +5282,41 @@ function syncActiveNoteFromEditor(deferred = false) {
   if (!note) return;
   const now = Date.now();
   note.title = noteTitleInput.value;
-  if (isRichMode()) {
-    note.richHtml = richEditor.innerHTML;
-    note.content = getRichPlainText();
-    noteContentTextarea.value = note.content;
-  } else {
-    note.content = noteContentTextarea.value;
-    if (!noteHasImages(note.richHtml)) {
-      note.richHtml = plainTextToRichHtml(note.content);
+
+  const commitFields = () => {
+    if (isRichMode()) {
+      note.richHtml = richEditor.innerHTML;
+      note.content = getRichPlainText();
+      noteContentTextarea.value = note.content;
+    } else {
+      note.content = noteContentTextarea.value;
+      // Never run plainTextToRichHtml on huge Code View files — richHtml is rebuilt lazily only if Code View is unticked
+      if (!noteHasImages(note.richHtml)) {
+        note.richHtml = '';
+      }
     }
-  }
-  note.derivedTitle = computeDerivedTitle(note.title, note.content);
-  note.updatedAt = now;
-  note.lastVisitedAt = now;
+    note.derivedTitle = computeDerivedTitle(note.title, note.content);
+    note.updatedAt = Date.now();
+    note.lastVisitedAt = note.updatedAt;
+  };
+
   if (deferred) {
+    const isLargeCode = !isRichMode() && (noteContentTextarea.textLength || 0) > 40000;
+    if (!isLargeCode) {
+      commitFields();
+    } else {
+      note.updatedAt = now;
+      note.lastVisitedAt = now;
+    }
     clearTimeout(editorSaveTimer);
-    const saveDelay = note.content.length > 50000 ? 1500 : 300;
+    const saveDelay = isLargeCode ? 1500 : 300;
     editorSaveTimer = setTimeout(() => {
       editorSaveTimer = null;
+      if (isLargeCode && activeNoteId === note.id) commitFields();
       saveNotes();
     }, saveDelay);
   } else {
+    commitFields();
     clearTimeout(editorSaveTimer);
     editorSaveTimer = null;
     saveNotes();
@@ -3552,10 +5366,18 @@ function syncActiveNoteFromEditor(deferred = false) {
 
         noteTitleInput.value = note.title || '';
         noteContentTextarea.value = note.content || '';
-        richEditor.innerHTML = note.richHtml || plainTextToRichHtml(note.content || '');
-        if (typeof normalizeImageBlocks === 'function') normalizeImageBlocks();
+        if (codeEditorStage) {
+          codeEditorStage.scrollTop = 0;
+          codeEditorStage.scrollLeft = 0;
+        }
+        if (note.codeView) {
+          richEditor.innerHTML = '';
+        } else {
+          richEditor.innerHTML = note.richHtml || plainTextToRichHtml(note.content || '');
+          if (typeof normalizeImageBlocks === 'function') normalizeImageBlocks();
+        }
         resetFormattingToggles();
-        undoManager.reset(noteContentTextarea.value, richEditor.innerHTML);
+        undoManager.reset(noteContentTextarea.value, note.codeView ? '' : richEditor.innerHTML);
         applyEditorCodeViewUI(Boolean(note.codeView));
         editorMoveZoneBtn.textContent = note.zone === 'code' ? 'Move to Notes' : 'Move to Code';
         applyTitleVisibilityUI();
@@ -3566,6 +5388,10 @@ function syncActiveNoteFromEditor(deferred = false) {
         requestAnimationFrame(() => {
           syncEditorViewport();
           autoResizeTitle();
+          if (editorScreen.classList.contains('code-mode')) {
+            refreshCodeLayoutMetrics();
+            renderCodeHighlight(false);
+          }
         });
         pushHistoryLayer('editor');
 
@@ -3590,9 +5416,11 @@ function syncActiveNoteFromEditor(deferred = false) {
 
       function closeEditor(popHistory = true) {
         if (!activeNoteId) return;
+        if (undoManager && typeof undoManager.flushDeferred === 'function') undoManager.flushDeferred();
         closeAllMenus();
         closeEditorSearch();
         closeCodeSectionsPanel();
+        if (codeFullscreenActive) setCodeFullscreen(false);
         if (typeof hideImgControls === 'function') hideImgControls();
         selectTextPopup.classList.add('hidden');
 
@@ -3613,7 +5441,7 @@ function syncActiveNoteFromEditor(deferred = false) {
             note.title = noteTitleInput.value;
             note.content = noteContentTextarea.value;
             if (!isRichMode() && !noteHasImages(note.richHtml)) {
-              note.richHtml = plainTextToRichHtml(note.content);
+              note.richHtml = '';
             }
             note.derivedTitle = computeDerivedTitle(note.title, note.content);
             saveNotes();
@@ -3637,7 +5465,10 @@ function syncActiveNoteFromEditor(deferred = false) {
         const idx = notes.findIndex((n) => n.id === activeNoteId);
         if (idx === -1) return;
         const [deleted] = notes.splice(idx, 1);
-        const wasEmpty = !(deleted.title || '').trim() && !(deleted.content || '').trim();
+        const wasEmpty = !(deleted.title || '').trim() && !(deleted.content || '').trim() && !noteHasImages(deleted.richHtml);
+        if (!wasEmpty) {
+          moveNotesToBin([deleted]);
+        }
 
         activeNoteId = null;
         isNewNoteSession = false;
@@ -3648,12 +5479,13 @@ function syncActiveNoteFromEditor(deferred = false) {
 
         if (!wasEmpty) {
           pendingUndoBatch = [{ note: deleted, index: idx }];
-          showToast('Note deleted', {
+          showToast('Moved to Bin', {
             actionLabel: 'Undo',
             duration: 5000,
             onAction: () => {
               if (!pendingUndoBatch) return;
               const item = pendingUndoBatch[0];
+              removeIdsFromBin(new Set([item.note.id]));
               notes.splice(Math.min(item.index, notes.length), 0, item.note);
               pendingUndoBatch = null;
               saveNotes();
@@ -4102,7 +5934,8 @@ function syncActiveNoteFromEditor(deferred = false) {
           }
           targetTop = lineIdx * lineHeight;
           const col = lastNl === -1 ? before.length : before.length - lastNl - 1;
-          targetLeft = Math.max(0, col * (fontSize * 0.6) - ta.clientWidth * 0.25);
+          const scrollerW = editorScreen.classList.contains('code-mode') ? (codeEditorStage.clientWidth || ta.clientWidth) : ta.clientWidth;
+          targetLeft = Math.max(0, col * (fontSize * 0.6) - scrollerW * 0.25);
         } else {
           // Exact style-matched mirror for wrapped text (Normal View or wrapped Code View)
           if (!editorScrollMirror) {
@@ -4141,22 +5974,27 @@ function syncActiveNoteFromEditor(deferred = false) {
           m.replaceChildren();
         }
 
-        const desiredScrollTop = Math.max(0, targetTop - Math.round(ta.clientHeight * 0.35));
+        const isCode = editorScreen.classList.contains('code-mode');
+        const isPlainWrap = isCode && !codeColorEnabled && editorScreen.classList.contains('code-wrap');
+        const scroller = (isCode && !isPlainWrap) ? codeEditorStage : ta;
+        const desiredScrollTop = Math.max(0, targetTop - Math.round(scroller.clientHeight * 0.35));
 
         ta.focus({ preventScroll: true });
         ta.setSelectionRange(safeStart, safeEnd);
-        ta.scrollTop = desiredScrollTop;
-        if (isUnwrapped) ta.scrollLeft = targetLeft;
-        if (editorScreen.classList.contains('code-mode')) {
-          codeLineGutter.scrollTop = ta.scrollTop;
+        scroller.scrollTop = desiredScrollTop;
+        if (isUnwrapped) scroller.scrollLeft = targetLeft;
+        if (isCode) {
+          syncCodeScrollPosition();
+          renderCodeHighlight(false);
         }
 
         // Re-assert on next frame in case mobile browser overrides scroll on focus/selection
         requestAnimationFrame(() => {
-          ta.scrollTop = desiredScrollTop;
-          if (isUnwrapped) ta.scrollLeft = targetLeft;
-          if (editorScreen.classList.contains('code-mode')) {
-            codeLineGutter.scrollTop = ta.scrollTop;
+          scroller.scrollTop = desiredScrollTop;
+          if (isUnwrapped) scroller.scrollLeft = targetLeft;
+          if (isCode) {
+            syncCodeScrollPosition();
+            renderCodeHighlight(false);
           }
         });
       }
@@ -4252,7 +6090,6 @@ function syncActiveNoteFromEditor(deferred = false) {
         updateEditorSearchMatches(false);
       }
 
-      editorSearchBtn.addEventListener('click', openEditorSearch);
       editorHeaderSearchBtn.addEventListener('click', () => {
         if (!editorSearchBar.classList.contains('hidden')) {
           closeEditorSearch();
@@ -4419,16 +6256,21 @@ function syncActiveNoteFromEditor(deferred = false) {
           m.replaceChildren();
         }
 
+        const isCode = editorScreen.classList.contains('code-mode');
+        const isPlainWrap = isCode && !codeColorEnabled && editorScreen.classList.contains('code-wrap');
+        const scroller = (isCode && !isPlainWrap) ? codeEditorStage : ta;
+
         // Scroll into view if offscreen, without changing keyboard focus state
-        if (topPx < ta.scrollTop || topPx > ta.scrollTop + ta.clientHeight - lineHeight * 1.5) {
-          ta.scrollTop = Math.max(0, topPx - Math.round(ta.clientHeight * 0.35));
-          if (editorScreen.classList.contains('code-mode')) {
-            codeLineGutter.scrollTop = ta.scrollTop;
+        if (topPx < scroller.scrollTop || topPx > scroller.scrollTop + scroller.clientHeight - lineHeight * 1.5) {
+          scroller.scrollTop = Math.max(0, topPx - Math.round(scroller.clientHeight * 0.35));
+          if (isCode) {
+            syncCodeScrollPosition();
+            renderCodeHighlight(false);
           }
         }
 
-        const relTop = topPx - ta.scrollTop;
-        if (relTop >= -lineHeight && relTop <= ta.clientHeight) {
+        const relTop = topPx - scroller.scrollTop;
+        if (relTop >= -lineHeight && relTop <= scroller.clientHeight) {
           undoFlashOverlay.style.top = `${Math.max(0, relTop)}px`;
           undoFlashOverlay.style.height = `${Math.ceil(lineHeight)}px`;
           undoFlashOverlay.classList.add('active');
@@ -4454,8 +6296,9 @@ function syncActiveNoteFromEditor(deferred = false) {
           note.content = noteContentTextarea.value;
           if (!noteHasImages(note.richHtml)) {
             note.richHtml = plainTextToRichHtml(note.content);
-            richEditor.innerHTML = note.richHtml;
           }
+          richEditor.innerHTML = note.richHtml || plainTextToRichHtml(note.content);
+          if (typeof normalizeImageBlocks === 'function') normalizeImageBlocks();
         }
         note.codeView = !note.codeView;
         resetFormattingToggles();
@@ -4500,6 +6343,14 @@ function syncActiveNoteFromEditor(deferred = false) {
         codeWrapBtn.classList.toggle('active', codeWrapEnabled);
         codeWrapBtn.setAttribute('aria-pressed', String(codeWrapEnabled));
         if (!codeWrapEnabled) updateCodeGutter();
+        refreshCodeLayoutMetrics();
+        codeLastRenderKey = '';
+        lastGutterWindowKey = '';
+        renderCodeHighlight(false);
+        requestAnimationFrame(() => {
+          refreshCodeLayoutMetrics();
+          renderCodeHighlight(false);
+        });
       });
 
       /* ================= RICH EDITOR (PICTURE, BOLD, ALIGN, SIZE, LISTS) ================= */
@@ -5980,16 +7831,27 @@ richEditor.addEventListener('beforeinput', (e) => {
         }
       });
 
+      if (codeEditorStage) {
+        codeEditorStage.addEventListener('scroll', () => {
+          if (editorScreen.classList.contains('code-mode')) {
+            hideEditorPopup();
+            if (!editorScreen.classList.contains('code-wrap')) {
+              scheduleCodeHighlight(false);
+            }
+          }
+        }, { passive: true });
+      }
       noteContentTextarea.addEventListener('scroll', () => {
         if (editorScreen.classList.contains('code-mode')) {
-          codeLineGutter.scrollTop = noteContentTextarea.scrollTop;
+          syncCodeScrollPosition();
         }
-      });
+      }, { passive: true });
 
 const scheduleCodeStatsUpdate = () => {
   if (!editorScreen.classList.contains('code-mode')) return;
   clearTimeout(editorStatsTimer);
-  const delay = (noteContentTextarea.value || '').length > 20000 ? 150 : 0;
+  const len = noteContentTextarea.textLength || 0;
+  const delay = len > 40000 ? 450 : (len > 20000 ? 180 : 0);
   if (delay === 0) {
     updateWordCharCount();
   } else {
@@ -6217,19 +8079,29 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
       function buildPdfBytes(title, content, blocks = null) {
         const enc = new TextEncoder();
 
+        // Exact Adobe Helvetica AFM glyph widths (1/1000 em) so text wraps cleanly right to the 50pt right margin
+        const HELV_W = {
+          ' ':278,'!':278,'"':355,'#':556,'$':556,'%':889,'&':667,"'":191,'(':333,')':333,
+          '*':389,'+':584,',':278,'-':333,'.':278,'/':278,'0':556,'1':556,'2':556,'3':556,
+          '4':556,'5':556,'6':556,'7':556,'8':556,'9':556,':':278,';':278,'<':584,'=':584,
+          '>':584,'?':556,'@':1015,'A':667,'B':667,'C':722,'D':722,'E':667,'F':611,'G':778,
+          'H':722,'I':278,'J':500,'K':667,'L':556,'M':833,'N':722,'O':778,'P':667,'Q':778,
+          'R':722,'S':667,'T':611,'U':722,'V':667,'W':944,'X':667,'Y':667,'Z':611,'[':278,
+          '\\':278,']':278,'^':469,'_':556,'`':333,'a':556,'b':556,'c':500,'d':556,'e':556,
+          'f':278,'g':556,'h':556,'i':222,'j':222,'k':500,'l':222,'m':833,'n':556,'o':556,
+          'p':556,'q':556,'r':333,'s':500,'t':278,'u':556,'v':500,'w':722,'x':500,'y':500,
+          'z':500,'{':334,'|':260,'}':334,'~':584,
+          '•':450,'●':580,'○':580,'➢':790,'➣':790,'➤':790,'➔':790,'➜':790,'➡':790,'→':790,
+          '✔':790,'✓':760,'★':810,'☆':810,'–':556,'—':1000,'‘':222,'’':222,'“':333,'”':333
+        };
+
         const charEmWidth = (ch) => {
-          if (ch === ' ') return 0.278;
-          if ("ilI|!'.,:;`".includes(ch)) return 0.278;
-          if ("fjrt()[]{}-/\"".includes(ch)) return 0.34;
-          if ("mwMW@%".includes(ch)) return 0.84;
-          if ("•➢✔★".includes(ch)) return 0.72;
-          if (ch >= 'A' && ch <= 'Z') return 0.67;
-          if (ch >= '0' && ch <= '9') return 0.56;
-          return 0.54;
+          const w = HELV_W[ch];
+          return (w !== undefined ? w : 556) / 1000;
         };
 
         const measureStrWidth = (str, fontSizePt, bold) => {
-          const factor = bold ? 1.05 : 1.0;
+          const factor = bold ? 1.04 : 1.0;
           let w = 0;
           for (let i = 0; i < str.length; i++) w += charEmWidth(str[i]);
           return w * fontSizePt * factor;
@@ -6284,10 +8156,20 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
         };
 
         const ZAPD_MAP = {
-          '➢': '\\342',
-          '✔': '4',
-          '✓': '3',
-          '★': 'H'
+          '➢': { code: '\\342', scale: 1.0, rise: 0 },
+          '➣': { code: '\\343', scale: 1.0, rise: 0 },
+          '➤': { code: '\\344', scale: 1.0, rise: 0 },
+          '➔': { code: '\\324', scale: 1.0, rise: 0 },
+          '➜': { code: '\\334', scale: 1.0, rise: 0 },
+          '➡': { code: '\\334', scale: 1.0, rise: 0 },
+          '→': { code: '\\325', scale: 1.0, rise: 0 },
+          '✔': { code: '4', scale: 1.0, rise: 0 },
+          '✓': { code: '3', scale: 1.0, rise: 0 },
+          '★': { code: 'H', scale: 1.0, rise: 0 },
+          '☆': { code: 'I', scale: 1.0, rise: 0 },
+          '•': { code: 'l', scale: 0.48, rise: 0.16 },
+          '●': { code: 'l', scale: 0.68, rise: 0.08 },
+          '○': { code: 'm', scale: 0.68, rise: 0.08 }
         };
 
         const renderPdfLineOps = (lineStr, xStart, yPos, fontKey, fontSizePt) => {
@@ -6297,7 +8179,7 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
             const ch = lineStr[i];
             if (ZAPD_MAP[ch]) {
               if (buf) { segments.push({ zap: false, text: buf }); buf = ''; }
-              segments.push({ zap: true, code: ZAPD_MAP[ch] });
+              segments.push({ zap: true, spec: ZAPD_MAP[ch] });
             } else {
               buf += ch;
             }
@@ -6308,7 +8190,11 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
           let op = `BT 1 0 0 1 ${xStart} ${yPos} Tm `;
           for (const seg of segments) {
             if (seg.zap) {
-              op += `/F3 ${fontSizePt} Tf (${seg.code}) Tj `;
+              const sz = +(fontSizePt * seg.spec.scale).toFixed(2);
+              const rise = +(fontSizePt * seg.spec.rise).toFixed(2);
+              if (rise) op += `${rise} Ts `;
+              op += `/F3 ${sz} Tf (${seg.spec.code}) Tj `;
+              if (rise) op += `0 Ts `;
             } else {
               op += `${fontKey} ${fontSizePt} Tf (${pdfEscWinAnsi(seg.text)}) Tj `;
             }
@@ -6819,6 +8705,22 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
 
       /* ================= LAYER CLOSING (ESCAPE & BACK) ================= */
       function closeTopLayer(popHistory) {
+        if (binConfirmModal && !binConfirmModal.classList.contains('hidden')) {
+          closeBinConfirmModal();
+          return true;
+        }
+        if (binPreviewModal && !binPreviewModal.classList.contains('hidden')) {
+          closeBinPreviewModal();
+          return true;
+        }
+        if (binOpen) {
+          if (binSelectionMode) {
+            exitBinSelectionMode();
+            return true;
+          }
+          closeBinScreen(popHistory);
+          return true;
+        }
         if (!exportModal.classList.contains('hidden')) {
           closeExportModal(popHistory);
           return true;
@@ -6975,78 +8877,538 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
         }
       }
 
-      async function extractDocxText(arrayBuffer) {
-        const bytes = new Uint8Array(arrayBuffer);
-        const view = new DataView(arrayBuffer);
-        let pos = 0;
-        while (pos + 30 < bytes.length) {
-          if (view.getUint32(pos, true) !== 0x04034b50) break;
-          const method = view.getUint16(pos + 8, true);
-          const compSize = view.getUint32(pos + 18, true);
-          const nameLen = view.getUint16(pos + 26, true);
-          const extraLen = view.getUint16(pos + 28, true);
-          const name = new TextDecoder().decode(bytes.slice(pos + 30, pos + 30 + nameLen));
-          const dataStart = pos + 30 + nameLen + extraLen;
-          const dataEnd = dataStart + compSize;
-          if (name === 'word/document.xml') {
-            let xmlBytes = bytes.slice(dataStart, dataEnd);
-            if (method === 8) {
-              const inflated = await inflateBytes(xmlBytes, 'deflate-raw');
-              if (inflated) xmlBytes = inflated;
-            }
-            const xml = new TextDecoder('utf-8').decode(xmlBytes);
-            const doc = new DOMParser().parseFromString(xml, 'application/xml');
-            const paras = Array.from(doc.getElementsByTagName('w:p'));
-            if (paras.length > 0) {
-              return paras.map((p) => Array.from(p.getElementsByTagName('w:t')).map((t) => t.textContent).join('')).join('\n');
-            }
-            return xml.replace(/<[^>]+>/g, '');
-          }
-          if (compSize === 0) break;
-          pos = dataEnd;
+      function bytesToBase64(uint8) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < uint8.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, uint8.subarray(i, i + chunk));
         }
-        throw new Error('docx_parse_failed');
+        return btoa(bin);
       }
 
-      async function extractPdfText(arrayBuffer) {
+      function buildImportedImgRowHtml(items, align = 'center') {
+        const safeAlign = (align === 'left' || align === 'right' || align === 'center') ? align : 'center';
+        const inner = items.map((it) => {
+          const pct = Math.max(18, Math.min(100, Math.round(it.widthPct || (items.length > 1 ? Math.floor(96 / items.length) : 65))));
+          return `<div class="note-img-item" data-width-pct="${pct}" style="width: ${pct}%;"><img src="${it.dataUrl}" alt="Image" draggable="false"></div>`;
+        }).join('');
+        return `<div class="note-img-row" contenteditable="false" data-align="${safeAlign}">${inner}</div>`;
+      }
+
+      function escapeImportedHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      async function readZipEntries(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const view = new DataView(arrayBuffer);
+        const files = new Map();
+
+        // Try ZIP Central Directory first (handles Word/Google Docs files with data descriptors where local compSize=0)
+        let eocdPos = -1;
+        for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+          if (view.getUint32(i, true) === 0x06054b50) {
+            eocdPos = i;
+            break;
+          }
+        }
+
+        if (eocdPos !== -1) {
+          const cdOffset = view.getUint32(eocdPos + 16, true);
+          const cdSize = view.getUint32(eocdPos + 12, true);
+          let p = cdOffset;
+          const cdEnd = Math.min(bytes.length, cdOffset + cdSize);
+          while (p + 46 <= cdEnd && view.getUint32(p, true) === 0x02014b50) {
+            const method = view.getUint16(p + 10, true);
+            const compSize = view.getUint32(p + 20, true);
+            const nameLen = view.getUint16(p + 28, true);
+            const extraLen = view.getUint16(p + 30, true);
+            const commentLen = view.getUint16(p + 32, true);
+            const localOff = view.getUint32(p + 42, true);
+            const name = new TextDecoder().decode(bytes.slice(p + 46, p + 46 + nameLen));
+            if (localOff + 30 <= bytes.length && view.getUint32(localOff, true) === 0x04034b50) {
+              const lNameLen = view.getUint16(localOff + 26, true);
+              const lExtraLen = view.getUint16(localOff + 28, true);
+              const dataStart = localOff + 30 + lNameLen + lExtraLen;
+              let entryBytes = bytes.slice(dataStart, dataStart + compSize);
+              if (method === 8) {
+                const inflated = await inflateBytes(entryBytes, 'deflate-raw');
+                if (inflated) entryBytes = inflated;
+              }
+              files.set(name, entryBytes);
+            }
+            p += 46 + nameLen + extraLen + commentLen;
+          }
+        }
+
+        // Fallback: sequential local file headers
+        if (files.size === 0) {
+          let pos = 0;
+          while (pos + 30 < bytes.length && view.getUint32(pos, true) === 0x04034b50) {
+            const method = view.getUint16(pos + 8, true);
+            const compSize = view.getUint32(pos + 18, true);
+            const nameLen = view.getUint16(pos + 26, true);
+            const extraLen = view.getUint16(pos + 28, true);
+            const name = new TextDecoder().decode(bytes.slice(pos + 30, pos + 30 + nameLen));
+            const dataStart = pos + 30 + nameLen + extraLen;
+            const dataEnd = dataStart + compSize;
+            let entryBytes = bytes.slice(dataStart, dataEnd);
+            if (method === 8) {
+              const inflated = await inflateBytes(entryBytes, 'deflate-raw');
+              if (inflated) entryBytes = inflated;
+            }
+            files.set(name, entryBytes);
+            if (compSize === 0) break;
+            pos = dataEnd;
+          }
+        }
+        return files;
+      }
+
+      async function extractDocxRich(arrayBuffer) {
+        const zipFiles = await readZipEntries(arrayBuffer);
+        const docBytes = zipFiles.get('word/document.xml');
+        if (!docBytes) throw new Error('docx_parse_failed');
+
+        // Map relationship IDs (rId -> data:image/... URI)
+        const relImageMap = new Map();
+        const relsBytes = zipFiles.get('word/_rels/document.xml.rels');
+        if (relsBytes) {
+          const relsXml = new TextDecoder('utf-8').decode(relsBytes);
+          const relsDoc = new DOMParser().parseFromString(relsXml, 'application/xml');
+          const rels = Array.from(relsDoc.getElementsByTagName('Relationship'));
+          for (const rel of rels) {
+            const id = rel.getAttribute('Id');
+            const target = rel.getAttribute('Target') || '';
+            if (!id || !target) continue;
+            const normPath = target.startsWith('/') ? target.slice(1) : (target.startsWith('word/') ? target : `word/${target.replace(/^\.\//, '')}`);
+            const mediaBytes = zipFiles.get(normPath);
+            if (!mediaBytes || !mediaBytes.length) continue;
+            const ext = (normPath.split('.').pop() || '').toLowerCase();
+            let mime = '';
+            if (ext === 'jpg' || ext === 'jpeg') mime = 'image/jpeg';
+            else if (ext === 'png') mime = 'image/png';
+            else if (ext === 'webp') mime = 'image/webp';
+            else if (ext === 'gif') mime = 'image/gif';
+            if (mime) {
+              relImageMap.set(id, `data:${mime};base64,${bytesToBase64(mediaBytes)}`);
+            }
+          }
+        }
+
+        const xml = new TextDecoder('utf-8').decode(docBytes);
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        const body = doc.getElementsByTagName('w:body')[0];
+        if (!body) {
+          const fallback = xml.replace(/<[^>]+>/g, '');
+          return { content: fallback, richHtml: '' };
+        }
+
+        const extractImagesFromEl = (el, isRowCell = false) => {
+          const found = [];
+          const drawings = Array.from(el.getElementsByTagName('w:drawing'));
+          for (const dr of drawings) {
+            const blips = dr.getElementsByTagName('a:blip');
+            if (!blips.length) continue;
+            const rId = blips[0].getAttribute('r:embed') || blips[0].getAttribute('embed');
+            const dataUrl = rId ? relImageMap.get(rId) : null;
+            if (!dataUrl) continue;
+            const extEl = dr.getElementsByTagName('wp:extent')[0];
+            const cx = extEl ? Number(extEl.getAttribute('cx') || 0) : 0;
+            // 5852160 EMU = ~6.4 inches standard printable page width
+            let widthPct = cx > 0 ? Math.round((cx / 5852160) * 100) : (isRowCell ? 48 : 65);
+            widthPct = Math.max(18, Math.min(isRowCell ? 49 : 100, widthPct));
+            found.push({ dataUrl, widthPct });
+          }
+          return found;
+        };
+
+        const getParagraphAlign = (p) => {
+          const jc = p.getElementsByTagName('w:jc')[0];
+          const v = jc ? (jc.getAttribute('w:val') || '').toLowerCase() : '';
+          if (v === 'center' || v === 'right' || v === 'left') return v;
+          return 'left';
+        };
+
+        const renderParagraph = (p) => {
+          const align = getParagraphAlign(p);
+          const imgs = extractImagesFromEl(p, false);
+          const runs = Array.from(p.getElementsByTagName('w:r'));
+          let textStr = '';
+          let htmlRuns = '';
+          for (const r of runs) {
+            const tNodes = Array.from(r.getElementsByTagName('w:t'));
+            const brNodes = r.getElementsByTagName('w:br');
+            const runText = tNodes.map((t) => t.textContent || '').join('');
+            if (runText) {
+              textStr += runText;
+              const rPr = r.getElementsByTagName('w:rPr')[0];
+              const isBold = rPr && rPr.getElementsByTagName('w:b').length > 0 && rPr.getElementsByTagName('w:b')[0].getAttribute('w:val') !== '0';
+              const szEl = rPr ? rPr.getElementsByTagName('w:sz')[0] : null;
+              const halfPt = szEl ? Number(szEl.getAttribute('w:val') || 0) : 0;
+              let span = escapeImportedHtml(runText);
+              if (halfPt > 0 && Math.abs(halfPt - 22) > 2) {
+                const px = Math.max(12, Math.min(24, Math.round((halfPt / 2) * 1.33)));
+                span = `<span style="font-size: ${px}px;">${span}</span>`;
+              }
+              if (isBold) span = `<b>${span}</b>`;
+              htmlRuns += span;
+            }
+            if (brNodes.length > 0) {
+              textStr += '\n';
+              htmlRuns += '<br>';
+            }
+          }
+          return { align, imgs, textStr, htmlRuns };
+        };
+
+        const plainLines = [];
+        const htmlBlocks = [];
+        let hasAnyImage = false;
+
+        for (const child of Array.from(body.childNodes)) {
+          if (child.nodeType !== 1) continue;
+          const tag = child.tagName || child.nodeName;
+
+          if (tag === 'w:tbl') {
+            const rows = Array.from(child.getElementsByTagName('w:tr'));
+            for (const tr of rows) {
+              const cells = Array.from(tr.getElementsByTagName('w:tc'));
+              const rowImgs = [];
+              const rowTexts = [];
+              let rowAlign = 'center';
+              for (const tc of cells) {
+                const cellImgs = extractImagesFromEl(tc, true);
+                if (cellImgs.length) rowImgs.push(...cellImgs);
+                const ps = Array.from(tc.getElementsByTagName('w:p'));
+                for (const p of ps) {
+                  const res = renderParagraph(p);
+                  if (res.align !== 'left') rowAlign = res.align;
+                  if (res.textStr.trim()) rowTexts.push(res);
+                }
+              }
+              if (rowImgs.length > 0) {
+                hasAnyImage = true;
+                htmlBlocks.push(buildImportedImgRowHtml(rowImgs, rowAlign));
+              }
+              for (const rt of rowTexts) {
+                plainLines.push(rt.textStr);
+                const styleAttr = rt.align !== 'left' ? ` style="text-align: ${rt.align};"` : '';
+                htmlBlocks.push(`<div${styleAttr}>${rt.htmlRuns || '<br>'}</div>`);
+              }
+            }
+          } else if (tag === 'w:p') {
+            const res = renderParagraph(child);
+            if (res.imgs.length > 0) {
+              hasAnyImage = true;
+              htmlBlocks.push(buildImportedImgRowHtml(res.imgs, res.align === 'left' ? 'left' : res.align));
+            }
+            if (res.textStr || res.imgs.length === 0) {
+              plainLines.push(res.textStr);
+              const styleAttr = res.align !== 'left' ? ` style="text-align: ${res.align};"` : '';
+              htmlBlocks.push(`<div${styleAttr}>${res.htmlRuns || '<br>'}</div>`);
+            }
+          }
+        }
+
+        const content = plainLines.join('\n').replace(/^\n+|\n+$/g, '');
+        return { content, richHtml: hasAnyImage || htmlBlocks.some((b) => b.includes('<b>') || b.includes('text-align')) ? htmlBlocks.join('') : '' };
+      }
+
+      async function extractPdfRich(arrayBuffer) {
         const bytes = new Uint8Array(arrayBuffer);
         const latin = new TextDecoder('latin1').decode(bytes);
-        const outLines = [];
-        const decodePdfStr = (s) => s
-          .replace(/\\n/g, '\n').replace(/\\r/g, '\r').replace(/\\t/g, '\t')
-          .replace(/\\\(/g, '(').replace(/\\\)/g, ')').replace(/\\\\/g, '\\');
 
-        const parseStream = (streamText) => {
-          const btBlocks = streamText.match(/BT[\s\S]*?ET/g) || [];
-          for (const block of btBlocks) {
-            const tokens = block.match(/\((?:\\.|[^\\)])*\)\s*Tj|\[(?:[^\]])*\]\s*TJ|T\*/g) || [];
-            for (const tok of tokens) {
-              if (tok === 'T*') continue;
-              if (tok.endsWith('Tj')) {
-                const m = tok.match(/^\(([\s\S]*)\)\s*Tj$/);
-                if (m) outLines.push(decodePdfStr(m[1]));
-              } else if (tok.endsWith('TJ')) {
-                const parts = tok.match(/\((?:\\.|[^\\)])*\)/g) || [];
-                outLines.push(parts.map((p) => decodePdfStr(p.slice(1, -1))).join(''));
+        // 1. Parse indirect objects to find JPEG Image XObjects, ZapfDingbats fonts, and Page XObject maps
+        const objRe = /(\d+)\s+\d+\s+obj\b([\s\S]*?)endobj/g;
+        const imageObjMap = new Map(); // objId -> { dataUrl, width, height }
+        const zapfFontObjIds = new Set();
+        const pageXObjMaps = []; // array of Map(imgName -> objId)
+        const pageFontMaps = []; // array of Map(fontName -> isZapf)
+        const streamObjMeta = new Map(); // objId -> { startIdx, endIdx, dict }
+
+        let m;
+        while ((m = objRe.exec(latin)) !== null) {
+          const objId = m[1];
+          const bodyStr = m[2];
+          const objBodyStart = m.index + m[0].indexOf(bodyStr);
+
+          if (/\/BaseFont\s*\/ZapfDingbats\b/.test(bodyStr)) {
+            zapfFontObjIds.add(objId);
+          }
+
+          if (/\/Subtype\s*\/Image\b/.test(bodyStr) && /\/Filter\s*(?:\[\s*)?\/DCTDecode\b/.test(bodyStr)) {
+            const sm = /stream\r?\n/.exec(bodyStr);
+            const em = /\r?\nendstream/.exec(bodyStr);
+            if (sm && em && em.index > sm.index) {
+              const rawStart = objBodyStart + sm.index + sm[0].length;
+              const rawEnd = objBodyStart + em.index;
+              const jpgBytes = bytes.slice(rawStart, rawEnd);
+              const wM = bodyStr.match(/\/Width\s+(\d+)/);
+              const hM = bodyStr.match(/\/Height\s+(\d+)/);
+              imageObjMap.set(objId, {
+                dataUrl: `data:image/jpeg;base64,${bytesToBase64(jpgBytes)}`,
+                width: wM ? Number(wM[1]) : 300,
+                height: hM ? Number(hM[1]) : 200
+              });
+            }
+            continue;
+          }
+
+          if (/\/Type\s*\/Page\b/.test(bodyStr) && !/\/Type\s*\/Pages\b/.test(bodyStr)) {
+            const xMap = new Map();
+            const xObjMatch = bodyStr.match(/\/XObject\s*<<([\s\S]*?)>>/);
+            if (xObjMatch) {
+              const refRe = /\/([A-Za-z0-9_]+)\s+(\d+)\s+\d+\s+R/g;
+              let rm;
+              while ((rm = refRe.exec(xObjMatch[1])) !== null) {
+                xMap.set(rm[1], rm[2]);
+              }
+            }
+            const fMap = new Map();
+            const fontMatch = bodyStr.match(/\/Font\s*<<([\s\S]*?)>>/);
+            if (fontMatch) {
+              const refRe = /\/([A-Za-z0-9_]+)\s+(\d+)\s+\d+\s+R/g;
+              let fm;
+              while ((fm = refRe.exec(fontMatch[1])) !== null) {
+                fMap.set(fm[1], fm[2]);
+              }
+            }
+            const cMatch = bodyStr.match(/\/Contents\s+(\d+)\s+\d+\s+R/);
+            pageXObjMaps.push({ contentId: cMatch ? cMatch[1] : null, xMap, fMap });
+          }
+
+          const sm = /stream\r?\n/.exec(bodyStr);
+          const em = /\r?\nendstream/.exec(bodyStr);
+          if (sm && em && em.index > sm.index && !/\/Subtype\s*\/Image\b/.test(bodyStr)) {
+            streamObjMeta.set(objId, {
+              dict: bodyStr.slice(0, sm.index),
+              rawStart: objBodyStart + sm.index + sm[0].length,
+              rawEnd: objBodyStart + em.index
+            });
+          }
+        }
+
+        // Decode PDF string literal (handling octal escapes, WinAnsiEncoding, and ZapfDingbats)
+        const WINANSI_MAP = {
+          0o221: '‘', 0o222: '’', 0o223: '“', 0o224: '”',
+          0o225: '•', 0o226: '–', 0o227: '—', 0o205: '…'
+        };
+        const ZAPD_DECODE_OCT = {
+          0o342: '➢', 0o343: '➣', 0o344: '➤', 0o324: '➔', 0o334: '➜', 0o325: '→'
+        };
+        const ZAPD_DECODE_CHAR = {
+          '4': '✔', '3': '✓', 'H': '★', 'I': '☆', 'l': '•', 'm': '○'
+        };
+
+        const decodePdfStr = (s, isZapf) => {
+          let out = '';
+          for (let i = 0; i < s.length; i++) {
+            const ch = s[i];
+            if (ch === '\\' && i + 1 < s.length) {
+              const nx = s[i + 1];
+              if (nx >= '0' && nx <= '7') {
+                let oct = nx;
+                let j = i + 2;
+                while (j < s.length && oct.length < 3 && s[j] >= '0' && s[j] <= '7') {
+                  oct += s[j++];
+                }
+                const code = parseInt(oct, 8);
+                if (isZapf && ZAPD_DECODE_OCT[code]) out += ZAPD_DECODE_OCT[code];
+                else if (WINANSI_MAP[code]) out += WINANSI_MAP[code];
+                else out += String.fromCharCode(code);
+                i = j - 1;
+                continue;
+              }
+              if (nx === 'n') out += '\n';
+              else if (nx === 'r') out += '\r';
+              else if (nx === 't') out += '\t';
+              else if (nx === '(' || nx === ')' || nx === '\\') out += nx;
+              else out += nx;
+              i++;
+              continue;
+            }
+            if (isZapf && ZAPD_DECODE_CHAR[ch]) out += ZAPD_DECODE_CHAR[ch];
+            else out += ch;
+          }
+          return out;
+        };
+
+        const parsePageContent = (streamText, xMap, fMap) => {
+          const items = [];
+          // Find both image placements (q w 0 0 h x y cm /ImN Do Q) and text blocks (BT ... ET) in stream order
+          const tokenRe = /q\s+([\d.-]+)\s+0\s+0\s+([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s+cm\s+\/([A-Za-z0-9_]+)\s+Do\s+Q|BT([\s\S]*?)ET/g;
+          let tm;
+          while ((tm = tokenRe.exec(streamText)) !== null) {
+            if (tm[5]) {
+              const imgObjId = xMap ? xMap.get(tm[5]) : null;
+              const imgData = imgObjId ? imageObjMap.get(imgObjId) : null;
+              if (imgData) {
+                items.push({
+                  kind: 'img',
+                  w: parseFloat(tm[1]) || 240,
+                  h: parseFloat(tm[2]) || 160,
+                  x: parseFloat(tm[3]) || 50,
+                  y: parseFloat(tm[4]) || 0,
+                  dataUrl: imgData.dataUrl
+                });
+              }
+            } else if (tm[6] !== undefined) {
+              const block = tm[6];
+              let x = 50, y = null, fontSize = 11, curFont = 'F1';
+              const tmMatch = block.match(/1\s+0\s+0\s+1\s+([\d.-]+)\s+([\d.-]+)\s+Tm/);
+              if (tmMatch) {
+                x = parseFloat(tmMatch[1]);
+                y = parseFloat(tmMatch[2]);
+              }
+              const subRe = /\/([A-Za-z0-9_]+)\s+([\d.]+)\s+Tf|\((?:\\.|[^\\)])*\)\s*Tj|\[(?:[^\]])*\]\s*TJ|([\d.-]+)\s+([\d.-]+)\s+Td/g;
+              let sm;
+              let lineText = '';
+              let isBold = false;
+              while ((sm = subRe.exec(block)) !== null) {
+                if (sm[1]) {
+                  curFont = sm[1];
+                  const sz = parseFloat(sm[2]);
+                  if (sz > 4 && !(fMap && zapfFontObjIds.has(fMap.get(curFont)))) fontSize = sz;
+                  if (curFont === 'F2') isBold = true;
+                } else if (sm[3] !== undefined) {
+                  x += parseFloat(sm[3]);
+                  y = (y === null ? 0 : y) + parseFloat(sm[4]);
+                } else if (sm[0].endsWith('Tj')) {
+                  const isZapf = Boolean(fMap && zapfFontObjIds.has(fMap.get(curFont)));
+                  const lit = sm[0].match(/^\(([\s\S]*)\)\s*Tj$/);
+                  if (lit) lineText += decodePdfStr(lit[1], isZapf);
+                } else if (sm[0].endsWith('TJ')) {
+                  const isZapf = Boolean(fMap && zapfFontObjIds.has(fMap.get(curFont)));
+                  const parts = sm[0].match(/\((?:\\.|[^\\)])*\)/g) || [];
+                  lineText += parts.map((p) => decodePdfStr(p.slice(1, -1), isZapf)).join('');
+                }
+              }
+              if (lineText) {
+                items.push({ kind: 'line', x, y, fontSize, isBold, text: lineText });
               }
             }
           }
+          return items;
         };
 
-        const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
-        let match;
-        while ((match = streamRe.exec(latin)) !== null) {
-          const headerSlice = latin.slice(Math.max(0, match.index - 220), match.index);
-          if (/\/FlateDecode\b/.test(headerSlice)) {
-            const startByte = match.index + match[0].indexOf('\n') + 1;
-            const rawSlice = bytes.slice(startByte, startByte + match[1].length);
-            const inflated = await inflateBytes(rawSlice, 'deflate');
-            if (inflated) parseStream(new TextDecoder('latin1').decode(inflated));
+        const allItems = [];
+        const usedStreamIds = new Set();
+
+        for (const pg of pageXObjMaps) {
+          if (!pg.contentId || !streamObjMeta.has(pg.contentId)) continue;
+          usedStreamIds.add(pg.contentId);
+          const meta = streamObjMeta.get(pg.contentId);
+          let streamText = '';
+          if (/\/FlateDecode\b/.test(meta.dict)) {
+            const inflated = await inflateBytes(bytes.slice(meta.rawStart, meta.rawEnd), 'deflate');
+            if (inflated) streamText = new TextDecoder('latin1').decode(inflated);
           } else {
-            parseStream(match[1]);
+            streamText = latin.slice(meta.rawStart, meta.rawEnd);
+          }
+          if (streamText) allItems.push(...parsePageContent(streamText, pg.xMap, pg.fMap));
+        }
+
+        // Fallback for PDFs whose page objects use array /Contents or non-standard structure
+        if (allItems.length === 0) {
+          for (const [objId, meta] of streamObjMeta.entries()) {
+            if (usedStreamIds.has(objId)) continue;
+            let streamText = '';
+            if (/\/FlateDecode\b/.test(meta.dict)) {
+              const inflated = await inflateBytes(bytes.slice(meta.rawStart, meta.rawEnd), 'deflate');
+              if (inflated) streamText = new TextDecoder('latin1').decode(inflated);
+            } else {
+              streamText = latin.slice(meta.rawStart, meta.rawEnd);
+            }
+            if (streamText) allItems.push(...parsePageContent(streamText, null, null));
           }
         }
-        return outLines.join('\n').trim();
+
+        // 2. Group side-by-side images & smartly reflow wrapped PDF lines into clean paragraphs (matching DOCX!)
+        const textItems = allItems.filter((it) => it.kind === 'line');
+        let maxLineLen = 0;
+        for (const t of textItems) {
+          if (t.text.length > maxLineLen) maxLineLen = t.text.length;
+        }
+        const wrapThreshold = Math.max(42, Math.floor(maxLineLen * 0.72));
+        const listStartRe = /^\s*(?:[•●○➢➣➤➔➜➡→✔✓★☆-]\s|\d+[.)]\s)/;
+
+        const plainLines = [];
+        const htmlBlocks = [];
+        let hasAnyImage = false;
+        let idx = 0;
+
+        while (idx < allItems.length) {
+          const item = allItems[idx];
+
+          if (item.kind === 'img') {
+            // Collect consecutive images on the same horizontal band (side-by-side row)
+            const row = [item];
+            while (idx + 1 < allItems.length && allItems[idx + 1].kind === 'img') {
+              const nxt = allItems[idx + 1];
+              const yOverlap = Math.abs((item.y + item.h) - (nxt.y + nxt.h)) < Math.max(24, item.h * 0.35);
+              if (yOverlap) {
+                row.push(nxt);
+                idx++;
+              } else {
+                break;
+              }
+            }
+            row.sort((a, b) => a.x - b.x);
+            hasAnyImage = true;
+            const mapped = row.map((im) => ({
+              dataUrl: im.dataUrl,
+              widthPct: Math.max(18, Math.min(row.length > 1 ? 49 : 100, Math.round((im.w / 512) * 100)))
+            }));
+            const firstX = row[0].x;
+            const lastRight = row[row.length - 1].x + row[row.length - 1].w;
+            let align = 'center';
+            if (firstX <= 58 && lastRight < 520) align = 'left';
+            else if (firstX > 120 && lastRight >= 540) align = 'right';
+            htmlBlocks.push(buildImportedImgRowHtml(mapped, align));
+            idx++;
+            continue;
+          }
+
+          // Reflow consecutive wrapped lines belonging to the same paragraph
+          let paraText = item.text;
+          const paraBold = item.isBold;
+          let prev = item;
+
+          while (idx + 1 < allItems.length && allItems[idx + 1].kind === 'line') {
+            const nxt = allItems[idx + 1];
+            const dy = (prev.y !== null && nxt.y !== null) ? (prev.y - nxt.y) : (prev.fontSize * 1.42);
+            const normalLineStep = dy > 0 && dy <= prev.fontSize * 1.68;
+            const sameMargin = Math.abs(nxt.x - prev.x) <= 8;
+            const nxtStartsList = listStartRe.test(nxt.text);
+            const prevLongEnough = prev.text.length >= wrapThreshold;
+            const prevLooksContinued = !/[.:!?…]["')\]]?$/.test(prev.text.trim()) && prev.text.length >= Math.floor(maxLineLen * 0.52);
+
+            if (normalLineStep && sameMargin && !nxtStartsList && (prevLongEnough || prevLooksContinued)) {
+              if (paraText.endsWith('-') && !paraText.endsWith(' -')) {
+                paraText = paraText.slice(0, -1) + nxt.text.trimStart();
+              } else {
+                paraText = paraText.trimEnd() + ' ' + nxt.text.trimStart();
+              }
+              prev = nxt;
+              idx++;
+            } else {
+              break;
+            }
+          }
+
+          plainLines.push(paraText);
+          let innerHtml = escapeImportedHtml(paraText);
+          if (paraBold) innerHtml = `<b>${innerHtml}</b>`;
+          htmlBlocks.push(`<div>${innerHtml || '<br>'}</div>`);
+          idx++;
+        }
+
+        const content = plainLines.join('\n').trim();
+        return { content, richHtml: hasAnyImage ? htmlBlocks.join('') : '' };
       }
 
       async function parseImportedFile(file) {
@@ -7054,12 +9416,12 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
         const baseTitle = file.name.replace(/\.[^.]+$/, '').trim();
 
         if (ext === 'docx') {
-          const content = await extractDocxText(await file.arrayBuffer());
-          return [{ title: baseTitle, content }];
+          const parsed = await extractDocxRich(await file.arrayBuffer());
+          return [{ title: baseTitle, content: parsed.content, richHtml: parsed.richHtml }];
         }
         if (ext === 'pdf') {
-          const content = await extractPdfText(await file.arrayBuffer());
-          return [{ title: baseTitle, content }];
+          const parsed = await extractPdfRich(await file.arrayBuffer());
+          return [{ title: baseTitle, content: parsed.content, richHtml: parsed.richHtml }];
         }
 
         const text = await file.text();
@@ -7092,13 +9454,15 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
           }
           res.value.forEach((item, subIdx) => {
             const ts = baseNow + idx * 10 + subIdx;
+            const hasRichImgs = Boolean(item.richHtml && noteHasImages(item.richHtml));
             importedNotes.push(normalizeNote({
               id: generateId(),
               title: item.title || '',
               content: item.content || '',
+              richHtml: item.richHtml || '',
               pinned: Boolean(item.pinned),
-              zone: item.zone || (activeZone === 'code' ? 'code' : 'notes'),
-              codeView: typeof item.codeView === 'boolean' ? item.codeView : (activeZone === 'code'),
+              zone: hasRichImgs ? 'notes' : (item.zone || (activeZone === 'code' ? 'code' : 'notes')),
+              codeView: hasRichImgs ? false : (typeof item.codeView === 'boolean' ? item.codeView : (activeZone === 'code')),
               createdAt: ts,
               updatedAt: ts,
               lastVisitedAt: ts
@@ -7145,6 +9509,7 @@ noteContentTextarea.addEventListener('keyup', scheduleCodeStatsUpdate);
       /* ================= INIT ================= */
       initTheme();
       loadNotes();
+      loadBinNotes();
       renderList();
     })();
 
